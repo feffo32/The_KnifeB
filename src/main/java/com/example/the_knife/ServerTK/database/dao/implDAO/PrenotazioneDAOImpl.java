@@ -1,6 +1,6 @@
 package com.example.the_knife.ServerTK.database.dao.implDAO;
 
-import com.example.the_knife.common.model.Prenotazione;
+import com.example.the_knife.ServerTK.common.model.Prenotazione;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO;
 
@@ -17,8 +17,8 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         // FOR UPDATE blocca la riga Ristorante quando si entra nella transazione e la sblocca quando si esce
         String sqlNumPosti = "SELECT NumeroPosti FROM Ristorante WHERE IdRistorante = ? FOR UPDATE";
 
-        String sqlPrenotazione = "INSERT INTO Prenotazione (IdCliente, IdRistorante, Data, Ora, FasciaOraria, Nominativo, Telefono, InfoAggiuntive, NumeroPersone) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sqlPrenotazione = "INSERT INTO Prenotazione (IdCliente, IdRistorante, Data, FasciaOraria, Nominativo, Telefono, InfoAggiuntive, NumeroPersone) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false); // Inizio transazione
@@ -64,12 +64,11 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
                 stmtInsert.setInt(1, p.getIdCliente());
                 stmtInsert.setInt(2, p.getIdRistorante());
                 stmtInsert.setDate(3, Date.valueOf(p.getData()));
-                stmtInsert.setTime(4,p.getOra());
-                stmtInsert.setString(5, p.getFasciaOraria());
-                stmtInsert.setString(6, p.getNominativo());
-                stmtInsert.setString(7, p.getTelefono());
-                stmtInsert.setString(8, p.getInfoAggiuntive());
-                stmtInsert.setInt(9, p.getNumeroPersone());
+                stmtInsert.setString(4, p.getFasciaOraria());
+                stmtInsert.setString(5, p.getNominativo());
+                stmtInsert.setString(6, p.getTelefono());
+                stmtInsert.setString(7, p.getInfoAggiuntive());
+                stmtInsert.setInt(8, p.getNumeroPersone());
 
                 stmtInsert.executeUpdate();
             }
@@ -79,7 +78,7 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
 
         } catch (SQLException e) {
             System.err.println("Errore di concorrenza o DB durante la prenotazione: " + e.getMessage());
-            throw new RuntimeException(e);
+            return false;
         }
     }
 
@@ -172,7 +171,7 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
 
         } catch (SQLException e) {
             System.err.println("Errore durante la modifica della prenotazione: " + e.getMessage());
-            throw new RuntimeException(e);
+            return false;
         }
     }
 
