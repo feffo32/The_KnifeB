@@ -1,7 +1,7 @@
 package com.example.the_knife.ServerTK.database.dao.implDAO;
 
-import com.example.the_knife.common.model.Recensione;
-import com.example.the_knife.common.model.Ristorante;
+import com.example.the_knife.ServerTK.common.model.Recensione;
+import com.example.the_knife.ServerTK.common.model.Ristorante;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RecensioneDAO;
 
@@ -12,10 +12,7 @@ import java.util.List;
 public class RecensioneDAOImpl implements RecensioneDAO {
     @Override
     public List<Recensione> visualizzaRecensioneByRistorante(Ristorante ristorante) {
-        String sqlVisualizzaRecensioneRistorante = "SELECT r.*, u.username " +
-                "FROM recensione r " +
-                "JOIN utente u ON r.idCliente = u.idUtente " +
-                "WHERE r.idRistorante = ?";
+        String sqlVisualizzaRecensioneRistorante = "SELECT * FROM recensione WHERE idRistorante = ?";
         List<Recensione> recensione = new ArrayList<Recensione>();
 
         try(
@@ -176,7 +173,6 @@ public class RecensioneDAOImpl implements RecensioneDAO {
 
         rec.setIdCliente(rs.getInt("IdCliente"));
         rec.setIdRistorante(rs.getInt("IdRistorante"));
-        rec.setUsername(rs.getString("username"));
         rec.setTestoRecensione(rs.getString("TestoRecensione"));
         rec.setValutazione(rs.getInt("Valutazione"));
         Date dataRec = rs.getDate("DataRecensione");
