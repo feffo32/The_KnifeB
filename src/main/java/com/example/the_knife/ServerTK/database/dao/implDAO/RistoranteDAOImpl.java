@@ -1,6 +1,6 @@
 package com.example.the_knife.ServerTK.database.dao.implDAO;
 
-import com.example.the_knife.common.model.Ristorante;
+import com.example.the_knife.ServerTK.common.model.Ristorante;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
 
@@ -66,10 +66,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
             if(delivery) {
                 sql.append(" AND Delivery = true");
+                parametri.add(delivery);
             }
 
             if (bookOnline) {
                 sql.append(" AND PrenotazioneOnline = true");
+                parametri.add(bookOnline);
             }
 
             // FILTRO PER DISTANZA (Formula di Haversine SQL)
@@ -107,7 +109,13 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
     @Override
     public List<Ristorante> cercaTop10() {
-        String sqlCercaTop10 = "SELECT * FROM Ristorante ORDER BY mediaRecensioni DESC LIMIT 10";
+        String sqlCercaTop10 = "SELECT Ristorante.IdRistorante, Ristorante.Nome, COALESCE(AVG(Recensione.Stelle), 0) AS ValutazioneMedia " +
+                "FROM Ristorante " +
+                "LEFT JOIN " +
+                "Recensione ON Ristorante.IdRistorante = Recensione.IdRistorante " +
+                "GROUP BY Ristorante.IdRistorante, Ristorante.Nome " +
+                "ORDER BY ValutazioneMedia DESC " +
+                "LIMIT 10 " ;
 
         List<Ristorante> risultati = new ArrayList<>();
 
@@ -131,9 +139,9 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     public boolean aggiungiRistorante(Ristorante ristorante) {
 
         String sqlAddRist = "INSERT INTO Ristorante " +
-                "(idristoratore,nome,citta,indirizzo,ncivico,cap,latitudine,longitudine,email,telefono,websiteurl,descrizione,servizi,numerostelle,fasciaprezzi,tipocucina,delivery,prenotazioneOnline,numeroPosti,mediaRecensioni,numRecensioni) " +
+                "(idristoratore,nome,citta,indirizzo,ncivico,cap,latitudine,longitudine,email,telfono,websiteurl,descrizione,servizi,numerostelle,fasciaprezzi,tipocucina,delivery,prenotazioneOnline) " +
                 "VALUES " +
-                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?) ";
+                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ";
         try(
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlAddRist);
@@ -156,10 +164,6 @@ public class RistoranteDAOImpl implements RistoranteDAO {
                 stmt.setString(16,ristorante.getTipoCucina());
                 stmt.setBoolean(17,ristorante.isDelivery());
                 stmt.setBoolean(18,ristorante.isPrenotazioneOnline());
-                stmt.setInt(19,ristorante.getNumPosti());
-                stmt.setDouble(20,0.00);
-                stmt.setInt(21,0);
-
 
                 int rowsAffected = stmt.executeUpdate();
                 return (rowsAffected > 0);
@@ -210,13 +214,13 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return risultati;
+        return null;
     }
 
     @Override
     public boolean modificaRistorante(Ristorante ristorante) {
 
-        String sqlUpdateRist = "UPDATE Ristorante SET idristoratore = ?,nome = ?,citta = ?,indirizzo = ?,ncivico = ?,cap = ?,latitudine = ?,longitudine = ?,email = ?,telefono = ?,websiteurl = ?,descrizione = ?,servizi = ?,numerostelle = ?,fasciaprezzi = ?,tipocucina = ?,delivery = ?,prenotazioneOnline = ?, numeroPosti =? WHERE idristorante = ?";
+        String sqlUpdateRist = "UPDATE Ristorante SET idristoratore = ?,nome = ?,citta = ?,indirizzo = ?,ncivico = ?,cap = ?,latitudine = ?,longitudine = ?,email = ?,telfono = ?,websiteurl = ?,descrizione = ?,servizi = ?,numerostelle = ?,fasciaprezzi = ?,tipocucina = ?,delivery = ?,prenotazioneOnline = ? WHERE idristorante = ?";
 
         try(
                 Connection conn = DBConnection.getConnection();
@@ -240,8 +244,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             stmt.setString(16,ristorante.getTipoCucina());
             stmt.setBoolean(17,ristorante.isDelivery());
             stmt.setBoolean(18,ristorante.isPrenotazioneOnline());
-            stmt.setInt(19,ristorante.getIdRistorante());
-            stmt.setInt(20,ristorante.getNumPosti());
+            stmt.setInt(19,ristorante.getIdRistoratore());
 
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0 ;
@@ -296,9 +299,6 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         r.setTipoCucina(rs.getString("TipoCucina"));
         r.setDelivery(rs.getBoolean("Delivery"));
         r.setPrenotazioneOnline(rs.getBoolean("PrenotazioneOnline"));
-        r.setNumPosti(rs.getInt("NumeroPosti"));
-        r.setMediaRecensioni(rs.getDouble("MediaRecensioni"));
-        r.setNumRecensioni(rs.getInt("NumRecensioni"));
         return r;
     }
 
