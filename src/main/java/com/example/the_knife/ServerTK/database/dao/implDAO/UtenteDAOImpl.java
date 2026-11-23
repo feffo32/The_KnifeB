@@ -1,5 +1,6 @@
 package com.example.the_knife.ServerTK.database.dao.implDAO;
 
+import com.example.the_knife.Exceptions.RegisterException;
 import com.example.the_knife.ServerTK.common.model.Utente;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.UtenteDAO;
@@ -33,17 +34,34 @@ public class UtenteDAOImpl implements UtenteDAO {
     }
 
     @Override
-    public boolean register(Utente utente) {
+    public boolean register(Utente utente) throws RegisterException {
 
         String sqlInsert = "INSERT INTO Utente ( Nome, Cognome, Email, Username, Password, " +
                 "DataNascita, Telefono, Citta, Stato, Indirizzo, Ncivico, Cap, Ruolo) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?, ?, ?, ?, ?)";
 
+        // Serve per fare in modo che se esiste già un utente con stesse credenziali lanci un eccezzione che arrivi al client
+        String sqlVerificaUser = "SELECT 1 FROM Utente WHERE (username = ? OR email = ?) AND ruolo = ?"; // SELECT 1 serve per far restituire solo il numero costante 1 invece che un intera colonna per ogni utente trovato --> più efficiente
+
         try (Connection conn = DBConnection.getConnection();){
             // Disabilitiamo l'autocommit per gestire manualmente la transazione
             conn.setAutoCommit(false);
 
-            try(PreparedStatement stmt = conn.prepareStatement(sqlInsert)) {
+            try(
+                    PreparedStatement stmt = conn.prepareStatement(sqlInsert);
+                    PreparedStatement stmtVerificaUser = conn.prepareStatement(sqlVerificaUser)) {
+
+                stmtVerificaUser.setString(1, utente.getUsername());
+                stmtVerificaUser.setString(2, utente.getEmail());
+                stmtVerificaUser.setString(3, utente.getRuolo());
+
+                try(ResultSet rs = stmtVerificaUser.executeQuery()){
+                    if(rs.next()) {
+                        conn.rollback();
+                        throw new RegisterException("Esiste già un utente con username o password uguali (con lo stesso ruolo)"); // Esiste già un utente registrato con username o email uguali a quelle inserite (con lo stesso ruolo)
+                    }
+                }
+
                 stmt.setString(1, utente.getNome());
                 stmt.setString(2, utente.getCognome());
                 stmt.setString(3, utente.getEmail());
