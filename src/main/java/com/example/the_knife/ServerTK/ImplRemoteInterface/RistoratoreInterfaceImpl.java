@@ -1,4 +1,4 @@
-package com.example.the_knife.ServerTK.common.ImplRemoteInterface;
+package com.example.the_knife.ServerTK.ImplRemoteInterface;
 
 import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.Exceptions.InsertException;
