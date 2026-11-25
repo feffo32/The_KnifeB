@@ -216,7 +216,7 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
     protected void goBack(ActionEvent event) throws IOException {
         if(SessionManager.pagina == 0) {
             if(SessionManager.counter != 1) SessionManager.counter = 0;
-            super.goTo(event, "/com/example/the_knife/startPage.fxml");
+            super.goTo(event, "/com/example/the_knife/ClientTK/startPage.fxml");
         }else if(SessionManager.pagina == 2) {
             if(SessionManager.menu == 1) {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Cliente/ristorantiClient.fxml");

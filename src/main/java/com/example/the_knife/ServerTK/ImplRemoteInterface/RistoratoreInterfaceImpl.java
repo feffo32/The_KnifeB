@@ -93,7 +93,7 @@ public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements Ris
     public boolean modificaRispostaRec(Recensione recensione) throws RemoteException, ModificaException {
         try{
             if(!receDAO.modificaRispostaRec(recensione)){
-                throw new ModificaException("Impossibile modificare la recensione");
+                throw new ModificaException("Impossibile modificare la risposta alla recensione");
             }
             return true;
         }catch(RuntimeException e){
@@ -111,7 +111,7 @@ public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements Ris
             return true;
         }catch(RuntimeException e){
             e.printStackTrace();
-            throw new RemoteException("Errore interno del server durante la rimozione dela risposta alla recensione");
+            throw new RemoteException("Errore interno del server durante la modifica del ristorante");
         }
     }
 

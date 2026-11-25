@@ -58,7 +58,7 @@ public class UtenteDAOImpl implements UtenteDAO {
                 try(ResultSet rs = stmtVerificaUser.executeQuery()){
                     if(rs.next()) {
                         conn.rollback();
-                        throw new RegisterException("Esiste già un utente con username o password uguali (con lo stesso ruolo)"); // Esiste già un utente registrato con username o email uguali a quelle inserite (con lo stesso ruolo)
+                        throw new RegisterException("Esiste già un utente con username o email uguali (con lo stesso ruolo)"); // Esiste già un utente registrato con username o email uguali a quelle inserite (con lo stesso ruolo)
                     }
                 }
 

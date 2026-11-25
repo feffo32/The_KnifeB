@@ -63,7 +63,7 @@ public class DashBoardClientController extends LoginController {
         SessionManager.counter2 = 0;
         SessionManager.counter = 0;
         try {
-            super.goTo(event, "/com/example/the_knife/loginPage.fxml");
+            super.goTo(event, "/com/example/the_knife/ClientTK/loginPage.fxml");
         } catch(IOException e){
             e.printStackTrace();
         }
@@ -127,15 +127,15 @@ public class DashBoardClientController extends LoginController {
             deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
             bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
             super.printListRist(
-                    "/com/example/the_knife/dettaglioRistoranteSearch.fxml",
-                    "/com/example/the_knife/recensioneRistoranteSearch.fxml"
+                    "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
+                    "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
             );
         } else {
             deliveryBox.getSelectionModel().selectFirst();
             bookingBox.getSelectionModel().selectFirst();
             super.printListRistTop10(
-                    "/com/example/the_knife/dettaglioRistoranteSearch.fxml",
-                    "/com/example/the_knife/recensioneRistoranteSearch.fxml"
+                    "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
+                    "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
             );
         }
     }
@@ -147,8 +147,8 @@ public class DashBoardClientController extends LoginController {
     private void onSearchClicked() {
         SessionManager.counter2 = 0;
         super.printListRist(
-                "/com/example/the_knife/dettaglioRistoranteSearch.fxml",
-                "/com/example/the_knife/recensioneRistoranteSearch.fxml"
+                "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
+                "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
         );
     }
 

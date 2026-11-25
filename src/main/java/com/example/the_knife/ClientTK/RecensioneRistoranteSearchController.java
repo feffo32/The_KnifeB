@@ -270,7 +270,7 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
     protected void goBack(ActionEvent event) throws IOException {
         if(SessionManager.pagina == 0) {
             if(SessionManager.counter != 1) SessionManager.counter = 0;
-            super.goTo(event, "/com/example/the_knife/startPage.fxml");
+            super.goTo(event, "/com/example/the_knife/ClientTK/startPage.fxml");
         }else if(SessionManager.pagina == 2) {
             if(SessionManager.menu == 1) {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Cliente/ristorantiClient.fxml");
@@ -582,7 +582,7 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
      */
     public void openPopup(String title) { //aggiungere variabile stringa nei parametri passati per percorso file .fxml
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/the_knife/popUpRecSearch.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/the_knife/ClientTK/popUpRecSearch.fxml"));
             Parent root = loader.load();
             Stage popupStage = new Stage();
 
