@@ -92,11 +92,11 @@ public class StartPageController {
             priceBox.setValue(SessionManager.prezzoStatico);
             deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
             bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
-            printListRist("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
+            printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
         } else {
             deliveryBox.getSelectionModel().selectFirst();
             bookingBox.getSelectionModel().selectFirst();
-            printListRistTop10("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
+            printListRistTop10("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
         }
     }
 
@@ -688,7 +688,7 @@ public class StartPageController {
     @FXML
     private void goToLogin(ActionEvent event) throws IOException {
         try{
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/the_knife/loginPage.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/the_knife/ClientTK/loginPage.fxml"));
             Scene loginScene = new Scene(loader.load(),900,750);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(loginScene);
@@ -766,7 +766,7 @@ public class StartPageController {
     @FXML
     private void onSearchClicked() {
         SessionManager.counter = 0; // reset per applicare nuovi filtri
-        printListRist("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
+        printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml","/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
     }
 
     /**

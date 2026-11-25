@@ -35,10 +35,10 @@ public class UtenteInterfaceImpl extends UnicastRemoteObject implements UtenteIn
     }
 
     @Override
-    public void modificaUte(Utente utente) throws RemoteException, ModificaUteException {
+    public void modificaUte(Utente utente) throws RemoteException, ModificaException {
         try {
             if (!utenteDAO.modificaUte(utente)) {
-                throw new ModificaUteException("Impossibile modificare i dati dell'utente.");
+                throw new ModificaException("Impossibile modificare i dati dell'utente.");
             }
         } catch (RuntimeException e) {
             e.printStackTrace(); // Log completo su serverTK
@@ -50,91 +50,81 @@ public class UtenteInterfaceImpl extends UnicastRemoteObject implements UtenteIn
     public boolean verificaPassword(String username, String password) throws RemoteException {
             try {
                 if(!utenteDAO.verificaPassword(username, password)){
-                    throw new VerificaPasswordException("Impossibile modificare la password dell'utente");
-                }
-                return true;
+                    return false;
+                } else return true;
+
             } catch (RuntimeException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
+                throw new RemoteException("Errore interno del server durante la verifica password");
             }
     }
 
     @Override
-    public void addPrefe(Ristorante ristorante, int IdUte) throws RemoteException {
+    public void addPrefe(Ristorante ristorante, int IdUte) throws RemoteException, InsertException {
         try{
             if(!addPrefDAO.addPrefe(ristorante,IdUte)){
-                throw new AddPrefeException("Impossibile aggiunegere ai preferiti il ristorante");
+                throw new InsertException("Impossibile aggiunegere ai preferiti il ristorante");
             }
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante l'aggiunta del ristorante preferito");
         }
     }
 
     @Override
-    public void removePrefe(Ristorante ristorante, int idUte) throws RemoteException {
+    public void removePrefe(Ristorante ristorante, int idUte) throws RemoteException, DeleteException {
         try{
             if(!addPrefDAO.removePrefe(ristorante, idUte)){
-                throw new RemovePrefeException("Impossibile rimuovere dai preferiti il ristorante");
+                throw new DeleteException("Impossibile rimuovere dai preferiti il ristorante");
             }
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante la rimozione del ristorante preferito");
         }
     }
 
     @Override
     public List<Ristorante> cercaRistorante(String luogo, String tipoCucina, String fasciaPrezzo, boolean delivery, boolean bookOnline) throws RemoteException {
-
         try{
-            List<Ristorante> list = ristoranteDAO.cercaRistorante(luogo, tipoCucina, fasciaPrezzo, delivery, bookOnline);
-            if(list.isEmpty()){
-                throw new CercaRistorantiException("Impossibile cercare dei ristoranti");
-            }
-            return list;
+            return ristoranteDAO.cercaRistorante(luogo, tipoCucina, fasciaPrezzo, delivery, bookOnline);
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante la ricerca del ristorante");
         }
     }
 
     @Override
     public List<Ristorante> cercaTop10() throws RemoteException {
         try{
-            List<Ristorante> list = ristoranteDAO.cercaTop10();
-            if(list.isEmpty()){
-                throw new CercaRistorantiException("Impossibile cercare dei ristoranti");
-            }
-            return list;
+            return ristoranteDAO.cercaTop10();
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante la ricerca dei top 10 ristoranti");
         }
     }
 
     @Override
     public List<Ristorante> prefUte(int IdUte) throws RemoteException {
         try{
-            List<Ristorante> list = addPrefDAO.prefUte(IdUte);
-            if(list.isEmpty()){
-                throw new PrefeUteException("Impossibile recuperare i ristoranti preferiti dell'utente");
-            }
-            return list;
+            return addPrefDAO.prefUte(IdUte);
         }catch(RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante la ricerca dei ristoranti preferiti");
         }
     }
 
     @Override
     public List<Recensione> visualizzaRecensioneByRistorante(Ristorante ristorante) throws RemoteException {
         try{
-            List<Recensione> list = recensioneDAO.visualizzaRecensioneByRistorante(ristorante);
-            if(list.isEmpty()){
-                throw new VisualizzaRecensioneByRistoranteException("Impossibile visualizzare la recensione");
-            }
-            return list;
+            return recensioneDAO.visualizzaRecensioneByRistorante(ristorante);
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante la visualizzazione delle recensioni");
         }
     }
 
     @Override
-    public Utente riepilogoUtente(int idUtente) throws RemoteException {
+    public Utente riepilogoUtente(int idUtente) throws RemoteException, RiepilogoUtenteException {
         try{
             Utente ute = utenteDAO.riepilogoUtente(idUtente);
             if(ute == null){
@@ -142,7 +132,8 @@ public class UtenteInterfaceImpl extends UnicastRemoteObject implements UtenteIn
             }
             return ute;
         }catch (RuntimeException e){
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante il riepilogo utente");
         }
     }
 }

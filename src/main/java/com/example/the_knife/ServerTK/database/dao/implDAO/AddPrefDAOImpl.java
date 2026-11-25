@@ -53,7 +53,7 @@ public class AddPrefDAOImpl implements AddPrefDAO {
 
     @Override
     public List<Ristorante> prefUte(int IdUte) {
-        String sqlPrefeUte = "SELECT * FROM Ristorante  " +
+        String sqlPrefeUte = "SELECT Ristorante.* FROM Ristorante  " +
                 "JOIN AddPref ON Ristorante.idRistorante = AddPref.idRistorante" +
                 " WHERE AddPref.idcliente = ?";
 
@@ -61,6 +61,7 @@ public class AddPrefDAOImpl implements AddPrefDAO {
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlPrefeUte);
         ){
+            stmt.setInt(1, IdUte);
             try (ResultSet rs = stmt.executeQuery()){
                 List<Ristorante> listaRistoranti = new ArrayList<>();
                 while(rs.next()){
@@ -95,6 +96,9 @@ public class AddPrefDAOImpl implements AddPrefDAO {
         r.setTipoCucina(rs.getString("TipoCucina"));
         r.setDelivery(rs.getBoolean("Delivery"));
         r.setPrenotazioneOnline(rs.getBoolean("PrenotazioneOnline"));
+        r.setNumPosti(rs.getInt("NumPosti"));
+        r.setNumRecensioni(rs.getInt("NumRecensioni"));
+        r.setMediaRecensioni(rs.getInt("MediaRecensioni"));
         return r;
     }
 }

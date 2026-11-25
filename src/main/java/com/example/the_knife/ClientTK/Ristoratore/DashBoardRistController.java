@@ -55,7 +55,7 @@ public class DashBoardRistController extends LoginController {
         SessionManager.counter = 0;
         SessionManager.counter2 = 0;
         try {
-            super.goTo(event, "/com/example/the_knife/loginPage.fxml");//metto il path relativo intero per uscire e tornare alla login che si trova in una cartella meno profonda di quella dei ristoratori
+            super.goTo(event, "/com/example/the_knife/ClientTK/loginPage.fxml");//metto il path relativo intero per uscire e tornare alla login che si trova in una cartella meno profonda di quella dei ristoratori
         }catch(IOException e){
             e.printStackTrace();
         }
@@ -116,11 +116,11 @@ public class DashBoardRistController extends LoginController {
             priceBox.setValue(SessionManager.prezzoStatico);
             deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
             bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
-            super.printListRist("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
+            super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
         } else {
             deliveryBox.getSelectionModel().selectFirst();
             bookingBox.getSelectionModel().selectFirst();
-            super.printListRistTop10("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
+            super.printListRistTop10("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
         }
     }
     /**
@@ -129,7 +129,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     private void onSearchClicked() {
         SessionManager.counter1 = 0; // reset per applicare nuovi filtri
-        super.printListRist("/com/example/the_knife/dettaglioRistoranteSearch.fxml","/com/example/the_knife/recensioneRistoranteSearch.fxml");
+        super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
     }
     /**
      * Reindirizza alla schermata del profilo utente.
@@ -186,5 +186,15 @@ public class DashBoardRistController extends LoginController {
         super.goTo(event,"newRist.fxml");
     }
 
-
+    /**
+     * Reindirizza alla schermata per le prenotazioni.
+     *
+     * @param event Evento di click.
+     * @throws IOException se la schermata non può essere caricata.
+     */
+    @FXML
+    public void onPrenotazioneClick(ActionEvent event) throws IOException {
+        SessionManager.counter1 = 0;
+        super.goTo(event,"prenotazionePage.fxml");
+    }
 }

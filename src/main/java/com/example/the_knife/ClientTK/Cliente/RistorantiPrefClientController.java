@@ -146,7 +146,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                                 SessionManager.counter1 = 1;
                                 SessionManager.counter2 = 1;
                                 System.out.println("Id ristorante: " + idRist);
-                                goTo(e, "/com/example/the_knife/dettaglioRistoranteSearch.fxml");
+                                goTo(e, "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml");
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             }
@@ -167,7 +167,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                                 Integer idRist = (Integer) ristorante.getId();
                                 SessionManager.idRist = idRist;
                                 System.out.println("Id ristorante: " + idRist);
-                                goTo(e, "/com/example/the_knife/recensioneRistoranteSearch.fxml");
+                                goTo(e, "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             }

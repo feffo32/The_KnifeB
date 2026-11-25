@@ -8,7 +8,7 @@
 <VBox styleClass="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.the_knife.ClientTK.PopUpRecSearchController">
     <VBox styleClass="form-boxPop" spacing="20" alignment="CENTER" prefWidth="400" prefHeight="250">
         <stylesheets>
-            <URL value="@style.css"/>
+            <URL value="@../style.css"/>
         </stylesheets>
 
         <!-- RIGA: Label + TextField -->
