@@ -1,4 +1,4 @@
-package com.example.the_knife.ClientTK.common.model;
+package com.example.the_knife.common.model;
 
 import java.io.Serializable;
 import java.sql.Time;

@@ -1,9 +1,9 @@
 package com.example.the_knife.ClientTK;
 
-import com.example.the_knife.ClientTK.common.interfaces.AuthInterface;
-import com.example.the_knife.ClientTK.common.interfaces.ClienteInterface;
-import com.example.the_knife.ClientTK.common.interfaces.RistoratoreInterface;
-import com.example.the_knife.ClientTK.common.interfaces.UtenteInterface;
+import com.example.the_knife.common.interfaces.AuthInterface;
+import com.example.the_knife.common.interfaces.ClienteInterface;
+import com.example.the_knife.common.interfaces.RistoratoreInterface;
+import com.example.the_knife.common.interfaces.UtenteInterface;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;

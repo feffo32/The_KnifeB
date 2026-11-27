@@ -35,6 +35,7 @@ public class ClientMain extends Application {
         try {
             RMIClient.connect(SERVER_HOST, SERVER_PORT);
         } catch (Exception e) {
+            e.printStackTrace();
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Errore di connessione");
             alert.setHeaderText("Impossibile connettersi al server TheKnife");

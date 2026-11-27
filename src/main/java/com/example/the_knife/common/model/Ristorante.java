@@ -1,4 +1,4 @@
-package com.example.the_knife.ClientTK.common.model;
+package com.example.the_knife.common.model;
 
 import java.io.Serializable;
 
@@ -25,14 +25,18 @@ public class Ristorante implements Serializable {
     private boolean delivery;
     private boolean prenotazioneOnline;
     private String stato;
+    private int numPosti;
+    private double mediaRecensioni ;
+    private int numRecensioni ;
 
-    public Ristorante() {}
+    public Ristorante() {
+    }
 
     public Ristorante(int idRistorante, int idRistoratore, String nome, String citta, String indirizzo,
                       String nCivico, String cap, double latitudine, double longitudine, String email,
                       String telefono, String websiteUrl, String descrizione, String servizi,
                       Integer numeroStelle, String fasciaPrezzi, String tipoCucina, boolean delivery,
-                      boolean prenotazioneOnline, String stato) {
+                      boolean prenotazioneOnline, String stato, int numPosti, double mediaRecensioni, int numRecensioni) {
         this.idRistorante = idRistorante;
         this.idRistoratore = idRistoratore;
         this.nome = nome;
@@ -53,6 +57,9 @@ public class Ristorante implements Serializable {
         this.delivery = delivery;
         this.prenotazioneOnline = prenotazioneOnline;
         this.stato = stato;
+        this.numPosti = numPosti;
+        this.mediaRecensioni = mediaRecensioni;
+        this.numRecensioni = numRecensioni;
     }
 
     public int getIdRistorante() {
@@ -213,5 +220,29 @@ public class Ristorante implements Serializable {
 
     public void setStato(String stato) {
         this.stato = stato;
+    }
+
+    public double getMediaRecensioni() {
+        return mediaRecensioni;
+    }
+
+    public void setMediaRecensioni(double mediaRecensioni) {
+        this.mediaRecensioni = mediaRecensioni;
+    }
+
+    public int getNumRecensioni() {
+        return numRecensioni;
+    }
+
+    public void setNumRecensioni(int numRecensioni) {
+        this.numRecensioni = numRecensioni;
+    }
+
+    public int getNumPosti() {
+        return numPosti;
+    }
+
+    public void setNumPosti(int numPosti) {
+        this.numPosti = numPosti;
     }
 }

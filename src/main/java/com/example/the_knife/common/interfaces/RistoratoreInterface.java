@@ -1,10 +1,10 @@
-package com.example.the_knife.ServerTK.common.interfaces;
+package com.example.the_knife.common.interfaces;
 
 import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.Exceptions.InsertException;
 import com.example.the_knife.Exceptions.ModificaException;
-import com.example.the_knife.ServerTK.common.model.Recensione;
-import com.example.the_knife.ServerTK.common.model.Ristorante;
+import com.example.the_knife.common.model.Recensione;
+import com.example.the_knife.common.model.Ristorante;
 
 import java.rmi.RemoteException;
 import java.util.List;
