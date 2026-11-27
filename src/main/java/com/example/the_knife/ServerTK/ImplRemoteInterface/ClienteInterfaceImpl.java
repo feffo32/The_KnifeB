@@ -1,9 +1,9 @@
 package com.example.the_knife.ServerTK.ImplRemoteInterface;
 
 import com.example.the_knife.Exceptions.*;
-import com.example.the_knife.ServerTK.common.interfaces.ClienteInterface;
-import com.example.the_knife.ServerTK.common.model.Prenotazione;
-import com.example.the_knife.ServerTK.common.model.Recensione;
+import com.example.the_knife.common.interfaces.ClienteInterface;
+import com.example.the_knife.common.model.Prenotazione;
+import com.example.the_knife.common.model.Recensione;
 import com.example.the_knife.ServerTK.database.dao.implDAO.PrenotazioneDAOImpl;
 import com.example.the_knife.ServerTK.database.dao.implDAO.RecensioneDAOImpl;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO;
