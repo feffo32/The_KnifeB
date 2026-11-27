@@ -1,8 +1,10 @@
 package com.example.the_knife.ClientTK;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -13,7 +15,7 @@ import java.io.IOException;
  * per l'avvio dell'interfaccia grafica. Carica la scena iniziale da un file FXML e configura lo stage principale.
  * </p>
  */
-public class Main extends Application {
+public class ClientMain extends Application {
     /**
      * Metodo chiamato automaticamente all'avvio dell'applicazione JavaFX.
      * <p>
@@ -24,9 +26,26 @@ public class Main extends Application {
      * @param stage lo stage principale fornito da JavaFX all'avvio dell'app
      * @throws IOException se si verifica un errore nel caricamento del file FXML
      */
+
+    private static final String SERVER_HOST = "localhost"; // o IP del server / args[0]
+    private static final int SERVER_PORT = 9999;
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("/com/example/the_knife/ClientTK/startPage.fxml"));
+
+        try {
+            RMIClient.connect(SERVER_HOST, SERVER_PORT);
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Errore di connessione");
+            alert.setHeaderText("Impossibile connettersi al server TheKnife");
+            alert.setContentText("Verifica che il server sia avviato su " + SERVER_HOST + ":" + SERVER_PORT);
+            alert.showAndWait();
+            Platform.exit();
+            return;
+        }
+
+
+        FXMLLoader fxmlLoader = new FXMLLoader(ClientMain.class.getResource("/com/example/the_knife/ClientTK/startPage.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 900, 750);
         stage.setTitle("The_Knife");
         stage.setScene(scene);
