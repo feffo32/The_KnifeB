@@ -1,9 +1,11 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
-import com.example.the_knife.ClientTK.SessionManager;
+import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.common.model.Prenotazione;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 
 import java.io.IOException;
 
