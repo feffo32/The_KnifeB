@@ -1,15 +1,14 @@
 package com.example.the_knife.ClientTK;
 
-import com.example.the_knife.Exceptions.*;
 import com.example.the_knife.ClientTK.Utente.ListaUtenti;
-import com.example.the_knife.ClientTK.Utente.Utente;
+import com.example.the_knife.Exceptions.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.scene.control.Alert;
 import org.mindrot.jbcrypt.BCrypt;
-
+import com.example.the_knife.ClientTK.Utente.Utente;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -412,44 +411,7 @@ public class InputValidator {
      * @throws IOException in caso di errore file
      */
     public static void modificaUteData(String username, String campo, LocalDate newCampo, String fileJson) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
 
-        File fileUtenti = new File(fileJson);
-
-        //  Lettura dal file esterno
-        JsonNode root = mapper.readTree(fileUtenti);
-        JsonNode utenteNode = root.get("Utenti");
-
-        if (utenteNode == null || !utenteNode.isArray()) {
-            System.err.println("Formato JSON non valido: nodo 'Utenti' mancante o non è un array.");
-            return;
-        }
-
-        List<Utente> utenti = Arrays.asList(mapper.treeToValue(utenteNode, Utente[].class));
-        List<Utente> listaModificabile = new ArrayList<>(utenti);
-
-        boolean modificato = false;
-
-        for (Utente u : listaModificabile) {
-            if (u.getUsername().equals(username)) {
-                if ("data".equalsIgnoreCase(campo)) {
-                    u.setDataDiNascita(newCampo);
-                    modificato = true;
-                    System.out.println("Data di nascita aggiornata per " + username);
-                }
-                break;
-            }
-        }
-
-        if (modificato) {
-            ObjectNode nuovoRoot = mapper.createObjectNode();
-            nuovoRoot.set("Utenti", mapper.valueToTree(listaModificabile));
-            mapper.writerWithDefaultPrettyPrinter().writeValue(fileUtenti, nuovoRoot);
-            System.out.println("File JSON aggiornato con successo.");
-        } else {
-            System.out.println("Nessuna modifica effettuata.");
-        }
     }
     /**
      * Verifica se la password fornita corrisponde a quella attuale dell'utente.

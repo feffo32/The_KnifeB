@@ -1,6 +1,5 @@
 package com.example.the_knife.ClientTK;
 import com.example.the_knife.ClientTK.Ristoratore.Ristorante;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
 import com.example.the_knife.ClientTK.Utente.Utente;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -25,7 +24,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 
-import static com.example.the_knife.ClientTK.Utente.SessionManager.idRist;
+import static com.example.the_knife.ClientTK.SessionManager.idRist;
 /**
  * Controller della schermata iniziale dell'applicazione.
  * Si occupa dell'inizializzazione dell'interfaccia, della gestione dei filtri e della ricerca dei ristoranti.

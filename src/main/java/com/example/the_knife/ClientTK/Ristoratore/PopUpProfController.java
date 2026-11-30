@@ -3,6 +3,7 @@ package com.example.the_knife.ClientTK.Ristoratore;
 import com.example.the_knife.Exceptions.VecchiaPasswordException;
 import com.example.the_knife.ClientTK.InputValidator;
 import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.Utente.Utente;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

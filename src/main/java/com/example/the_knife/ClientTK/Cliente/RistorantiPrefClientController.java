@@ -1,7 +1,7 @@
 package com.example.the_knife.ClientTK.Cliente;
 
 import com.example.the_knife.ClientTK.Ristoratore.Ristorante;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.example.the_knife.ClientTK.Utente.Utente;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -94,7 +94,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
      *
      * @see com.example.the_knife.ClientTK.Ristoratore.Ristorante
      * @see com.example.the_knife.ClientTK.Utente.Utente
-     * @see com.example.the_knife.ClientTK.Utente.SessionManager
+     * @see SessionManager
      */
     public void printListPrefUte() {
         try {
@@ -304,7 +304,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
      *
      * @see com.example.the_knife.ClientTK.Utente.Utente
      * @see com.example.the_knife.ClientTK.Ristoratore.Ristorante
-     * @see com.example.the_knife.ClientTK.Utente.SessionManager
+     * @see SessionManager
      */
     public List<Ristorante> prefeUte(String fileUte,String fileRist) throws IOException {
         List<Ristorante> risultati = new ArrayList<>();

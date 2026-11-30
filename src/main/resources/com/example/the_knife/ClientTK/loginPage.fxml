@@ -62,25 +62,28 @@
                                 <CheckBox fx:id="showPasswordCheckBox" styleClass="custom-checkbox" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
                                 <Label text="Nome:" styleClass="textNormal" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                                <TextField fx:id="nomeField" promptText="Inserisci il tuo nome" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                <TextField fx:id="nomeField" promptText="Mario" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
                                 <Label text="Cognome:" styleClass="textNormal" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                                <TextField fx:id="cognomeField" promptText="Inserisci il tuo cognome" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                                <TextField fx:id="cognomeField" promptText="Rossi" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                 <Label text="Data di nascita:" styleClass="textNormal" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                                 <DatePicker fx:id="dataNascita" promptText="dd/mm/aaaa" styleClass="date-picker" maxWidth="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
                                 <Label text="Indirizzo:" styleClass="textNormal" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                                <TextField fx:id="indirizzo" promptText="Inserisci il tuo indirizzo" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                                <TextField fx:id="indirizzo" promptText="Via corso 12, 28845, Varese" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-                                <Label text="Telefono:" styleClass="textNormal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-                                <TextField fx:id="numTel" promptText="+39 0123456789" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                                <Label text="Stato:" styleClass="textNormal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <TextField fx:id="stato" promptText="Italia" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
-                                <Label text="Email:" styleClass="textNormal" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-                                <TextField fx:id="emailField" promptText="Inserisci la tua mail" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                                <Label text="Telefono:" styleClass="textNormal" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                                <TextField fx:id="numTel" promptText="+39 0123456789" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
 
-                                <Label text="Ruolo:" styleClass="textNormal" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-                                <HBox spacing="10" GridPane.rowIndex="9" GridPane.columnIndex="1">
+                                <Label text="Email:" styleClass="textNormal" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                                <TextField fx:id="emailField" promptText="email@gmail.com" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+                                <Label text="Ruolo:" styleClass="textNormal" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+                                <HBox spacing="10" GridPane.rowIndex="10" GridPane.columnIndex="1">
                                     <fx:define>
                                         <ToggleGroup fx:id="ruoloToggleGroup"/>
                                     </fx:define>

@@ -3,7 +3,6 @@ package com.example.the_knife.ClientTK;
 import com.example.the_knife.Exceptions.MaxNumRecensioniException;
 import com.example.the_knife.Exceptions.MioRistoException;
 import com.example.the_knife.ClientTK.Ristoratore.*;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -31,7 +30,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-import static com.example.the_knife.ClientTK.Utente.SessionManager.idRist;
+import static com.example.the_knife.ClientTK.SessionManager.idRist;
 /**
  * Controller della schermata di visualizzazione delle recensioni dei ristoranti nella modalità di ricerca.
  * <p>

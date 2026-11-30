@@ -1,7 +1,6 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
-import com.example.the_knife.ClientTK.Utente.SessionManager;
-import com.example.the_knife.ClientTK.Utente.Utente;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -20,7 +19,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
+import com.example.the_knife.ClientTK.Utente.Utente;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
