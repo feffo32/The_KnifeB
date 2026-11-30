@@ -1,7 +1,7 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
 
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.example.the_knife.ClientTK.Utente.SessionManager.idRist;
+import static com.example.the_knife.ClientTK.SessionManager.idRist;
 /**
  * Controller per la gestione del popup di risposta a una recensione da parte del ristoratore.
  * <p>

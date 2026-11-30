@@ -2,7 +2,6 @@ package com.example.the_knife.ClientTK;
 
 import com.example.the_knife.ClientTK.Ristoratore.Ristorante;
 import com.example.the_knife.ClientTK.Ristoratore.RistorantiRistController;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -12,7 +11,7 @@ import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
 
-import static com.example.the_knife.ClientTK.Utente.SessionManager.idRist;
+import static com.example.the_knife.ClientTK.SessionManager.idRist;
 /**
  * Controller per la visualizzazione dei dettagli di un ristorante selezionato nella ricerca.
  * <p>

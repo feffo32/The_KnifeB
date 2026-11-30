@@ -24,7 +24,7 @@ public class Utente implements Serializable {
     public Utente (){}
 
     public Utente(String ruolo, String cap, String nCivico, String indirizzo, String stato, String citta, LocalDate dataNascita, String telefono,
-                  String username, String password, String email, String cognome, String nome, int idUtente) {
+                  String username, String password, String email, String cognome, String nome) {
         this.ruolo = ruolo;
         this.cap = cap;
         this.nCivico = nCivico;
@@ -38,7 +38,6 @@ public class Utente implements Serializable {
         this.email = email;
         this.cognome = cognome;
         this.nome = nome;
-        this.idUtente = idUtente;
     }
 
     public int getIdUtente() {

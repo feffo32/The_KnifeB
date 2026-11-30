@@ -1,7 +1,7 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
 import com.example.the_knife.ClientTK.Cliente.DashBoardClientController;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.example.the_knife.ClientTK.Utente.Utente;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

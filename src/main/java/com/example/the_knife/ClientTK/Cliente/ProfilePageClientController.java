@@ -2,7 +2,7 @@ package com.example.the_knife.ClientTK.Cliente;
 
 
 import com.example.the_knife.ClientTK.Ristoratore.ProfilePageRistController;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

@@ -1,6 +1,6 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.example.the_knife.ClientTK.Utente.SessionManager.idRist;
+import static com.example.the_knife.ClientTK.SessionManager.idRist;
 /**
  * Controller per la visualizzazione e gestione dei ristoranti associati
  * a un ristoratore loggato. Estende {@link DashBoardRistController}.

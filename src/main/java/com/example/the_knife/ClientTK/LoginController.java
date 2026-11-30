@@ -1,27 +1,18 @@
 
 package com.example.the_knife.ClientTK;
 
-import com.example.the_knife.Exceptions.*;
-import com.example.the_knife.ClientTK.Utente.ListaUtenti;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
-import com.example.the_knife.ClientTK.Utente.Utente;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.example.the_knife.common.interfaces.AuthInterface;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import org.mindrot.jbcrypt.BCrypt;
-
-import java.io.File;
+import com.example.the_knife.common.model.Utente;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 /**
@@ -36,49 +27,92 @@ import java.util.List;
  * </ul>
  */
 public class LoginController extends StartPageController {
+
+    AuthInterface auth = RMIClient.getAuthService();
+
     //creo le variabili che mi servono per immagazzinare i dati che l'utente immette in input
-    /** Campo per l'username durante il login */
+    /**
+     * Campo per l'username durante il login
+     */
     @FXML
     private TextField usernameField;
-    /** Campo per l'username durante la registrazione */
+    /**
+     * Campo per l'username durante la registrazione
+     */
     @FXML
     private TextField userRegister;
-    /** Campo per il nome */
+    /**
+     * Campo per il nome
+     */
     @FXML
     private TextField nomeField;
-    /** Campo per il cognome */
+    /**
+     * Campo per il cognome
+     */
     @FXML
     private TextField cognomeField;
-    /** Gruppo di toggle per la scelta del ruolo (Cliente o Ristoratore) */
+    /**
+     * Gruppo di toggle per la scelta del ruolo (Cliente o Ristoratore)
+     */
     @FXML
     private ToggleGroup ruoloToggleGroup;
-    /** Campo per il numero di telefono */
+    /**
+     * Campo per il numero di telefono
+     */
     @FXML
     private TextField numTel;
-    /** DatePicker per la data di nascita */
+    /**
+     * DatePicker per la data di nascita
+     */
     @FXML
     private DatePicker dataNascita;
-    /** Campo per l'indirizzo */
+    /**
+     * Campo per l'indirizzo
+     */
     @FXML
     private TextField indirizzo;
-    /** Campo per l'email */
+    @FXML
+    private TextField stato;
+    /**
+     * Campo per l'email
+     */
     @FXML
     private TextField emailField;
-    /** RadioButton per selezionare il ruolo */
+    /**
+     * RadioButton per selezionare il ruolo
+     */
     @FXML
     private RadioButton ruolo;
-    /** Campo password registrazione (nascosta) */
-    @FXML private PasswordField passRegister;
-    /** Campo password registrazione (visibile) */
-    @FXML private TextField passRegisterVisible;
-    /** Checkbox per mostrare/nascondere password registrazione */
-    @FXML private CheckBox showPasswordCheckBox;
-    /** Campo password login (nascosta) */
-    @FXML private PasswordField passwordField;
-    /** Campo password login (visibile) */
-    @FXML private TextField passwordFieldVisible;
-    /** Checkbox per mostrare/nascondere password login */
-    @FXML private CheckBox showLoginPasswordCheckBox;
+    /**
+     * Campo password registrazione (nascosta)
+     */
+    @FXML
+    private PasswordField passRegister;
+    /**
+     * Campo password registrazione (visibile)
+     */
+    @FXML
+    private TextField passRegisterVisible;
+    /**
+     * Checkbox per mostrare/nascondere password registrazione
+     */
+    @FXML
+    private CheckBox showPasswordCheckBox;
+    /**
+     * Campo password login (nascosta)
+     */
+    @FXML
+    private PasswordField passwordField;
+    /**
+     * Campo password login (visibile)
+     */
+    @FXML
+    private TextField passwordFieldVisible;
+    /**
+     * Checkbox per mostrare/nascondere password login
+     */
+    @FXML
+    private CheckBox showLoginPasswordCheckBox;
 
     /**
      * Inizializza il controller configurando il comportamento dei checkbox per mostrare/nascondere
@@ -86,7 +120,7 @@ public class LoginController extends StartPageController {
      *
      * @throws IOException se si verifica un errore di I/O durante la lettura di risorse
      */
-    public void initialize() throws IOException{
+    public void initialize() throws IOException {
         // Password registrazione a scomparsa
         SessionManager.counter = 0;
         SessionManager.counter1 = 0;
@@ -108,7 +142,7 @@ public class LoginController extends StartPageController {
             passRegister.setVisible(!selected);
             passRegister.setManaged(!selected);
             if (!selected) {
-                 iconView.setImage(occhioChiuso); //imposto inizialmente il bottone cuore pieno o vuoto in base a com'è prima della modifiche
+                iconView.setImage(occhioChiuso); //imposto inizialmente il bottone cuore pieno o vuoto in base a com'è prima della modifiche
                 showPasswordCheckBox.setGraphic(iconView);
             } else {
                 iconView.setImage(occhioAperto); //imposto inizialmente il bottone cuore pieno o vuoto in base a com'è prima della modifiche
@@ -139,6 +173,7 @@ public class LoginController extends StartPageController {
             passwordFieldVisible.setManaged(selected);
         });
     }
+
     /**
      * Gestisce il processo di login.
      * Valida le credenziali, autentica l'utente, crea una sessione e reindirizza alla dashboard.
@@ -155,21 +190,19 @@ public class LoginController extends StartPageController {
         user = user.trim();
         String pass = passwordField.getText();
 
-
-        Utente utente = new Utente();
-        utente= login(user,pass);//faccio la login con i dati inseriti
+        Utente utente;
+        utente = auth.login(user, pass);//faccio la login con i dati inseriti
 
         //CREO LA SESSIONE
 
-        if(utente != null && utente.getRuolo().equals("Cliente")){
-            SessionManager.getInstance().login(user, utente.getId(), "cliente");
-            goTo(event,"Cliente/dashBoardClient.fxml");//vado alla pagina del cliente
-        }else if(utente != null && utente.getRuolo().equals("Ristoratore")){
-            SessionManager.getInstance().login(user, utente.getId(), "ristoratore");
-            goTo(event,"Ristoratore/dashBoardRist.fxml");//vado alla pagina del ristoratore
+        SessionManager.getInstance().login(utente);
+        if (utente != null && utente.getRuolo().equals("Ristoratore")) {
+            goTo(event, "/com/example/the_knife/ClientTK/Ristoratore/dashBoardRist.fxml");//vado alla pagina del ristoratore
+        } else if (utente != null && utente.getRuolo().equals("Cliente")) {
+            goTo(event, "/com/example/the_knife/ClientTK/Cliente/dashBoardClient.fxml");//vado alla pagina del cliente
         }
-
     }
+
     /**
      * Chiude l'applicazione.
      *
@@ -179,6 +212,7 @@ public class LoginController extends StartPageController {
     public void closeProgram(ActionEvent event) {
         System.exit(0);
     }
+
     /**
      * Gestisce il processo di registrazione utente, valida i dati e aggiorna il file JSON degli utenti.
      * Crea un nuovo utente e lo salva se i dati sono validi.
@@ -203,11 +237,18 @@ public class LoginController extends StartPageController {
         InputValidator.validaCogno(cognome);
         String numerotel = numTel.getText();
         numerotel = numerotel.trim();
-        numerotel = numerotel.replaceAll("[\\s-]","");
+        numerotel = numerotel.replaceAll("[\\s-]", "");
         InputValidator.validaTelefono(numerotel);
-        String indirizzo = this.indirizzo.getText();
-        indirizzo = indirizzo.trim();
-        InputValidator.validaIndirizzo(indirizzo);
+        String indirizzoCompleto = this.indirizzo.getText();
+        indirizzoCompleto = indirizzoCompleto.trim();
+        InputValidator.validaIndirizzo(indirizzoCompleto);
+        String [] ind =  parseIndirizzo(indirizzoCompleto);
+        String indirizzoFinale = ind[0];
+        String nCivico = ind[1];
+        String cap = ind[2];
+        String citta = ind[3];
+        String stato = this.stato.getText();
+        stato = stato.trim();
         LocalDate DataNascita = dataNascita.getValue();
         RadioButton ruolo = (RadioButton) this.ruoloToggleGroup.getSelectedToggle();
         String role = ruolo.getText();
@@ -215,13 +256,14 @@ public class LoginController extends StartPageController {
         InputValidator.validaEmail(newEmail);
 
 
-
         // Codifica della password
         newPass = generaHash(passRegister.getText());
 
         try {
-            Utente nuovo = new Utente(name,cognome,indirizzo,newUser,newEmail,newPass,DataNascita,numerotel,role,generaId(role,"fileUtenti.json"),null);
-            aggiungiUtente(nuovo, "fileUtenti.json");
+            Utente newUtente = new Utente(role, cap, nCivico, indirizzoFinale, stato, citta, DataNascita, numerotel, newUser, newPass, newEmail, cognome, name);
+            auth.register(newUtente);
+
+            handleInput();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -230,61 +272,11 @@ public class LoginController extends StartPageController {
         System.out.println(ruolo.getText());
         System.out.println("Registration successful");
         System.out.println("Riepilogo:");
-        System.out.println("Username: "+newUser +"\nPassword: "+newPass+"\nNome: "+name+"\nCognome:" +cognome+"\nNumero di telefono: "+numerotel+"\nData di nascita: "+DataNascita+"\nIndirizzo: "+indirizzo);
+        System.out.println("Username: " + newUser + "\nPassword: " + newPass + "\nNome: " + name + "\nCognome:" + cognome + "\nNumero di telefono: " + numerotel + "\nData di nascita: " + DataNascita + "\nIndirizzo: " + indirizzo);
 
 
     }
 
-    /**
-     * Genera un ID univoco per un nuovo utente, basandosi sul numero di ristoratori esistenti.
-     *
-     * @param ruolo il ruolo dell'utente (Cliente o Ristoratore)
-     * @param fileJson il percorso del file JSON degli utenti
-     * @return il nuovo ID generato
-     */
-    public static int generaId(String ruolo, String fileJson) {
-
-        if(ruolo.equalsIgnoreCase("Cliente")){
-            return 0;
-        }
-
-        int count = 0;
-
-        try {
-            ObjectMapper mapper = new ObjectMapper();// Crea un'istanza di ObjectMapper
-            mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
-            File file = new File(fileJson);// Crea un oggetto File per rappresentare il file JSON passato come parametro
-
-            if (!file.exists()) {
-                System.out.println("File non trovato: " + file.getAbsolutePath());
-                return 0;
-            }
-
-            JsonNode root = mapper.readTree(file);// Legge l'intero contenuto del file come un albero JSON
-
-            List<Utente> listaModificabile = new ArrayList<>();// Prepara una lista modificabile di Utente (vuota per ora)
-
-            JsonNode utentiNode = root.get("Utenti"); // Recupera il nodo "Utenti" dall'albero JSON
-
-            if (utentiNode != null && utentiNode.isArray()) {
-                Utente[] utentiArray = mapper.treeToValue(utentiNode, Utente[].class); // Converte l'array JSON in un array Java di oggetti Utente
-                listaModificabile = new ArrayList<>(Arrays.asList(utentiArray)); // Converte l'array in una lista modificabile
-            }
-
-            count = 0;
-            for (Utente u : listaModificabile) {
-                if (u.getRuolo().equalsIgnoreCase("Ristoratore")) {
-                    count++;
-                }
-            }
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return count+1;
-
-    }
     /**
      * Gestisce la selezione del ruolo tramite radio button.
      * Stampa il ruolo selezionato sulla console.
@@ -296,6 +288,7 @@ public class LoginController extends StartPageController {
             System.out.println("Ruolo selezionato: " + selected.getText());
         }
     }
+
     /**
      * Torna alla schermata iniziale.
      *
@@ -304,8 +297,9 @@ public class LoginController extends StartPageController {
      */
     @FXML
     public void goToStartPage(ActionEvent event) throws IOException {
-        goTo(event,"startPage.fxml");
+        goTo(event, "startPage.fxml");
     }
+
     /**
      * Converte una password normale in una password hashata tramite algoritmo BCrypt.
      *
@@ -316,96 +310,8 @@ public class LoginController extends StartPageController {
     public static String generaHash(String passwordNormal) {
         return BCrypt.hashpw(passwordNormal, BCrypt.gensalt());
     }
-    /**
-     * Aggiunge un nuovo utente alla lista nel file JSON.
-     * Valida se l'utente è già registrato e, in caso contrario, aggiorna il file con i nuovi dati.
-     *
-     * @param nuovo l'oggetto Utente da salvare
-     * @param fileJson il file JSON da aggiornare
-     */
-    // Metodo per aggiungere un nuovo utente al file degli Utenti
-    public void aggiungiUtente(Utente nuovo, String fileJson) {
-        try {
 
-            ObjectMapper mapper = new ObjectMapper();// Crea un'istanza di ObjectMapper
-            mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
-            File file = new File(fileJson);// Crea un oggetto File per rappresentare il file JSON passato come parametro
 
-            if (!file.exists()) {
-                System.out.println("File non trovato: " + file.getAbsolutePath());
-                return;
-            }
-
-            ListaUtenti lista = mapper.readValue(new File(fileJson), ListaUtenti.class);
-
-            for(Utente u : lista.Utenti){
-                if(u.getUsername().equalsIgnoreCase(nuovo.getUsername())){
-                    handleInput("Errore", "Utente già registrato");
-                    throw new UtenteException("Utente già registrato");
-                }
-            }
-
-            JsonNode root = mapper.readTree(file);// Legge l'intero contenuto del file come un albero JSON
-
-            List<Utente> listaModificabile = new ArrayList<>();// Prepara una lista modificabile di Utente (vuota per ora)
-
-            JsonNode utentiNode = root.get("Utenti"); // Recupera il nodo "Utenti" dall'albero JSON
-
-            // Se il nodo esiste e contiene un array
-            if (utentiNode != null && utentiNode.isArray()) {
-                Utente[] utentiArray = mapper.treeToValue(utentiNode, Utente[].class); // Converte l'array JSON in un array Java di oggetti Utente
-                listaModificabile = new ArrayList<>(Arrays.asList(utentiArray)); // Converte l'array in una lista modificabile
-            }
-
-            listaModificabile.add(nuovo); // Aggiunge il nuovo utente alla lista
-
-            System.out.println("Utente '" + nuovo.getNome() + "' registrato con successo.");
-
-            ObjectNode nuovoRoot = mapper.createObjectNode();// Crea un nuovo oggetto JSON vuoto (root)
-
-            nuovoRoot.set("Utenti", mapper.valueToTree(listaModificabile));// Imposta il nodo "Utenti" con la lista aggiornata di utenti convertita in JSON
-
-            mapper.writerWithDefaultPrettyPrinter().writeValue(file, nuovoRoot);// Scrive l'albero JSON aggiornato nel file, sovrascrivendolo con formattazione leggibile
-
-            handleInput();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    /**
-     * Esegue il login sicuro confrontando le credenziali inserite con quelle memorizzate (BCrypt).
-     *
-     * @param username l'username inserito
-     * @param passwordInserita la password in chiaro inserita
-     * @return l'oggetto {@link Utente} autenticato, o {@code null} se le credenziali sono errate
-     * @throws Exception se si verifica un errore durante il processo
-     */
-    // Metodo per login sicuro con BCrypt
-    public  Utente login(String username, String passwordInserita) throws Exception {
-        ObjectMapper mapper = new ObjectMapper(); // Crea un oggetto ObjectMapper di Jackson per la deserializzazione JSON
-        mapper.registerModule(new JavaTimeModule()); // Registra un modulo per la gestione corretta di LocalDate e altri tipi Java Time
-        ListaUtenti lista = mapper.readValue(new File("fileUtenti.json"), ListaUtenti.class); // Deserializza il file JSON in un oggetto ListaUtenti
-
-        for (Utente u : lista.Utenti) {
-            // Se l'username corrisponde
-            if (u.getUsername().equals(username)) {
-                // Verifica sicura della password usando BCrypt
-                // (confronta la password inserita con l'hash salvato nel file)
-                if (BCrypt.checkpw(passwordInserita, u.getPassword())) {
-                    System.out.println("Login riuscito per utente: " + u.getUsername());
-                    return u; // Restituisce l'utente loggato
-                } else {
-                    handleInput("Errore", "Password errata per utente: " + u.getUsername());
-                    System.err.println("Password errata per utente: " + u.getUsername());
-                    return null;
-                }
-            }
-        }
-        handleInput("Errore", "Username non trovato");
-        System.err.println("Username non trovato");
-        return null;
-    }
     /**
      * Mostra un messaggio informativo in seguito a una registrazione completata con successo.
      */
@@ -418,13 +324,14 @@ public class LoginController extends StartPageController {
         alert.showAndWait();
         //else mando un errore specifico su un tipo di input inserito dall'utente
     }
+
     /**
      * Mostra un messaggio di errore personalizzato.
      *
      * @param message1 titolo dell'errore
      * @param message2 contenuto dettagliato dell'errore
      */
-    protected void handleInput(String message1,String message2) {
+    protected void handleInput(String message1, String message2) {
         //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Registrazione");
@@ -434,4 +341,41 @@ public class LoginController extends StartPageController {
         //else mando un errore specifico su un tipo di input inserito dall'utente
     }
 
+    /**
+     * Estrae indirizzo, numero civico, CAP e città da una stringa formattata
+     * come "via corso 15, 28845, Domodossola".
+     *
+     * @param indirizzoCompleto la stringa completa dell'indirizzo
+     * @return un array di 4 Stringhe: [0] indirizzo, [1] nCivico, [2] cap, [3] citta
+     * @throws IllegalArgumentException se il formato non rispetta le 3 parti separate da virgola
+     */
+    public static String[] parseIndirizzo(String indirizzoCompleto) {
+        if (indirizzoCompleto == null || indirizzoCompleto.isBlank()) {
+            throw new IllegalArgumentException("L'indirizzo non può essere vuoto.");
+        }
+
+        // Divide nelle 3 sezioni principali: [0] "via corso 15", [1] "28845", [2] "Domodossola"
+        String[] parti = indirizzoCompleto.split(",");
+        if (parti.length != 3) {
+            throw new IllegalArgumentException("Formato non valido. Inserisci: 'Via/Piazza Civico, CAP, Città'");
+        }
+
+        String viaECivico = parti[0].trim();
+        String cap = parti[1].trim();
+        String citta = parti[2].trim();
+
+        String indirizzo = viaECivico;
+        String nCivico = "";
+
+        // Cattura tutto ciò che precede l'ultimo blocco numerico come via, e il blocco finale come civico
+        Pattern pattern = Pattern.compile("^(.*?)\\s+(\\d+[a-zA-Z0-9/\\-]*)$");
+        Matcher matcher = pattern.matcher(viaECivico);
+
+        if (matcher.matches()) {
+            indirizzo = matcher.group(1).trim();
+            nCivico = matcher.group(2).trim();
+        }
+
+        return new String[]{indirizzo, nCivico, cap, citta};
+    }
 }

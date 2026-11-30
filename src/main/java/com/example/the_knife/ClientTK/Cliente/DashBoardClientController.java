@@ -1,6 +1,6 @@
 package com.example.the_knife.ClientTK.Cliente;
 
-import com.example.the_knife.ClientTK.Utente.SessionManager;
+import com.example.the_knife.ClientTK.SessionManager;
 import com.example.the_knife.ClientTK.LoginController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -29,17 +29,17 @@ public class DashBoardClientController extends LoginController {
     /**
      * Nome utente attualmente loggato.
      */
-    private String user = session.getUsername();
+    private final String user = session.getUsername();
 
     /**
      * ID dell'utente attualmente loggato.
      */
-    private int id = session.getUserId();
+    private final int id = session.getUserId();
 
     /**
      * Ruolo dell'utente attualmente loggato.
      */
-    private String ruolo = session.getRuolo();
+    private final String ruolo = session.getRuolo();
 
     @FXML private TextField cityField;
     @FXML private ComboBox<String> cuisineBox;

@@ -4,6 +4,7 @@ import com.example.the_knife.Exceptions.RegisterException;
 import com.example.the_knife.common.model.Utente;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.UtenteDAO;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.*;
 
@@ -12,19 +13,20 @@ public class UtenteDAOImpl implements UtenteDAO {
 
     @Override
     public Utente login(String username, String password) {
-        String sql = "SELECT * FROM Utente WHERE username = ? AND password = ?";
+        String sql = "SELECT * FROM Utente WHERE username = ?";
 
-        try(
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql);
-                ) {
-
+        ) {
             stmt.setString(1, username);
-            stmt.setString(2, password);
 
-            try(ResultSet rs = stmt.executeQuery()){
-                if(rs.next()) {
-                    return mapResultSetToUtente(rs);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    String passwordHashDB = rs.getString("password");
+                    if (passwordHashDB != null && BCrypt.checkpw(password, passwordHashDB)) {
+                        return mapResultSetToUtente(rs);
+                    }
                 }
             }
         } catch (SQLException e) {
