@@ -2,7 +2,6 @@ package com.example.the_knife.ClientTK.Ristoratore;
 
 import com.example.the_knife.ClientTK.RMIClient;
 import com.example.the_knife.ClientTK.SessionManager;
-import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.Exceptions.RiepilogoUtenteException;
 import com.example.the_knife.common.model.Utente;
 import javafx.event.ActionEvent;
@@ -210,8 +209,6 @@ public class ProfilePageRistController extends DashBoardRistController {
             } catch (Exception ex) {
                 ex.printStackTrace();
                 handleInput("Errore", "Impossibile eliminare l'account: " + ex.getMessage());
-            } catch (DeleteException e) {
-                throw new RuntimeException(e);
             }
         }
     }
