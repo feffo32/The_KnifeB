@@ -3,13 +3,23 @@ package com.example.the_knife.ServerTK.database.dao.implDAO;
 import com.example.the_knife.common.model.Ristorante;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class RistoranteDAOImpl implements RistoranteDAO {
 
+    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Override
     public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, boolean delivery, boolean bookOnline) {
@@ -75,9 +85,11 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             // FILTRO PER DISTANZA (Formula di Haversine SQL)
             if (coordinateLuogo != null) {
                 // Formula per calcolare i km di distanza tra due punti tramite Latitudine e Longitudine
-                sql.append(" AND (6371 * acos(cos(radians(?)) * cos(radians(Latitudine)) * " +
-                        "cos(radians(Longitudine) - radians(?)) + sin(radians(?)) * " +
-                        "sin(radians(Latitudine)))) <= 40");
+                sql.append(" AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,\n" +
+                        "    cos(radians(?)) * cos(radians(Latitudine)) *\n" +
+                        "    cos(radians(Longitudine) - radians(?)) +\n" +
+                        "    sin(radians(?)) * sin(radians(Latitudine))\n" +
+                        "))) <= 40");
 
                 parametri.add(coordinateLuogo[0]); // Latitudine target
                 parametri.add(coordinateLuogo[1]); // Longitudine target
@@ -302,9 +314,34 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return r;
     }
 
-    // Stub del tuo metodo coordinate (da implementare o importare)
     private double[] coordinate(String luogo) {
-        // La tua logica di Geocoding API qui
-        return new double[]{0.0, 0.0};
+        try {
+            String encoded = URLEncoder.encode(luogo.trim(), StandardCharsets.UTF_8); // Prepara la stringa luogo in un formato valido per un URL
+            URI uri = URI.create("https://nominatim.openstreetmap.org/search?q=" + encoded + "&format=json&limit=1"); // Prepara l'URI per la chiamata API a openstreetsmap dove q = luogo da cercare, format = tipo di formato che ci restituisce, limit = chiedo di ricevere al massimo un risultato
+
+            HttpRequest request = HttpRequest.newBuilder(uri) // prepara una richiesta HTTP verso un URI
+                    .header("User-Agent", "TheKnifeApp/1.0") // aggiunge l'intestazione HTTP che identifica la nostra app. È obbligatoria per le policy di Nominatim (senza, il server può rifiutare la richiesta con errore 403)
+                    .GET() // imposta il metodo HTTP GET (richiesta di sola lettura).
+                    .build(); // finalizza e crea l'oggetto HttpRequest
+
+            // HTTP_CLIENT.send(...): invia fisicamente la richiesta in rete e attende la risposta dal server di Nominatim.
+            //HttpResponse.BodyHandlers.ofString(): dice a HttpClient di leggere il corpo della risposta direttamente come una String in memoria.
+            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+
+            // Se lo status code è uguale a 200 allora la risposta è andata a buon fine
+            if (response.statusCode() == 200) {
+                JsonNode results = OBJECT_MAPPER.readTree(response.body()); // Converte la stringa json ricevuta in una struttura ad albero
+                if (results.isArray() && !results.isEmpty()) {
+                    JsonNode first = results.get(0);
+                    return new double[]{
+                            first.get("lat").asDouble(),
+                            first.get("lon").asDouble()
+                    };
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Errore durante il geocoding di '" + luogo + "': " + e.getMessage());
+        }
+        return null;
     }
 }

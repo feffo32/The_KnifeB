@@ -12,7 +12,10 @@ import java.util.List;
 public class RecensioneDAOImpl implements RecensioneDAO {
     @Override
     public List<Recensione> visualizzaRecensioneByRistorante(Ristorante ristorante) {
-        String sqlVisualizzaRecensioneRistorante = "SELECT * FROM recensione WHERE idRistorante = ?";
+        String sqlVisualizzaRecensioneRistorante = "SELECT r.*, u.username " +
+                "FROM recensione r " +
+                "JOIN utente u ON r.idCliente = u.idUtente " +
+                "WHERE r.idRistorante = ?";
         List<Recensione> recensione = new ArrayList<Recensione>();
 
         try (
@@ -201,6 +204,7 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         rec.setIdRecensione(rs.getInt("IdRecensione"));
         rec.setIdCliente(rs.getInt("IdCliente"));
         rec.setIdRistorante(rs.getInt("IdRistorante"));
+        rec.setUsername(rs.getString("username"));
         rec.setTestoRecensione(rs.getString("TestoRecensione"));
         rec.setValutazione(rs.getInt("Valutazione"));
         Date dataRec = rs.getDate("DataRecensione");
