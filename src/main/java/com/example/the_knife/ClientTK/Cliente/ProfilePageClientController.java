@@ -74,7 +74,7 @@ public class ProfilePageClientController extends ProfilePageRistController {
     public void initialize() {
         welcomeLabel.setText("IL TUO PROFILO " + user.toUpperCase());
         System.out.println("Utente: "+user+ "Id: "+id+"Ruolo: "+ruolo);
-        printDettaglioUtente("fileUtenti.json","/com/example/the_knife/ClientTK/Ristoratore/popUpProf.fxml");
+        printDettaglioUtente("/com/example/the_knife/ClientTK/Ristoratore/popUpProf.fxml");
     }
     /**
      * Imposta il controller principale per supportare chiamate incrociate tra schermate.

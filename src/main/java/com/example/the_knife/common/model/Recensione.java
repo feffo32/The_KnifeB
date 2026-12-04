@@ -9,6 +9,7 @@ public class Recensione implements Serializable {
     private int idRecensione;
     private int idCliente;
     private int idRistorante;
+    private String username;
     private String testoRecensione;
     private int valutazione; // 1-5 stelle
     private LocalDate dataRecensione;
@@ -16,11 +17,12 @@ public class Recensione implements Serializable {
 
     public Recensione(){}
 
-    public Recensione(int idRecensione, int idCliente, int idRistorante, String testoRecensione, int valutazione,
+    public Recensione(int idRecensione, int idCliente, int idRistorante, String username, String testoRecensione, int valutazione,
                       LocalDate dataRecensione, String testoRisposta) {
         this.idRecensione = idRecensione;
         this.idCliente = idCliente;
         this.idRistorante = idRistorante;
+        this.username = username;
         this.testoRecensione = testoRecensione;
         this.valutazione = valutazione;
         this.dataRecensione = dataRecensione;
@@ -81,5 +83,13 @@ public class Recensione implements Serializable {
 
     public void setTestoRisposta(String testoRisposta) {
         this.testoRisposta = testoRisposta;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 }

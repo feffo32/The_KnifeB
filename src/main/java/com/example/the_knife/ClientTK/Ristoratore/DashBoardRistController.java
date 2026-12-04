@@ -129,6 +129,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     private void onSearchClicked() {
         SessionManager.counter1 = 0; // reset per applicare nuovi filtri
+        SessionManager.counter = 0;
         super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
     }
     /**
