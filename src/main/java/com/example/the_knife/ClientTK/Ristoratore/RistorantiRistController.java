@@ -3,7 +3,6 @@ package com.example.the_knife.ClientTK.Ristoratore;
 import com.example.the_knife.ClientTK.InputValidator;
 import com.example.the_knife.ClientTK.RMIClient;
 import com.example.the_knife.ClientTK.SessionManager;
-import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -136,8 +135,6 @@ public class RistorantiRistController extends DashBoardRistController {
                             } catch (Exception ex) {
                                 ex.printStackTrace();
                                 InputValidator.handleInput("Errore", "Impossibile eliminare il ristorante: " + ex.getMessage());
-                            } catch (DeleteException ex) {
-                                throw new RuntimeException(ex);
                             }
                         });
 
