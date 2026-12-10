@@ -76,12 +76,10 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
             if(delivery) {
                 sql.append(" AND Delivery = true");
-                parametri.add(delivery);
             }
 
             if (bookOnline) {
                 sql.append(" AND PrenotazioneOnline = true");
-                parametri.add(bookOnline);
             }
 
             // FILTRO PER DISTANZA (Formula di Haversine SQL)
@@ -121,13 +119,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
     @Override
     public List<Ristorante> cercaTop10() {
-        String sqlCercaTop10 = "SELECT Ristorante.IdRistorante, Ristorante.Nome, COALESCE(AVG(Recensione.Stelle), 0) AS ValutazioneMedia " +
-                "FROM Ristorante " +
-                "LEFT JOIN " +
-                "Recensione ON Ristorante.IdRistorante = Recensione.IdRistorante " +
-                "GROUP BY Ristorante.IdRistorante, Ristorante.Nome " +
-                "ORDER BY ValutazioneMedia DESC " +
-                "LIMIT 10 " ;
+        String sqlCercaTop10 = "SELECT * FROM Ristorante ORDER BY mediaRecensioni DESC LIMIT 10";
 
         List<Ristorante> risultati = new ArrayList<>();
 
@@ -149,41 +141,58 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
     @Override
     public boolean aggiungiRistorante(Ristorante ristorante) {
+        // Se il client passa 0.0, 0.0 calcoliamo le coordinate lato server
+        if (ristorante.getLatitudine() == 0.0 && ristorante.getLongitudine() == 0.0) {
+            double[] coord = calcolaCoordinateRistorante(ristorante);
+            if (coord != null) {
+                ristorante.setLatitudine(coord[0]);
+                ristorante.setLongitudine(coord[1]);
+            }
+        }
 
         String sqlAddRist = "INSERT INTO Ristorante " +
-                "(idristoratore,nome,citta,indirizzo,ncivico,cap,latitudine,longitudine,email,telfono,websiteurl,descrizione,servizi,numerostelle,fasciaprezzi,tipocucina,delivery,prenotazioneOnline) " +
+                "(idristoratore, nome, citta, stato, indirizzo, ncivico, cap, latitudine, longitudine, email, telefono, websiteurl, descrizione, servizi, numerostelle, fasciaprezzi, tipocucina, delivery, prenotazioneOnline, numeroPosti, mediaRecensioni, numRecensioni) " +
                 "VALUES " +
-                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ";
-        try(
+                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlAddRist);
-                ){
-                stmt.setInt(1, ristorante.getIdRistoratore());
-                stmt.setString(2, ristorante.getNome());
-                stmt.setString(3, ristorante.getCitta());
-                stmt.setString(4, ristorante.getIndirizzo());
-                stmt.setString(5,ristorante.getnCivico());
-                stmt.setString(6,ristorante.getCap());
-                stmt.setDouble(7, ristorante.getLatitudine());
-                stmt.setDouble(8, ristorante.getLongitudine());
-                stmt.setString(9, ristorante.getEmail());
-                stmt.setString(10, ristorante.getTelefono());
-                stmt.setString(11,ristorante.getWebsiteUrl());
-                stmt.setString(12,ristorante.getDescrizione());
-                stmt.setString(13,ristorante.getServizi());
-                stmt.setInt(14,ristorante.getNumeroStelle());
-                stmt.setString(15,ristorante.getFasciaPrezzi());
-                stmt.setString(16,ristorante.getTipoCucina());
-                stmt.setBoolean(17,ristorante.isDelivery());
-                stmt.setBoolean(18,ristorante.isPrenotazioneOnline());
+        ) {
+            stmt.setInt(1, ristorante.getIdRistoratore());
+            stmt.setString(2, ristorante.getNome());
+            stmt.setString(3, ristorante.getCitta());
+            stmt.setString(4, ristorante.getStato());
+            stmt.setString(5, ristorante.getIndirizzo());
+            stmt.setString(6, ristorante.getnCivico());
+            stmt.setString(7, ristorante.getCap());
+            stmt.setDouble(8, ristorante.getLatitudine());
+            stmt.setDouble(9, ristorante.getLongitudine());
+            stmt.setString(10, ristorante.getEmail());
+            stmt.setString(11, ristorante.getTelefono());
+            stmt.setString(12, ristorante.getWebsiteUrl());
+            stmt.setString(13, ristorante.getDescrizione());
+            stmt.setString(14, ristorante.getServizi());
+            if (ristorante.getNumeroStelle() != null) {
+                stmt.setInt(15, ristorante.getNumeroStelle());
+            } else {
+                stmt.setNull(15, Types.INTEGER);
+            }
+            stmt.setString(16, ristorante.getFasciaPrezzi());
+            stmt.setString(17, ristorante.getTipoCucina());
+            stmt.setBoolean(18, ristorante.isDelivery());
+            stmt.setBoolean(19, ristorante.isPrenotazioneOnline());
+            stmt.setInt(20, ristorante.getNumPosti());
+            stmt.setDouble(21, 0.00);
+            stmt.setInt(22, 0);
 
-                int rowsAffected = stmt.executeUpdate();
-                return (rowsAffected > 0);
+            int rowsAffected = stmt.executeUpdate();
+            return (rowsAffected > 0);
 
-        }catch (SQLException e) {
-            System.err.println("Errore durante la ricerca dei ristoranti: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Errore durante l'inserimento del ristorante: " + e.getMessage());
+            throw new RuntimeException(e);
         }
-        return false;
     }
 
     @Override
@@ -226,13 +235,13 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return null;
+        return risultati;
     }
 
     @Override
     public boolean modificaRistorante(Ristorante ristorante) {
 
-        String sqlUpdateRist = "UPDATE Ristorante SET idristoratore = ?,nome = ?,citta = ?,indirizzo = ?,ncivico = ?,cap = ?,latitudine = ?,longitudine = ?,email = ?,telfono = ?,websiteurl = ?,descrizione = ?,servizi = ?,numerostelle = ?,fasciaprezzi = ?,tipocucina = ?,delivery = ?,prenotazioneOnline = ? WHERE idristorante = ?";
+        String sqlUpdateRist = "UPDATE Ristorante SET idristoratore = ?,nome = ?,citta = ?,indirizzo = ?,ncivico = ?,cap = ?,latitudine = ?,longitudine = ?,email = ?,telefono = ?,websiteurl = ?,descrizione = ?,servizi = ?,numerostelle = ?,fasciaprezzi = ?,tipocucina = ?,delivery = ?,prenotazioneOnline = ?, numeroPosti =? WHERE idristorante = ?";
 
         try(
                 Connection conn = DBConnection.getConnection();
@@ -256,7 +265,8 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             stmt.setString(16,ristorante.getTipoCucina());
             stmt.setBoolean(17,ristorante.isDelivery());
             stmt.setBoolean(18,ristorante.isPrenotazioneOnline());
-            stmt.setInt(19,ristorante.getIdRistoratore());
+            stmt.setInt(19,ristorante.getIdRistorante());
+            stmt.setInt(20,ristorante.getNumPosti());
 
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0 ;
@@ -311,10 +321,56 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         r.setTipoCucina(rs.getString("TipoCucina"));
         r.setDelivery(rs.getBoolean("Delivery"));
         r.setPrenotazioneOnline(rs.getBoolean("PrenotazioneOnline"));
+        r.setNumPosti(rs.getInt("NumeroPosti"));
+        r.setMediaRecensioni(rs.getDouble("MediaRecensioni"));
+        r.setNumRecensioni(rs.getInt("NumRecensioni"));
         return r;
     }
 
-    private double[] coordinate(String luogo) {
+    /**
+     * Compone la stringa dell'indirizzo del ristorante e ricava latitudine/longitudine tramite Nominatim.
+     * Se l'indirizzo completo non viene trovato, effettua un fallback su "Città, Stato".
+     */
+    private double[] calcolaCoordinateRistorante(Ristorante ristorante) {
+        StringBuilder indirizzoCompleto = new StringBuilder();
+        if (ristorante.getIndirizzo() != null && !ristorante.getIndirizzo().isBlank()) {
+            indirizzoCompleto.append(ristorante.getIndirizzo().trim());
+        }
+        if (ristorante.getnCivico() != null && !ristorante.getnCivico().isBlank()) {
+            if (!indirizzoCompleto.isEmpty()) indirizzoCompleto.append(" ");
+            indirizzoCompleto.append(ristorante.getnCivico().trim());
+        }
+        if (ristorante.getCap() != null && !ristorante.getCap().isBlank()) {
+            if (!indirizzoCompleto.isEmpty()) indirizzoCompleto.append(", ");
+            indirizzoCompleto.append(ristorante.getCap().trim());
+        }
+        if (ristorante.getCitta() != null && !ristorante.getCitta().isBlank()) {
+            if (!indirizzoCompleto.isEmpty()) indirizzoCompleto.append(", ");
+            indirizzoCompleto.append(ristorante.getCitta().trim());
+        }
+        if (ristorante.getStato() != null && !ristorante.getStato().isBlank()) {
+            if (!indirizzoCompleto.isEmpty()) indirizzoCompleto.append(", ");
+            indirizzoCompleto.append(ristorante.getStato().trim());
+        }
+
+        double[] coord = coordinate(indirizzoCompleto.toString());
+        if (coord != null) {
+            return coord;
+        }
+
+        // Fallback su "Città, Stato"
+        StringBuilder soloLuogo = new StringBuilder();
+        if (ristorante.getCitta() != null && !ristorante.getCitta().isBlank()) {
+            soloLuogo.append(ristorante.getCitta().trim());
+        }
+        if (ristorante.getStato() != null && !ristorante.getStato().isBlank()) {
+            if (!soloLuogo.isEmpty()) soloLuogo.append(", ");
+            soloLuogo.append(ristorante.getStato().trim());
+        }
+        return coordinate(soloLuogo.toString());
+    }
+
+    public double[] coordinate(String luogo) {
         try {
             String encoded = URLEncoder.encode(luogo.trim(), StandardCharsets.UTF_8); // Prepara la stringa luogo in un formato valido per un URL
             URI uri = URI.create("https://nominatim.openstreetmap.org/search?q=" + encoded + "&format=json&limit=1"); // Prepara l'URI per la chiamata API a openstreetsmap dove q = luogo da cercare, format = tipo di formato che ci restituisce, limit = chiedo di ricevere al massimo un risultato

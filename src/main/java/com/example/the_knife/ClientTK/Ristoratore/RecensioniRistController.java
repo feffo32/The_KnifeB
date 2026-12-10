@@ -1,6 +1,10 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
+import com.example.the_knife.ClientTK.InputValidator;
+import com.example.the_knife.ClientTK.RMIClient;
 import com.example.the_knife.ClientTK.SessionManager;
+import com.example.the_knife.common.model.Recensione;
+import com.example.the_knife.common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -19,17 +23,12 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.util.List;
+
 /**
  * La classe {@code RecensioniRistController} gestisce la visualizzazione delle recensioni
- * associate al ristorante del ristoratore loggato.
- * <p>
- * Estende {@link RistorantiRistController} per ereditare le funzionalità comuni legate alla
- * gestione del ristorante. Questa classe consente di visualizzare recensioni, mostrare i
- * dettagli di ciascuna recensione e permette l'inserimento di risposte da parte del ristoratore.
- * </p>
- *
- * @author [Il tuo nome]
+ * associate al ristorante del ristoratore loggato tramite RMI.
  */
 public class RecensioniRistController extends RistorantiRistController {
 
@@ -53,13 +52,15 @@ public class RecensioniRistController extends RistorantiRistController {
     /** ID dell'utente loggato. */
     private final int id = session.getUserId();
 
-    /** Ruolo dell'utente loggato (es. "ristoratore"). */
+    /** Ruolo dell'utente loggato (es. "Ristoratore"). */
     private final String ruolo = session.getRuolo();
 
     /**
      * Metodo di inizializzazione chiamato automaticamente da JavaFX.
      * Inizializza l'interfaccia utente e popola la lista delle recensioni.
      */
+    @FXML
+    @Override
     public void initialize() {
         welcomeLabel.setText("LE RECENSIONI AL RISTORANTE");
         System.out.println("Utente: " + user + " Id: " + id + " Ruolo: " + ruolo);
@@ -67,88 +68,114 @@ public class RecensioniRistController extends RistorantiRistController {
     }
 
     /**
-     * Recupera e stampa le recensioni del ristorante corrente.
+     * Recupera via RMI e stampa le recensioni del ristorante corrente.
      * Ogni recensione è visualizzata come una cella personalizzata nella ListView.
      */
     public void printListRec() {
-        List<Recensione> mieRecensioni = visualizzaRecensioniPerNomeRistorante("ristoranti.json");
-
-        if (mieRecensioni != null && !mieRecensioni.isEmpty()) {
-            listaRecLabel.setVisible(true);
-            listaRecLabel.setManaged(true);
-            listaRecLabel.setItems(FXCollections.observableArrayList(mieRecensioni));
-        } else {
-            listaRecLabel.setItems(FXCollections.observableArrayList());
-            listaRecLabel.setVisible(false);
-            listaRecLabel.setManaged(false);
-        }
-
-        // Cella personalizzata
-        listaRecLabel.setCellFactory(param -> new ListCell<>() {
-            @Override
-            protected void updateItem(Recensione recensione, boolean empty) {
-                super.updateItem(recensione, empty);
-                param.getStyleClass().add("list-rist2");
-                if (empty || recensione == null) {
-                    setText(null);
-                    setGraphic(null);
-                } else {
-                    GridPane grid = new GridPane();
-                    grid.setHgap(10);
-                    grid.setVgap(5);
-                    grid.setPadding(new Insets(5));
-
-                    Label campoAutore = new Label("Autore:");
-                    campoAutore.getStyleClass().add("textNormal");
-                    Label autore = new Label(recensione.getAuthor());
-                    autore.getStyleClass().add("textNormal");
-
-                    Label campoCommento = new Label("Commento:");
-                    campoCommento.getStyleClass().add("textNormal");
-                    Label commenti = new Label(recensione.getComment());
-                    commenti.getStyleClass().add("textNormal");
-
-                    Label campoData = new Label("Data Pubblicazione:");
-                    campoData.getStyleClass().add("textNormal");
-                    Label dateRec = new Label(recensione.getDate().toString());
-                    dateRec.getStyleClass().add("textNormal");
-
-                    Label campoRisposta = new Label("Risposta:");
-                    campoRisposta.getStyleClass().add("textNormal");
-                    Label risposta = new Label(recensione.getRisposta());
-                    risposta.getStyleClass().add("textNormal");
-
-                    Button modRec = new Button();
-                    modRec.getStyleClass().add("accent-button");
-                    Image modifica = new Image(getClass().getResource("/com/example/the_knife/icone/modifica.png").toExternalForm());
-                    ImageView iconView = new ImageView();
-                    iconView.setFitWidth(24);
-                    iconView.setFitHeight(24);
-                    modRec.setGraphic(iconView);
-                    iconView.setImage(modifica);
-
-                    modRec.setOnAction(e -> {
-                        SessionManager.idRecensione = recensione.getId();
-                        openPopupRec("Risposta");
-                    });
-
-                    Label campoRating = new Label("Rating:");
-                    campoRating.getStyleClass().add("textNormal");
-                    Label rating = new Label("" + recensione.getRating());
-                    rating.getStyleClass().add("textNormal");
-
-                    // Aggiunta componenti al layout
-                    grid.add(campoAutore, 0, 0); grid.add(autore, 1, 0);
-                    grid.add(campoCommento, 0, 1); grid.add(commenti, 1, 1);
-                    grid.add(campoData, 0, 2); grid.add(dateRec, 1, 2);
-                    grid.add(campoRisposta, 0, 3); grid.add(risposta, 1, 3); grid.add(modRec, 2, 3);
-                    grid.add(campoRating, 0, 4); grid.add(rating, 1, 4);
-
-                    grid.getStyleClass().add("grid-list");
-                    setGraphic(grid);
-                }
+        try {
+            Ristorante rist = session.getRistoranteSelezionato();
+            if (rist == null && SessionManager.idRist != null) {
+                rist = RMIClient.getRistoratoreService().riepilogoRistorante(SessionManager.idRist);
+                session.setRistoranteSelezionato(rist);
             }
-        });
+
+            if (rist == null) {
+                listaRecLabel.setItems(FXCollections.observableArrayList());
+                listaRecLabel.setVisible(false);
+                listaRecLabel.setManaged(false);
+                return;
+            }
+
+            List<Recensione> mieRecensioni = RMIClient.getRistoratoreService()
+                    .visualizzaRecensioneByRistorante(rist);
+
+            if (mieRecensioni != null && !mieRecensioni.isEmpty()) {
+                listaRecLabel.setVisible(true);
+                listaRecLabel.setManaged(true);
+                listaRecLabel.setItems(FXCollections.observableArrayList(mieRecensioni));
+            } else {
+                listaRecLabel.setItems(FXCollections.observableArrayList());
+                listaRecLabel.setVisible(false);
+                listaRecLabel.setManaged(false);
+            }
+
+            if (!listaRecLabel.getStyleClass().contains("list-rist2")) {
+                listaRecLabel.getStyleClass().add("list-rist2");
+            }
+
+            Image modifica = new Image(getClass().getResource("/com/example/the_knife/icone/modifica.png").toExternalForm());
+
+            // Cella personalizzata
+            listaRecLabel.setCellFactory(param -> new ListCell<>() {
+                @Override
+                protected void updateItem(Recensione recensione, boolean empty) {
+                    super.updateItem(recensione, empty);
+                    if (empty || recensione == null) {
+                        setText(null);
+                        setGraphic(null);
+                    } else {
+                        GridPane grid = new GridPane();
+                        grid.setHgap(10);
+                        grid.setVgap(5);
+                        grid.setPadding(new Insets(5));
+
+                        Label campoAutore = new Label("Autore:");
+                        campoAutore.getStyleClass().add("textNormal");
+                        Label autore = new Label(recensione.getUsername() != null ? recensione.getUsername() : "");
+                        autore.getStyleClass().add("textNormal");
+
+                        Label campoCommento = new Label("Commento:");
+                        campoCommento.getStyleClass().add("textNormal");
+                        Label commenti = new Label(recensione.getTestoRecensione() != null ? recensione.getTestoRecensione() : "");
+                        commenti.getStyleClass().add("textNormal");
+
+                        Label campoData = new Label("Data Pubblicazione:");
+                        campoData.getStyleClass().add("textNormal");
+                        Label dateRec = new Label(recensione.getDataRecensione() != null ? recensione.getDataRecensione().toString() : "");
+                        dateRec.getStyleClass().add("textNormal");
+
+                        Label campoRisposta = new Label("Risposta:");
+                        campoRisposta.getStyleClass().add("textNormal");
+                        Label risposta = new Label(recensione.getTestoRisposta() != null ? recensione.getTestoRisposta() : "");
+                        risposta.getStyleClass().add("textNormal");
+
+                        Button modRec = new Button();
+                        modRec.getStyleClass().add("accent-button");
+                        ImageView iconView = new ImageView(modifica);
+                        iconView.setFitWidth(24);
+                        iconView.setFitHeight(24);
+                        modRec.setGraphic(iconView);
+
+                        modRec.setOnAction(e -> {
+                            session.setRecensioneSelezionata(recensione);
+                            openPopupRec("Risposta");
+                        });
+
+                        Label campoRating = new Label("Rating:");
+                        campoRating.getStyleClass().add("textNormal");
+                        Label rating = new Label(String.valueOf(recensione.getValutazione()));
+                        rating.getStyleClass().add("textNormal");
+
+                        // Aggiunta componenti al layout
+                        grid.add(campoAutore, 0, 0); grid.add(autore, 1, 0);
+                        grid.add(campoCommento, 0, 1); grid.add(commenti, 1, 1);
+                        grid.add(campoData, 0, 2); grid.add(dateRec, 1, 2);
+                        grid.add(campoRisposta, 0, 3); grid.add(risposta, 1, 3); grid.add(modRec, 2, 3);
+                        grid.add(campoRating, 0, 4); grid.add(rating, 1, 4);
+
+                        grid.getStyleClass().add("grid-list");
+                        setGraphic(grid);
+                    }
+                }
+            });
+        } catch (RemoteException e) {
+            System.err.println("Errore RMI nel caricamento delle recensioni: " + e.getMessage());
+            e.printStackTrace();
+            InputValidator.handleInput("Errore", "Impossibile recuperare le recensioni dal server.");
+        } catch (Exception e) {
+            System.err.println("Errore imprevisto nel caricamento delle recensioni: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -158,8 +185,9 @@ public class RecensioniRistController extends RistorantiRistController {
      * @throws IOException se il caricamento della schermata fallisce
      */
     @FXML
+    @Override
     protected void goBack(ActionEvent event) throws IOException {
-        SessionManager.idRist = null;
+        session.setRistoranteSelezionato(null);
         super.goTo(event, "ristorantiRist.fxml");
     }
 
@@ -168,8 +196,9 @@ public class RecensioniRistController extends RistorantiRistController {
      *
      * @param event evento generato dal click
      */
+    @Override
     public void handleLogOut(ActionEvent event) {
-        SessionManager.idRist = null;
+        session.setRistoranteSelezionato(null);
         super.handleLogOut(event);
     }
 
@@ -195,13 +224,13 @@ public class RecensioniRistController extends RistorantiRistController {
             Stage popupStage = new Stage();
 
             PopUpRecController controller = loader.getController();
-            controller.setMainController(this);  // passaggio del riferimento
+            controller.setMainController(this);
 
             popupStage.setTitle(title);
-            popupStage.initModality(Modality.APPLICATION_MODAL); // finestra modale
+            popupStage.initModality(Modality.APPLICATION_MODAL);
             popupStage.setScene(new Scene(root, 500, 200));
             popupStage.setResizable(false);
-            popupStage.showAndWait(); // attesa chiusura finestra
+            popupStage.showAndWait();
         } catch (IOException e) {
             System.err.println("Errore nel caricamento del file FXML:");
             e.printStackTrace();
