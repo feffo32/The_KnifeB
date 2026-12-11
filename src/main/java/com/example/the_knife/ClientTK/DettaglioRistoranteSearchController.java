@@ -1,7 +1,7 @@
 package com.example.the_knife.ClientTK;
 
-import com.example.the_knife.ClientTK.Ristoratore.Ristorante;
 import com.example.the_knife.ClientTK.Ristoratore.RistorantiRistController;
+import com.example.the_knife.common.model.Ristorante;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -10,143 +10,100 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
+import java.rmi.RemoteException;
 
 import static com.example.the_knife.ClientTK.SessionManager.idRist;
+
 /**
- * Controller per la visualizzazione dei dettagli di un ristorante selezionato nella ricerca.
- * <p>
- * Estende {@link RistorantiRistController} per ereditare funzionalità di navigazione e accesso ai dati.
- * Carica dinamicamente nella {@link GridPane} tutte le informazioni relative a un ristorante,
- * come nome, indirizzo, tipo di cucina, contatti, servizi, descrizione, e disponibilità di delivery o prenotazione online.
- * <p>
- * Il controller supporta anche il ritorno alla schermata precedente in base al ruolo e contesto dell'utente tramite {@code SessionManager}.
- * </p>
- *
- *
+ * Controller per la visualizzazione dei dettagli di un ristorante selezionato nella ricerca o nei preferiti.
+ * Recupera i dati aggiornati tramite chiamata diretta al servizio RMI.
  */
 public class DettaglioRistoranteSearchController extends RistorantiRistController {
-    /**
-     * Etichetta principale per il titolo della pagina.
-     */
+
     @FXML
     private Label welcomeLabel;
-    /**
-     * Griglia utilizzata per mostrare i dettagli del ristorante.
-     */
+
     @FXML
     private GridPane grid;
-    /**
-     * Metodo di inizializzazione automatico di JavaFX chiamato dopo il caricamento dell'FXML.
-     * Imposta l'intestazione e chiama {@link #printDettagliRist()} per visualizzare i dati del ristorante.
-     *
-     * @throws IOException se si verifica un errore durante la lettura del file JSON dei ristoranti
-     */
+
     @FXML
-    public void initialize() throws IOException {
+    @Override
+    public void initialize() {
         welcomeLabel.setText("DETTAGLIO DEL RISTORANTE");
         printDettagliRist();
     }
-    /**
-     * Carica e visualizza tutti i dettagli del ristorante selezionato in una griglia.
-     * I dati vengono recuperati dal file JSON usando l'id del ristorante presente in {@link SessionManager}.
-     * <p>
-     * Crea dinamicamente le etichette per i campi e i relativi valori, impostando gli stili e la formattazione.
-     * </p>
-     *
-     * @throws IOException se si verifica un errore di lettura del file JSON
-     */
-    private void printDettagliRist() throws IOException {
+
+    private void printDettagliRist() {
         try {
-            grid.getChildren().clear(); //evita duplicati quando aggiorni il file con le modifiche
-            grid.getColumnConstraints().clear(); //reset dei vincoli
+            grid.getChildren().clear();
+            grid.getColumnConstraints().clear();
 
-            Ristorante rist = super.getRistoranteById("ristoranti.json", idRist);
-
-            Label nomeLabel = new Label("Nome: ");
-            nomeLabel.getStyleClass().add("textNormal");
-            Label nome = new Label(rist.getName());
-            nome.getStyleClass().add("textNormal");
-
-
-            Label indirizzoLabel = new Label("Indirizzo: ");
-            indirizzoLabel.getStyleClass().add("textNormal");
-            Label indirizzo = new Label(rist.getAddress());
-            indirizzo.getStyleClass().add("textNormal");
-
-            Label cittaLabel = new Label("Citta: ");
-            cittaLabel.getStyleClass().add("textNormal");
-            Label citta = new Label(rist.getLocation());
-            citta.getStyleClass().add("textNormal");
-
-            Label cucinaLabel = new Label("Cucina: ");
-            cucinaLabel.getStyleClass().add("textNormal");
-            Label cucina = new Label(rist.getCuisine());
-            cucina.getStyleClass().add("textNormal");
-
-            Label telefonoLabel = new Label("Telefono: ");
-            telefonoLabel.getStyleClass().add("textNormal");
-            Label telefono = new Label(rist.getPhoneNumber());
-            telefono.getStyleClass().add("textNormal");
-
-            Label emailLabel = new Label("Email: ");
-            emailLabel.getStyleClass().add("textNormal");
-            Label email = new Label(rist.getEmail());
-            email.getStyleClass().add("textNormal");
-
-
-            Label urlLabel = new Label("Url: ");
-            urlLabel.getStyleClass().add("textNormal");
-            Label url = new Label(rist.getWebsiteUrl());
-            url.getStyleClass().add("textNormal");
-
-            Label descrizioneLabel = new Label("Descrizione: ");
-            descrizioneLabel.getStyleClass().add("textNormal");
-            Label descrizione = new Label(rist.getDescription());
-            descrizione.getStyleClass().add("textNormal");
-
-            Label prezzoLabel = new Label("Prezzo: ");
-            prezzoLabel.getStyleClass().add("textNormal");
-            Label prezzo = new Label(rist.getPrice());
-            prezzo.getStyleClass().add("textNormal");
-
-            Label numStelleLabel = new Label("Numero di stelle: ");
-            numStelleLabel.getStyleClass().add("textNormal");
-            Label stelle = new Label("" + rist.getGreenStar());
-            stelle.getStyleClass().add("textNormal");
-
-            Label ServiziLabel = new Label("Servizi: ");
-            ServiziLabel.getStyleClass().add("textNormal");
-            Label servizi = new Label(rist.getFacilitiesAndServices());
-            servizi.getStyleClass().add("textNormal");
-
-
-            Label deliveryLabel = new Label("Delivery: ");
-            deliveryLabel.getStyleClass().add("textNormal");
-
-            Label delivery;
-
-// Seleziona il valore corrente del ristorante
-            if (rist.isDelivery()) {
-                delivery = new Label("Si");
-                delivery.getStyleClass().add("textNormal");
-            } else {
-                delivery = new Label("No");
-                delivery.getStyleClass().add("textNormal");
+            Ristorante rist = null;
+            if (idRist != null) {
+                rist = RMIClient.getRistoratoreService().riepilogoRistorante(idRist);
             }
-
-            Label bookingOnlineLabel = new Label("Booking online: ");
-            bookingOnlineLabel.getStyleClass().add("textNormal");
-// Seleziona il valore corrente del ristorante
-            Label booking;
-            if (rist.isBookingOnline()) {
-                booking = new Label("Si");
-                booking.getStyleClass().add("textNormal");
-            } else {
-                booking = new Label("No");
-                booking.getStyleClass().add("textNormal");
+            if (rist == null) {
+                rist = SessionManager.getInstance().getRistoranteSelezionato();
             }
+            if (rist == null) {
+                InputValidator.handleInput("Errore", "Impossibile trovare i dettagli del ristorante selezionato.");
+                return;
+            }
+            SessionManager.getInstance().setRistoranteSelezionato(rist);
 
+            String via = rist.getIndirizzo() != null ? rist.getIndirizzo() : "";
+            String civico = (rist.getnCivico() != null && !rist.getnCivico().isBlank()) ? " " + rist.getnCivico() : "";
+            String cap = (rist.getCap() != null && !rist.getCap().isBlank()) ? ", " + rist.getCap() : "";
+            String indirizzoCompleto = (via + civico + cap).trim();
 
+            String cittaVal = rist.getCitta() != null ? rist.getCitta() : "";
+            String statoVal = (rist.getStato() != null && !rist.getStato().isBlank()) ? ", " + rist.getStato() : "";
+            String localitaCompleta = (cittaVal + statoVal).trim();
+
+            Label nomeLabel = creaLabel("Nome: ");
+            Label nome = creaLabel(rist.getNome());
+
+            Label indirizzoLabel = creaLabel("Indirizzo: ");
+            Label indirizzo = creaLabel(indirizzoCompleto);
+
+            Label cittaLabel = creaLabel("Città: ");
+            Label citta = creaLabel(localitaCompleta);
+
+            Label cucinaLabel = creaLabel("Cucina: ");
+            Label cucina = creaLabel(rist.getTipoCucina());
+
+            Label telefonoLabel = creaLabel("Telefono: ");
+            Label telefono = creaLabel(rist.getTelefono());
+
+            Label emailLabel = creaLabel("Email: ");
+            Label email = creaLabel(rist.getEmail());
+
+            Label urlLabel = creaLabel("Url: ");
+            Label url = creaLabel(rist.getWebsiteUrl());
+
+            Label descrizioneLabel = creaLabel("Descrizione: ");
+            Label descrizione = creaLabel(rist.getDescrizione());
+
+            Label prezzoLabel = creaLabel("Prezzo: ");
+            Label prezzo = creaLabel(rist.getFasciaPrezzi());
+
+            Label numStelleLabel = creaLabel("Numero di stelle: ");
+            Label stelle = creaLabel(rist.getNumeroStelle() != null ? String.valueOf(rist.getNumeroStelle()) : "0");
+
+            Label serviziLabel = creaLabel("Servizi: ");
+            Label servizi = creaLabel(rist.getServizi());
+
+            Label postiLabel = creaLabel("Numero posti: ");
+            Label posti = creaLabel(String.valueOf(rist.getNumPosti()));
+
+            Label mediaLabel = creaLabel("Valutazione media: ");
+            Label media = creaLabel(rist.getMediaRecensioni() + " (" + rist.getNumRecensioni() + " recensioni)");
+
+            Label deliveryLabel = creaLabel("Delivery: ");
+            Label delivery = creaLabel(rist.isDelivery() ? "Si" : "No");
+
+            Label bookingOnlineLabel = creaLabel("Booking online: ");
+            Label booking = creaLabel(rist.isPrenotazioneOnline() ? "Si" : "No");
 
             ColumnConstraints col1 = new ColumnConstraints();
             col1.setPercentWidth(20);
@@ -156,15 +113,15 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
             col3.setPercentWidth(20);
             grid.getColumnConstraints().addAll(col1, col2, col3);
 
-
             grid.setPrefWidth(Double.MAX_VALUE);
             grid.setMaxWidth(Double.MAX_VALUE);
             grid.setHgap(10);
             grid.setVgap(10);
             grid.setPadding(new Insets(15));
-            grid.getStyleClass().add("list-rist");
+            if (!grid.getStyleClass().contains("list-rist")) {
+                grid.getStyleClass().add("list-rist");
+            }
 
-            //forzatura dei label a crescere orizzontalmente
             GridPane.setFillWidth(nome, true);
             GridPane.setFillWidth(indirizzo, true);
             GridPane.setFillWidth(citta, true);
@@ -176,66 +133,62 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
             GridPane.setFillWidth(prezzo, true);
             GridPane.setFillWidth(stelle, true);
             GridPane.setFillWidth(servizi, true);
+            GridPane.setFillWidth(posti, true);
+            GridPane.setFillWidth(media, true);
 
+            grid.add(nomeLabel, 0, 0);          grid.add(nome, 1, 0);
+            grid.add(indirizzoLabel, 0, 1);     grid.add(indirizzo, 1, 1);
+            grid.add(cittaLabel, 0, 2);         grid.add(citta, 1, 2);
+            grid.add(cucinaLabel, 0, 3);        grid.add(cucina, 1, 3);
+            grid.add(telefonoLabel, 0, 4);      grid.add(telefono, 1, 4);
+            grid.add(emailLabel, 0, 5);         grid.add(email, 1, 5);
+            grid.add(urlLabel, 0, 6);           grid.add(url, 1, 6);
+            grid.add(descrizioneLabel, 0, 7);   grid.add(descrizione, 1, 7);
+            grid.add(prezzoLabel, 0, 8);        grid.add(prezzo, 1, 8);
+            grid.add(numStelleLabel, 0, 9);     grid.add(stelle, 1, 9);
+            grid.add(serviziLabel, 0, 10);      grid.add(servizi, 1, 10);
+            grid.add(postiLabel, 0, 11);        grid.add(posti, 1, 11);
+            grid.add(mediaLabel, 0, 12);        grid.add(media, 1, 12);
+            grid.add(deliveryLabel, 0, 13);     grid.add(delivery, 1, 13);
+            grid.add(bookingOnlineLabel, 0, 14);grid.add(booking, 1, 14);
 
-            grid.add(nomeLabel, 0, 0); grid.add(nome, 1, 0);
-            grid.add(indirizzoLabel, 0, 1); grid.add(indirizzo, 1, 1);
-            grid.add(cittaLabel, 0, 2); grid.add(citta, 1, 2);
-            grid.add(cucinaLabel, 0, 3); grid.add(cucina, 1, 3);
-            grid.add(telefonoLabel, 0, 4); grid.add(telefono, 1, 4);
-            grid.add(emailLabel, 0, 5); grid.add(email, 1, 5);
-            grid.add(urlLabel, 0, 6); grid.add(url, 1, 6);
-            grid.add(descrizioneLabel, 0, 7); grid.add(descrizione, 1, 7);
-            grid.add(prezzoLabel, 0, 8); grid.add(prezzo, 1, 8);
-            grid.add(numStelleLabel, 0, 9); grid.add(stelle, 1, 9);
-            grid.add(ServiziLabel, 0, 10); grid.add(servizi, 1, 10);
-            grid.add(deliveryLabel, 0, 11); grid.add(delivery, 1, 11);
-            grid.add(bookingOnlineLabel, 0, 12); grid.add(booking, 1, 12);
-
+        } catch (RemoteException e) {
+            System.err.println("Errore RMI nel caricamento dei dettagli del ristorante: " + e.getMessage());
+            e.printStackTrace();
+            InputValidator.handleInput("Errore di connessione", "Impossibile caricare i dettagli del ristorante dal server.");
         } catch (Exception e) {
-            System.err.println("Errore nella lettura del file ristoranti.json");
+            System.err.println("Errore imprevisto nel caricamento dei dettagli del ristorante: " + e.getMessage());
             e.printStackTrace();
         }
     }
-    /**
-     * Metodo per la navigazione alla schermata precedente in base al contesto:
-     * <ul>
-     *     <li>Pagina iniziale</li>
-     *     <li>Dashboard cliente o lista ristoranti</li>
-     *     <li>Dashboard ristoratore o lista preferiti</li>
-     * </ul>
-     * <p>
-     * La logica si basa su {@link SessionManager#pagina} e {@link SessionManager#menu}.
-     * </p>
-     *
-     * @param event evento di tipo {@link ActionEvent} generato dal bottone "Indietro"
-     * @throws IOException in caso di errore nella transizione tra schermate
-     */
+
+    private Label creaLabel(String testo) {
+        Label label = new Label(testo != null ? testo : "");
+        label.getStyleClass().add("textNormal");
+        return label;
+    }
+
     @FXML
+    @Override
     protected void goBack(ActionEvent event) throws IOException {
-        if(SessionManager.pagina == 0) {
-            if(SessionManager.counter != 1) SessionManager.counter = 0;
+        if (SessionManager.pagina == 0) {
+            if (SessionManager.counter != 1) SessionManager.counter = 0;
             super.goTo(event, "/com/example/the_knife/ClientTK/startPage.fxml");
-        }else if(SessionManager.pagina == 2) {
-            if(SessionManager.menu == 1) {
+        } else if (SessionManager.pagina == 2) {
+            if (SessionManager.menu == 1) {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Cliente/ristorantiClient.fxml");
-            }else {
+            } else {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Cliente/dashBoardClient.fxml");
             }
-        }else if(SessionManager.pagina == 1) {
-            if(SessionManager.menu == 1) {
+        } else if (SessionManager.pagina == 1) {
+            if (SessionManager.menu == 1) {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Ristoratore/preferitiRist.fxml");
-            }else {
+            } else {
                 super.goTo(event, "/com/example/the_knife/ClientTK/Ristoratore/dashBoardRist.fxml");
             }
         }
     }
 
-    /**
-     * Chiude il programma. Override del metodo ereditato da {@link RistorantiRistController}.
-     *
-     * @param event evento di tipo {@link ActionEvent}
-     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
