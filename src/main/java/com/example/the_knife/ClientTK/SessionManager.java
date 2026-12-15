@@ -30,8 +30,8 @@ public class SessionManager {
     public static String luogoNomeStatico = "";
     public static String tipoCucinaStatico = "";
     public static String prezzoStatico = "";
-    public static boolean deliveryStatico;
-    public static boolean bookingStatico;
+    public static Boolean deliveryStatico = null;
+    public static Boolean bookingStatico = null;
     public static int menu;
 
     private SessionManager() {
@@ -66,8 +66,8 @@ public class SessionManager {
         luogoNomeStatico = "";
         tipoCucinaStatico = "";
         prezzoStatico = "";
-        deliveryStatico = false;
-        bookingStatico = false;
+        deliveryStatico = null;
+        bookingStatico = null;
         counter = 0;
         counter1 = 0;
         counter2 = 0;

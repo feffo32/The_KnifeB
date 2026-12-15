@@ -31,20 +31,30 @@ public class StartPageController {
 
     protected UtenteInterface uteService = RMIClient.getUtenteService();
 
+    protected static List<String> TIPI_CUCINA = List.of("Tutti","Mediterranea", "Italiana", "Giapponese",
+            "Francese", "Cinese", "Messicana", "Indiana",
+            "Pizzeria", "Di carne", "Di pesce", "Trattoria");
+
+    protected static List<String> TIPI_PREZZI = List.of("Tutti","€", "€€","€€€","€€€€");
+
+    protected static final List<String> TIPI_DELIVERY = List.of("Tutti", "Delivery", "No delivery");
+
+    protected static final List<String> TIPI_BOOKING = List.of("Tutti", "Booking", "No booking online");
+
     @FXML
     private ListView<Ristorante> listaRistLabel;
     @FXML
-    private TextField cityField;
+    protected TextField cityField;
     @FXML
-    private ComboBox<String> cuisineBox;
+    protected ComboBox<String> cuisineBox;
     @FXML
-    private ComboBox<String> priceBox;
+    protected ComboBox<String> priceBox;
     @FXML
-    private ComboBox<String> deliveryBox;
+    protected ComboBox<String> deliveryBox;
     @FXML
-    private ComboBox<String> bookingBox;
+    protected ComboBox<String> bookingBox;
     @FXML
-    private Button searchButton;
+    protected Button searchButton;
 
     @FXML
     private void initialize() {
@@ -57,37 +67,30 @@ public class StartPageController {
         searchButton.setGraphic(iconView);
 
         SessionManager.pagina = 0;
-        cuisineBox.setItems(FXCollections.observableArrayList(
-                "Mediterranea", "Italiana", "Giapponese",
-                "Francese", "Cinese", "Messicana", "Indiana"));
-        cuisineBox.setMaxWidth(60);
+        cuisineBox.setItems(FXCollections.observableArrayList(TIPI_CUCINA));
 
-        priceBox.setItems(FXCollections.observableArrayList(
-                "€", "€€", "€€€", "€€€€"));
-        priceBox.setMaxWidth(60);
+        priceBox.setItems(FXCollections.observableArrayList(TIPI_PREZZI));
 
-        deliveryBox.setItems(FXCollections.observableArrayList(
-                "Delivery", "No delivery"));
-        deliveryBox.setMaxWidth(60);
 
-        bookingBox.setItems(FXCollections.observableArrayList(
-                "Booking", "No booking online"));
-        bookingBox.setMaxWidth(60);
+        deliveryBox.setItems(FXCollections.observableArrayList(TIPI_DELIVERY));
+
+        bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
         // Ripristino dei filtri se si sta tornando indietro
         if (SessionManager.counter == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
-            cuisineBox.setValue(SessionManager.tipoCucinaStatico);
-            priceBox.setValue(SessionManager.prezzoStatico);
-            deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
-            bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
+            cuisineBox.setValue(SessionManager.tipoCucinaStatico != null && !SessionManager.tipoCucinaStatico.isBlank()
+                    ? SessionManager.tipoCucinaStatico : null);
+            priceBox.setValue(SessionManager.prezzoStatico != null && !SessionManager.prezzoStatico.isBlank()
+                    ? SessionManager.prezzoStatico : null);
+            deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
+            bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
             printListRist(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
             );
+            SessionManager.counter = 0;
         } else {
-            deliveryBox.getSelectionModel().selectFirst();
-            bookingBox.getSelectionModel().selectFirst();
             printListRistTop10(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
@@ -136,6 +139,11 @@ public class StartPageController {
         if (ristoranti == null) {
             ristoranti = Collections.emptyList();
         }
+
+        Label emptyLabel = new Label("Nessun ristorante trovato");
+        emptyLabel.getStyleClass().add("textNormal");
+        listaRistLabel.setPlaceholder(emptyLabel);
+
         listaRistLabel.setItems(FXCollections.observableArrayList(ristoranti));
 
         // Recupero i preferiti dell'utente UNA SOLA VOLTA prima di disegnare le celle
@@ -218,6 +226,11 @@ public class StartPageController {
                     recensioneButton.setOnAction(e -> {
                         try {
                             SessionManager.getInstance().setRistoranteSelezionato(ristorante);
+                            if (salvaContatori) {
+                                SessionManager.counter = 1;
+                                SessionManager.counter1 = 1;
+                                SessionManager.counter2 = 1;
+                            }
                             goTo(e, pagRecensioni);
                         } catch (IOException ex) {
                             throw new RuntimeException(ex);
@@ -257,22 +270,22 @@ public class StartPageController {
                             }
                         });
 
-                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(35);
-                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(35);
-                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(20);
-                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(25);
-                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(25);
-                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(25);
+                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(30);
+                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(25);
+                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(12);
+                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(11);
+                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(11);
+                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(11);
                         grid.add(prefButton, 5, 0);
                         grid.getColumnConstraints().addAll(col1, col2, col3, col4, col5, col6);
                         grid.getStyleClass().add("grid-list");
                         setGraphic(grid);
                     } else if (SessionManager.pagina == 0) {
-                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(35);
-                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(35);
-                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(25);
-                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(35);
-                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(35);
+                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(34);
+                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(28);
+                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(14);
+                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(12);
+                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(12);
                         grid.getColumnConstraints().addAll(col1, col2, col3, col4, col5);
                         grid.getStyleClass().add("grid-list");
                         setGraphic(grid);
@@ -358,11 +371,28 @@ public class StartPageController {
     public List<Ristorante> cercaRist() throws RemoteException {
         String city = cityField.getText() != null ? cityField.getText().trim() : "";
         String cuisine = cuisineBox.getValue();
+        if ("Tutti".equals(cuisine)) {
+            cuisine = null;
+        }
         String price = priceBox.getValue();
+        if ("Tutti".equals(price)) {
+            price = null;
+        }
         String delivery = deliveryBox.getValue();
+        Boolean dev = null;
+        if ("Delivery".equals(delivery)) {
+            dev = Boolean.TRUE;
+        } else if ("No delivery".equals(delivery)) {
+            dev = Boolean.FALSE;
+        }
+
         String booking = bookingBox.getValue();
-        boolean dev = "Delivery".equals(delivery);
-        boolean bok = "Booking".equals(booking);
+        Boolean bok = null;
+        if ("Booking".equals(booking)) {
+            bok = Boolean.TRUE;
+        } else if ("No booking online".equals(booking)) {
+            bok = Boolean.FALSE;
+        }
 
         if (SessionManager.counter == 0) {
             SessionManager.luogoNomeStatico = city;

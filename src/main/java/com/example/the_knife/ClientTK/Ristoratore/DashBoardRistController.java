@@ -35,15 +35,6 @@ public class DashBoardRistController extends LoginController {
     /** Ruolo dell’utente loggato. */
     private String ruolo = session.getRuolo();
 
-    // Campi FXML per input ricerca e filtri
-
-    @FXML private TextField cityField;
-    @FXML private ComboBox<String> cuisineBox;
-    @FXML private ComboBox<String> priceBox;
-    @FXML private ComboBox<String> deliveryBox;
-    @FXML private ComboBox<String> bookingBox;
-    @FXML private Button searchButton;
-
     /**
      * Esegue il logout dell'utente e reindirizza alla schermata di login.
      *
@@ -92,34 +83,30 @@ public class DashBoardRistController extends LoginController {
 
 
         SessionManager.pagina = 1;
-        cuisineBox.setItems(FXCollections.observableArrayList(
-                "Mediterranea", "Italiana", "Giapponese",
-                "Francese", "Cinese", "Messicana", "Indiana"));
-        cuisineBox.setMaxWidth(60);
+        cuisineBox.setItems(FXCollections.observableArrayList(TIPI_CUCINA));
 
-        priceBox.setItems(FXCollections.observableArrayList(
-                "€", "€€", "€€€", "€€€€"));
-        priceBox.setMaxWidth(60);
 
-        deliveryBox.setItems(FXCollections.observableArrayList(
-                "Delivery", "No delivery"));
-        deliveryBox.setMaxWidth(60);
+        priceBox.setItems(FXCollections.observableArrayList(TIPI_PREZZI));
 
-        bookingBox.setItems(FXCollections.observableArrayList(
-                "Booking", "No booking online"));
-        bookingBox.setMaxWidth(60);
+
+        deliveryBox.setItems(FXCollections.observableArrayList(TIPI_DELIVERY));
+
+
+        bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
         // Ripristino dei filtri se si sta tornando indietro
         if (SessionManager.counter1 == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
-            cuisineBox.setValue(SessionManager.tipoCucinaStatico);
-            priceBox.setValue(SessionManager.prezzoStatico);
-            deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
-            bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
+            cuisineBox.setValue(SessionManager.tipoCucinaStatico != null && !SessionManager.tipoCucinaStatico.isBlank()
+                    ? SessionManager.tipoCucinaStatico : null);
+            priceBox.setValue(SessionManager.prezzoStatico != null && !SessionManager.prezzoStatico.isBlank()
+                    ? SessionManager.prezzoStatico : null);
+            deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
+            bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
             super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
+            SessionManager.counter = 0;
+            SessionManager.counter1 = 0;
         } else {
-            deliveryBox.getSelectionModel().selectFirst();
-            bookingBox.getSelectionModel().selectFirst();
             super.printListRistTop10("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
         }
     }
@@ -128,7 +115,7 @@ public class DashBoardRistController extends LoginController {
      */
     @FXML
     private void onSearchClicked() {
-        SessionManager.counter1 = 0; // reset per applicare nuovi filtri
+        SessionManager.counter1 = 0;
         SessionManager.counter = 0;
         super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml");
     }
@@ -141,6 +128,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     protected void onProfileClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event,"profilePageRist.fxml");
     }
     /**
@@ -152,6 +140,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event,"ristorantiRist.fxml");
     }
     /**
@@ -163,6 +152,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     protected void onPreferitiClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event,"preferitiRist.fxml");
     }
     /**
@@ -173,6 +163,8 @@ public class DashBoardRistController extends LoginController {
      */
     @FXML
     protected void goBack(ActionEvent event) throws IOException {
+        SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event, "dashBoardRist.fxml");
     }
     /**
@@ -184,6 +176,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     protected void onAddRistClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event,"newRist.fxml");
     }
 
@@ -196,6 +189,7 @@ public class DashBoardRistController extends LoginController {
     @FXML
     public void onPrenotazioneClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
+        SessionManager.counter = 0;
         super.goTo(event,"prenotazionePage.fxml");
     }
 }

@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface RistoranteDAO {
 
-    public List<Ristorante> cercaRistorante (String luogoOrName, String tipoCucina, String fasciaPrezzo, boolean delivery, boolean bookOnline) ;
+    public List<Ristorante> cercaRistorante (String luogoOrName, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline) ;
     public List<Ristorante> cercaTop10 () ;
     public boolean aggiungiRistorante ( Ristorante ristorante ) ;
     public boolean removeRistorante ( Ristorante ristorante ) ;

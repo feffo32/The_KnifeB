@@ -41,13 +41,6 @@ public class DashBoardClientController extends LoginController {
      */
     private final String ruolo = session.getRuolo();
 
-    @FXML private TextField cityField;
-    @FXML private ComboBox<String> cuisineBox;
-    @FXML private ComboBox<String> priceBox;
-    @FXML private ComboBox<String> deliveryBox;
-    @FXML private ComboBox<String> bookingBox;
-    @FXML private Button searchButton;
-
     /**
      * Gestisce il logout dell'utente:
      * <ul>
@@ -103,36 +96,31 @@ public class DashBoardClientController extends LoginController {
 
         SessionManager.pagina = 2;
 
-        cuisineBox.setItems(FXCollections.observableArrayList(
-                "Mediterranea", "Italiana", "Giapponese",
-                "Francese", "Cinese", "Messicana", "Indiana"));
-        cuisineBox.setMaxWidth(60);
+        cuisineBox.setItems(FXCollections.observableArrayList(TIPI_CUCINA));
 
-        priceBox.setItems(FXCollections.observableArrayList(
-                "€", "€€", "€€€", "€€€€"));
-        priceBox.setMaxWidth(60);
+        priceBox.setItems(FXCollections.observableArrayList(TIPI_PREZZI));
 
-        deliveryBox.setItems(FXCollections.observableArrayList(
-                "Delivery", "No delivery"));
-        deliveryBox.setMaxWidth(60);
+        deliveryBox.setItems(FXCollections.observableArrayList(TIPI_DELIVERY));
 
-        bookingBox.setItems(FXCollections.observableArrayList(
-                "Booking", "No booking online"));
-        bookingBox.setMaxWidth(60);
+        bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
         if (SessionManager.counter2 == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
-            cuisineBox.setValue(SessionManager.tipoCucinaStatico);
-            priceBox.setValue(SessionManager.prezzoStatico);
-            deliveryBox.setValue(SessionManager.deliveryStatico ? "Delivery" : "No delivery");
-            bookingBox.setValue(SessionManager.bookingStatico ? "Booking" : "No booking online");
+            cuisineBox.setValue(SessionManager.tipoCucinaStatico != null && !SessionManager.tipoCucinaStatico.isBlank()
+                    ? SessionManager.tipoCucinaStatico : null);
+            priceBox.setValue(SessionManager.prezzoStatico != null && !SessionManager.prezzoStatico.isBlank()
+                    ? SessionManager.prezzoStatico : null);
+            deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
+            bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
             super.printListRist(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
             );
+
+            //Azzero lo stato della barra di ricerca
+            SessionManager.counter2 = 0;
+            SessionManager.counter = 0;
         } else {
-            deliveryBox.getSelectionModel().selectFirst();
-            bookingBox.getSelectionModel().selectFirst();
             super.printListRistTop10(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
@@ -146,6 +134,7 @@ public class DashBoardClientController extends LoginController {
     @FXML
     private void onSearchClicked() {
         SessionManager.counter2 = 0;
+        SessionManager.counter = 0;
         super.printListRist(
                 "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                 "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
@@ -161,6 +150,7 @@ public class DashBoardClientController extends LoginController {
     @FXML
     protected void onProfileClick(ActionEvent event) throws IOException {
         SessionManager.counter2 = 0;
+        SessionManager.counter = 0;
         goTo(event,"profilePageClient.fxml");
     }
 
@@ -173,6 +163,7 @@ public class DashBoardClientController extends LoginController {
     @FXML
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         SessionManager.counter2 = 0;
+        SessionManager.counter = 0;
         goTo(event,"ristorantiClient.fxml");
     }
 
@@ -185,6 +176,7 @@ public class DashBoardClientController extends LoginController {
     @FXML
     protected void goBack(ActionEvent event) throws IOException {
         SessionManager.counter2 = 0;
+        SessionManager.counter = 0;
         super.goTo(event, "dashBoardClient.fxml");
     }
 }

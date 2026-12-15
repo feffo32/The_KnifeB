@@ -53,17 +53,17 @@ public class AddPrefDAOImpl implements AddPrefDAO {
 
     @Override
     public List<Ristorante> prefUte(int IdUte) {
-        String sqlPrefeUte = "SELECT * FROM Ristorante  " +
-                "JOIN AddPref ON Ristorante.idRistorante = AddPref.idRistorante" +
-                " WHERE AddPref.idcliente = ?";
-
-        try(
+        String sqlPrefeUte = "SELECT Ristorante.* FROM Ristorante " +
+                "JOIN AddPref ON Ristorante.idRistorante = AddPref.idRistorante " +
+                "WHERE AddPref.idcliente = ?";
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlPrefeUte);
-        ){
-            try (ResultSet rs = stmt.executeQuery()){
+        ) {
+            stmt.setInt(1, IdUte);
+            try (ResultSet rs = stmt.executeQuery()) {
                 List<Ristorante> listaRistoranti = new ArrayList<>();
-                while(rs.next()){
+                while (rs.next()) {
                     listaRistoranti.add(mapResultSetToRistorante(rs));
                 }
                 return listaRistoranti;
@@ -72,7 +72,6 @@ public class AddPrefDAOImpl implements AddPrefDAO {
             throw new RuntimeException(e);
         }
     }
-
     // Metodo helper per mappare il ResultSet
     public Ristorante mapResultSetToRistorante(ResultSet rs) throws SQLException {
         Ristorante r = new Ristorante();
@@ -80,6 +79,7 @@ public class AddPrefDAOImpl implements AddPrefDAO {
         r.setIdRistoratore(rs.getInt("IdRistoratore"));
         r.setNome(rs.getString("Nome"));
         r.setCitta(rs.getString("Citta"));
+        r.setStato(rs.getString("Stato"));
         r.setIndirizzo(rs.getString("Indirizzo"));
         r.setnCivico(rs.getString("Ncivico"));
         r.setCap(rs.getString("Cap"));
@@ -90,11 +90,14 @@ public class AddPrefDAOImpl implements AddPrefDAO {
         r.setWebsiteUrl(rs.getString("WebsiteUrl"));
         r.setDescrizione(rs.getString("Descrizione"));
         r.setServizi(rs.getString("Servizi"));
-        r.setNumeroStelle(rs.getInt("NumeroStelle"));
+        r.setNumeroStelle(rs.getObject("NumeroStelle", Integer.class));
         r.setFasciaPrezzi(rs.getString("FasciaPrezzi"));
         r.setTipoCucina(rs.getString("TipoCucina"));
         r.setDelivery(rs.getBoolean("Delivery"));
         r.setPrenotazioneOnline(rs.getBoolean("PrenotazioneOnline"));
+        r.setNumPosti(rs.getInt("NumeroPosti"));
+        r.setMediaRecensioni(rs.getDouble("MediaRecensioni"));
+        r.setNumRecensioni(rs.getInt("NumRecensioni"));
         return r;
     }
 }

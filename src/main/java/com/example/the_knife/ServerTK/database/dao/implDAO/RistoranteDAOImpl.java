@@ -5,7 +5,7 @@ import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import java.time.Duration;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -18,50 +18,24 @@ import java.util.List;
 
 public class RistoranteDAOImpl implements RistoranteDAO {
 
-    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
+    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Override
-    public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, boolean delivery, boolean bookOnline) {
+    public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline) {
 
         List<Ristorante> risultati = new ArrayList<>();
-        boolean haLuogo = luogoOrName != null && !luogoOrName.isBlank();
+        boolean haTesto = luogoOrName != null && !luogoOrName.isBlank();
+        String testo = haTesto ? luogoOrName.trim() : "";
 
         try (Connection conn = DBConnection.getConnection()) {
 
-            // MATCH PER NOME ESATTO (Priorità massima)
-            if (haLuogo) {
-                String sqlName = "SELECT * FROM Ristorante WHERE Nome ILIKE ?"; // ILIKE è case-insensitive in PostgreSQL
-                try (PreparedStatement stmtName = conn.prepareStatement(sqlName)) {
-                    stmtName.setString(1, luogoOrName);
-                    try (ResultSet rs = stmtName.executeQuery()) {
-                        // Usiamo il while per ciclare su tutti i ristoranti omonimi
-                        while (rs.next()) {
-                            risultati.add(mapResultSetToRistorante(rs));
-                        }
+            // Calcola le coordinate del testo inserito (se non è un luogo valido, restituisce null)
+            double[] coordinateLuogo = haTesto ? coordinate(testo) : null;
 
-                        // Se abbiamo trovato almeno un ristorante con quel nome,
-                        // ritorniamo la lista intera e fermiamo la ricerca
-                        if (!risultati.isEmpty()) {
-                            return risultati;
-                        }
-                    }
-                }
-            }
-
-            // CALCOLO COORDINATE (Se non è un nome esatto, lo trattiamo come luogo)
-            double[] coordinateLuogo = haLuogo ? coordinate(luogoOrName) : null;
-
-            // Se abbiamo un luogo ma non troviamo le coordinate, falliamo come nel file JSON
-            if (haLuogo && (coordinateLuogo == null || coordinateLuogo[0] == 0)) {
-                return risultati;
-            }
-
-            // COSTRUZIONE DELLA QUERY DINAMICA PER I FILTRI BASE
             StringBuilder sql = new StringBuilder("SELECT * FROM Ristorante WHERE 1=1");
-            // 1=1 permette di creare la clausola WHERE
-            // per poi fare la concatenazione tramite gli AND però quella 1=1
-            // restituisce sempre true e permette di andare avanti con la query dinamica
             List<Object> parametri = new ArrayList<>();
 
             if (tipoCucina != null && !tipoCucina.isBlank()) {
@@ -74,31 +48,39 @@ public class RistoranteDAOImpl implements RistoranteDAO {
                 parametri.add(fasciaPrezzo);
             }
 
-            if(delivery) {
-                sql.append(" AND Delivery = true");
+            if (delivery != null) {
+                sql.append(" AND Delivery = ?");
+                parametri.add(delivery);
             }
 
-            if (bookOnline) {
-                sql.append(" AND PrenotazioneOnline = true");
+            if (bookOnline != null) {
+                sql.append(" AND PrenotazioneOnline = ?");
+                parametri.add(bookOnline);
             }
 
-            // FILTRO PER DISTANZA (Formula di Haversine SQL)
-            if (coordinateLuogo != null) {
-                // Formula per calcolare i km di distanza tra due punti tramite Latitudine e Longitudine
-                sql.append(" AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,\n" +
-                        "    cos(radians(?)) * cos(radians(Latitudine)) *\n" +
-                        "    cos(radians(Longitudine) - radians(?)) +\n" +
-                        "    sin(radians(?)) * sin(radians(Latitudine))\n" +
-                        "))) <= 40");
+            if (haTesto) {
+                sql.append(" AND (Nome ILIKE ? OR Citta ILIKE ?"); //ILIKE non case sensitive
+                parametri.add("%" + testo + "%"); //con % se scrivo nella barra milano, mi esce anche trattoria milano
+                parametri.add(testo);
 
-                parametri.add(coordinateLuogo[0]); // Latitudine target
-                parametri.add(coordinateLuogo[1]); // Longitudine target
-                parametri.add(coordinateLuogo[0]); // Latitudine target
+                if (coordinateLuogo != null && (coordinateLuogo[0] != 0.0 || coordinateLuogo[1] != 0.0)) {
+                    sql.append(" OR (Latitudine <> 0 AND Longitudine <> 0 AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,\n" +
+                            "    cos(radians(?)) * cos(radians(Latitudine)) *\n" +
+                            "    cos(radians(Longitudine) - radians(?)) +\n" +
+                            "    sin(radians(?)) * sin(radians(Latitudine))\n" +
+                            "))) <= 40)");
+
+                    parametri.add(coordinateLuogo[0]); // Latitudine target
+                    parametri.add(coordinateLuogo[1]); // Longitudine target
+                    parametri.add(coordinateLuogo[0]); // Latitudine target
+                }
+
+                sql.append(")");
             }
 
-            // ESECUZIONE DELLA QUERY PRINCIPALE
+            sql.append(" ORDER BY MediaRecensioni DESC, NumRecensioni DESC");
+
             try (PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
-                // Imposta tutti i parametri raccolti dinamicamente
                 for (int i = 0; i < parametri.size(); i++) {
                     stmt.setObject(i + 1, parametri.get(i));
                 }
@@ -119,8 +101,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
     @Override
     public List<Ristorante> cercaTop10() {
-        String sqlCercaTop10 = "SELECT * FROM Ristorante ORDER BY mediaRecensioni DESC LIMIT 10";
-
+        String sqlCercaTop10 = "SELECT * FROM Ristorante ORDER BY MediaRecensioni DESC, NumRecensioni DESC LIMIT 10";
         List<Ristorante> risultati = new ArrayList<>();
 
         try (
@@ -370,23 +351,24 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return coordinate(soloLuogo.toString());
     }
 
-    public double[] coordinate(String luogo) {
+    private double[] coordinate(String luogo) {
+        if (luogo == null || luogo.isBlank()) {
+            return null;
+        }
         try {
-            String encoded = URLEncoder.encode(luogo.trim(), StandardCharsets.UTF_8); // Prepara la stringa luogo in un formato valido per un URL
-            URI uri = URI.create("https://nominatim.openstreetmap.org/search?q=" + encoded + "&format=json&limit=1"); // Prepara l'URI per la chiamata API a openstreetsmap dove q = luogo da cercare, format = tipo di formato che ci restituisce, limit = chiedo di ricevere al massimo un risultato
+            String encoded = URLEncoder.encode(luogo.trim(), StandardCharsets.UTF_8);
+            URI uri = URI.create("https://nominatim.openstreetmap.org/search?q=" + encoded + "&format=json&limit=1");
 
-            HttpRequest request = HttpRequest.newBuilder(uri) // prepara una richiesta HTTP verso un URI
-                    .header("User-Agent", "TheKnifeApp/1.0") // aggiunge l'intestazione HTTP che identifica la nostra app. È obbligatoria per le policy di Nominatim (senza, il server può rifiutare la richiesta con errore 403)
-                    .GET() // imposta il metodo HTTP GET (richiesta di sola lettura).
-                    .build(); // finalizza e crea l'oggetto HttpRequest
+            HttpRequest request = HttpRequest.newBuilder(uri)
+                    .timeout(Duration.ofSeconds(5))
+                    .header("User-Agent", "TheKnifeApp/1.0")
+                    .GET()
+                    .build();
 
-            // HTTP_CLIENT.send(...): invia fisicamente la richiesta in rete e attende la risposta dal server di Nominatim.
-            //HttpResponse.BodyHandlers.ofString(): dice a HttpClient di leggere il corpo della risposta direttamente come una String in memoria.
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 
-            // Se lo status code è uguale a 200 allora la risposta è andata a buon fine
             if (response.statusCode() == 200) {
-                JsonNode results = OBJECT_MAPPER.readTree(response.body()); // Converte la stringa json ricevuta in una struttura ad albero
+                JsonNode results = OBJECT_MAPPER.readTree(response.body());
                 if (results.isArray() && !results.isEmpty()) {
                     JsonNode first = results.get(0);
                     return new double[]{
