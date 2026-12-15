@@ -337,36 +337,6 @@ public class StartPageController {
         );
     }
 
-    public void ordinaRist(List<Ristorante> risultati) {
-        if (risultati != null && risultati.size() > 1) {
-            quickSort(risultati, 0, risultati.size() - 1);
-        }
-    }
-
-    private void quickSort(List<Ristorante> lista, int low, int high) {
-        if (low < high) {
-            int pivotIndex = partition(lista, low, high);
-            quickSort(lista, low, pivotIndex - 1);
-            quickSort(lista, pivotIndex + 1, high);
-        }
-    }
-
-    private int partition(List<Ristorante> lista, int low, int high) {
-        Ristorante pivot = lista.get(high);
-        int i = low - 1;
-
-        for (int j = low; j < high; j++) {
-            Ristorante current = lista.get(j);
-            if (current.getMediaRecensioni() > pivot.getMediaRecensioni() ||
-                    (current.getMediaRecensioni() == pivot.getMediaRecensioni() && current.getNumRecensioni() > pivot.getNumRecensioni())) {
-                i++;
-                Collections.swap(lista, i, j);
-            }
-        }
-        Collections.swap(lista, i + 1, high);
-        return i + 1;
-    }
-
     @FXML
     public List<Ristorante> cercaRist() throws RemoteException {
         String city = cityField.getText() != null ? cityField.getText().trim() : "";
@@ -417,9 +387,6 @@ public class StartPageController {
 
         if (listaRist == null) {
             return new ArrayList<>();
-        }
-        if (!listaRist.isEmpty()) {
-            ordinaRist(listaRist);
         }
         return listaRist;
     }

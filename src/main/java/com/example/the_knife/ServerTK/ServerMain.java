@@ -16,12 +16,18 @@ public class ServerMain {
         Scanner scanner = new Scanner(System.in);
 
         // Richiesta parametri DB all'avvio (da passare poi a DBConnection)
-        System.out.print("Host DB (es. localhost): ");
+        /*System.out.print("Host DB (es. localhost): ");
         String dbHost = scanner.nextLine();
         System.out.print("Username DB: ");
         String dbUser = scanner.nextLine();
         System.out.print("Password DB: ");
-        String dbPassword = scanner.nextLine();
+        String dbPassword = scanner.nextLine();*/
+
+        String dbHost = "localhost";
+        String dbUser = "postgres";
+        String dbPassword = "12345";
+
+
 
         DBConnection.init(dbHost, dbUser, dbPassword);
 

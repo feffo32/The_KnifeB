@@ -1,6 +1,5 @@
 package com.example.the_knife.ClientTK;
 
-import com.example.the_knife.ClientTK.Utente.ListaUtenti;
 import com.example.the_knife.Exceptions.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,7 +7,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.scene.control.Alert;
 import org.mindrot.jbcrypt.BCrypt;
-import com.example.the_knife.ClientTK.Utente.Utente;
+
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -332,120 +331,8 @@ public class InputValidator {
             throw new IllegalArgumentException("Il cognome può contenere solo lettere, spazi o apostrofi.");
         }
     }
-    /**
-     * Modifica un campo generico di un utente (nome, email, username...).
-     *
-     * @param username nome utente identificativo
-     * @param campo campo da modificare (nome, email, telefono, ecc.)
-     * @param newCampo nuovo valore da assegnare
-     * @param fileJson percorso del file JSON
-     * @throws IOException in caso di errore di accesso al file
-     */
-    public static void modificaUte(String username, String campo, String newCampo, String fileJson) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        File fileUtenti = new File(fileJson);
-        JsonNode root = mapper.readTree(fileUtenti);
-        JsonNode utentiNode = root.path("Utenti");
-
-        if (!utentiNode.isArray()) {
-            throw new IOException("Formato JSON non valido: nodo 'Utenti' mancante o non array.");
-        }
-
-        List<Utente> listaUtenti = new ArrayList<>(Arrays.asList(
-                mapper.treeToValue(utentiNode, Utente[].class)
-        ));
-
-        boolean modificato = false;
-
-        for (Utente u : listaUtenti) {
-            if (u.getUsername().equals(username)) {
-                switch (campo.toLowerCase()) {
-                    case "nome":
-                        u.setNome(newCampo);
-                        break;
-                    case "cognome":
-                        u.setCognome(newCampo);
-                        break;
-                    case "telefono":
-                        u.setTelefono(newCampo);
-                        break;
-                    case "indirizzo":
-                        u.setIndirizzo(newCampo);
-                        break;
-                    case "email":
-                        u.setEmail(newCampo);
-                        break;
-                    case "password":
-                        u.setPassword(LoginController.generaHash(newCampo));
-                        break;
-                    case "username":
-                        u.setUsername(newCampo);
-                        break;
-                    default:
-                        System.out.println("Campo non riconosciuto: " + campo);
-                        return;
-                }
-                modificato = true;
-                break;
-            }
-        }
-
-        if (modificato) {
-            ObjectNode nuovoRoot = mapper.createObjectNode();
-            nuovoRoot.set("Utenti", mapper.valueToTree(listaUtenti));
-            mapper.writerWithDefaultPrettyPrinter().writeValue(fileUtenti, nuovoRoot);
-            System.out.println("Utente modificato correttamente.");
-        } else {
-            System.out.println("Nessun utente trovato con username: " + username);
-        }
-    }
-
-    /**
-     * Modifica la data di nascita dell'utente.
-     *
-     * @param username nome utente
-     * @param campo campo (deve essere "data")
-     * @param newCampo nuova data di nascita
-     * @param fileJson file JSON dove salvare
-     * @throws IOException in caso di errore file
-     */
-    public static void modificaUteData(String username, String campo, LocalDate newCampo, String fileJson) throws IOException {
-
-    }
-    /**
-     * Verifica se la password fornita corrisponde a quella attuale dell'utente.
-     *
-     * @param username nome utente
-     * @param password password da verificare
-     * @return true se la password corrisponde, false altrimenti
-     * @throws IOException se si verifica un errore di I/O
-     */
-    public static boolean verificaPassword(String username, String password) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-
-        File fileUtenti = new File("fileUtenti.json");
 
 
-        // Deserializza il file JSON in ListaUtenti
-        ListaUtenti lista = mapper.readValue(fileUtenti, ListaUtenti.class);
-
-        for (Utente u : lista.Utenti) {
-            if (u.getUsername().equals(username)) {
-                if (BCrypt.checkpw(password, u.getPassword())) {
-                    System.out.println("Password vecchia corretta.");
-                    return true;
-                } else {
-                    System.out.println("Password errata.");
-                    return false;
-                }
-            }
-        }
-
-        System.out.println("Username non trovato.");
-        return false;
-    }
     /**
      * Valida la valutazione (rating) in una recensione.
      *

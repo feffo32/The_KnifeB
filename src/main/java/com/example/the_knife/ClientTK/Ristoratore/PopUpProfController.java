@@ -1,9 +1,13 @@
 package com.example.the_knife.ClientTK.Ristoratore;
 
-import com.example.the_knife.Exceptions.VecchiaPasswordException;
 import com.example.the_knife.ClientTK.InputValidator;
-import com.example.the_knife.ClientTK.Utente.SessionManager;
-import com.example.the_knife.ClientTK.Utente.Utente;
+import com.example.the_knife.ClientTK.LoginController;
+import com.example.the_knife.ClientTK.RMIClient;
+import com.example.the_knife.ClientTK.SessionManager;
+import com.example.the_knife.Exceptions.ModificaException;
+import com.example.the_knife.Exceptions.VecchiaPasswordException;
+import com.example.the_knife.common.interfaces.UtenteInterface;
+import com.example.the_knife.common.model.Utente;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -13,6 +17,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.time.LocalDate;
 
 import static com.example.the_knife.ClientTK.InputValidator.handleInput;
@@ -22,10 +27,14 @@ import static com.example.the_knife.ClientTK.InputValidator.handleInput;
  * <p>
  * Il comportamento della finestra varia dinamicamente in base al valore della variabile
  * {@code SessionManager.idScelta}, che determina quale attributo dell’utente modificare.
- * Supporta modifiche a: nome, cognome, email, username, password, indirizzo, data di nascita e telefono.
+ * Supporta modifiche a: nome, cognome, email, username, password, indirizzo, data di nascita, telefono e stato.
  * </p>
  */
 public class PopUpProfController {
+    protected UtenteInterface utenteService = RMIClient.getUtenteService();
+
+    private Utente uteLoggato = SessionManager.getInstance().getUtenteLoggato();
+
     /** Etichetta per indicare quale informazione viene modificata. */
     @FXML
     private Label label1;
@@ -48,7 +57,7 @@ public class PopUpProfController {
 
     /** Username corrente dell’utente, recuperato dalla sessione. */
     public String username = SessionManager.getInstance().getUsername();
-//SERVE PER AGGIORNARE LA PAGINA DI STAMPA DOPO MODIFICA DEL POP UP
+    //SERVE PER AGGIORNARE LA PAGINA DI STAMPA DOPO MODIFICA DEL POP UP
     /** Controller principale associato alla pagina del profilo per aggiornare la UI dopo la modifica. */
     private ProfilePageRistController mainController;
 
@@ -66,11 +75,20 @@ public class PopUpProfController {
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getNome();
                     try {
-                        String newNome = txt1.getText();
+                        String newNome = txt1.getText().trim();
                         InputValidator.validaNomeUte(newNome);
-                        InputValidator.modificaUte(username,"nome", newNome, "fileUtenti.json");
+                        uteLoggato.setNome(newNome);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setNome(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setNome(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare il nome sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -84,11 +102,20 @@ public class PopUpProfController {
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getCognome();
                     try {
-                        String newCognome = txt1.getText();
+                        String newCognome = txt1.getText().trim();
                         InputValidator.validaCogno(newCognome);
-                        InputValidator.modificaUte(username,"cognome", newCognome, "fileUtenti.json");
+                        uteLoggato.setCognome(newCognome);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setCognome(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setCognome(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare il cognome sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -96,17 +123,26 @@ public class PopUpProfController {
                 break;
             case 3:
                 label1.setText("Cambia email:");
-                txt1.setPromptText("Inserisci il email");
+                txt1.setPromptText("Inserisci l'email");
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getEmail();
                     try {
-                        String newEmail = txt1.getText();
+                        String newEmail = txt1.getText().trim();
                         InputValidator.validaEmail(newEmail);
-                        InputValidator.modificaUte(username,"email", newEmail, "fileUtenti.json");
+                        uteLoggato.setEmail(newEmail);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setEmail(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setEmail(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare l'email (potrebbe essere già in uso).");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -120,35 +156,52 @@ public class PopUpProfController {
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getUsername();
                     try {
-                        String newUser = txt1.getText();
+                        String newUser = txt1.getText().trim();
                         InputValidator.validaUsername(newUser);
-                        InputValidator.modificaUte(username,"username", newUser, "fileUtenti.json");
+                        uteLoggato.setUsername(newUser);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setUsername(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setUsername(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare lo username (potrebbe essere già in uso).");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
                 });
                 break;
             case 5:
-
                 label1.setText("Cambia password:");
                 txt1.setPromptText("Ins vecchia password");
                 txt2.setPromptText("Ins nuova password");
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 okButton.setOnAction(e -> {
+                    String vecchiaPassHash = uteLoggato.getPassword();
                     try {
                         String oldPass = txt1.getText();
-                        boolean ris = InputValidator.verificaPassword(username,oldPass);
-                        if (ris == false) {
-                            handleInput("Errore","Vecchia password errata");
+                        boolean ris = utenteService.verificaPassword(uteLoggato.getUsername(), oldPass);
+                        if (!ris) {
+                            handleInput("Errore", "Vecchia password errata");
                             throw new VecchiaPasswordException("Vecchia password errata");
                         }
-                        String newPass = txt2.getText();
+                        String newPass = txt2.getText().trim();
                         InputValidator.validaPassword(newPass);
-                        InputValidator.modificaUte(username,"password", newPass, "fileUtenti.json");
+                        uteLoggato.setPassword(LoginController.generaHash(newPass));
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setPassword(vecchiaPassHash);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setPassword(vecchiaPassHash);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare la password sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -156,17 +209,41 @@ public class PopUpProfController {
                 break;
             case 6:
                 label1.setText("Cambia indirizzo:");
-                txt1.setPromptText("Inserisci l'indirizzo");
+                txt1.setPromptText("Via Civico, CAP, Città");
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchiaVia = uteLoggato.getIndirizzo();
+                    String vecchioCivico = uteLoggato.getnCivico();
+                    String vecchioCap = uteLoggato.getCap();
+                    String vecchiaCitta = uteLoggato.getCitta();
                     try {
-                        String newAdd = txt1.getText();
+                        String newAdd = txt1.getText().trim();
                         InputValidator.validaIndirizzo(newAdd);
-                        InputValidator.modificaUte(username,"indirizzo", newAdd, "fileUtenti.json");
+                        String[] parti = LoginController.parseIndirizzo(newAdd);
+                        uteLoggato.setIndirizzo(parti[0]);
+                        uteLoggato.setnCivico(parti[1]);
+                        uteLoggato.setCap(parti[2]);
+                        uteLoggato.setCitta(parti[3]);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (IllegalArgumentException ex) {
+                        handleInput("Formato indirizzo non valido", ex.getMessage());
+                    } catch (ModificaException ex) {
+                        uteLoggato.setIndirizzo(vecchiaVia);
+                        uteLoggato.setnCivico(vecchioCivico);
+                        uteLoggato.setCap(vecchioCap);
+                        uteLoggato.setCitta(vecchiaCitta);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setIndirizzo(vecchiaVia);
+                        uteLoggato.setnCivico(vecchioCivico);
+                        uteLoggato.setCap(vecchioCap);
+                        uteLoggato.setCitta(vecchiaCitta);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare l'indirizzo sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -180,10 +257,23 @@ public class PopUpProfController {
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    LocalDate vecchiaData = uteLoggato.getDataNascita();
                     try {
                         LocalDate newDate = date1.getValue();
-                        InputValidator.modificaUteData(username,"data", newDate, "fileUtenti.json");
+                        if (newDate == null) {
+                            handleInput("Errore", "Seleziona una data di nascita valida.");
+                            return;
+                        }
+                        uteLoggato.setDataNascita(newDate);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setDataNascita(vecchiaData);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setDataNascita(vecchiaData);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare la data di nascita sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -191,17 +281,56 @@ public class PopUpProfController {
                 break;
             case 8:
                 label1.setText("Cambia telefono:");
-                txt1.setPromptText("Inserisci il numero");
+                txt1.setPromptText("+39 0123456789");
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getTelefono();
                     try {
-                        String newTel = txt1.getText();
+                        String newTel = txt1.getText().trim().replaceAll("[\\s-]", "");
                         InputValidator.validaTelefono(newTel);
-                        InputValidator.modificaUte(username,"telefono", newTel, "fileUtenti.json");
+                        uteLoggato.setTelefono(newTel);
+                        utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setTelefono(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setTelefono(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare il telefono sul server.");
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                });
+                break;
+            case 9:
+                label1.setText("Cambia stato:");
+                txt1.setPromptText("Inserisci lo stato (es. Italia)");
+                date1.setVisible(false);//nascondo la casella della data
+                date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
+                txt2.setVisible(false);//nascondo la casella della conferma password
+                txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
+                okButton.setOnAction(e -> {
+                    String vecchioValore = uteLoggato.getStato();
+                    try {
+                        String newStato = txt1.getText().trim();
+                        if (newStato.isEmpty()) {
+                            handleInput("Errore", "Il campo stato è obbligatorio.");
+                            return;
+                        }
+                        uteLoggato.setStato(newStato);
+                        utenteService.modificaUte(uteLoggato);
+                        handleClose(e);//chiudi finestra popUp
+                    } catch (ModificaException ex) {
+                        uteLoggato.setStato(vecchioValore);
+                        handleInput("Errore modifica", ex.getMessage());
+                    } catch (RemoteException ex) {
+                        uteLoggato.setStato(vecchioValore);
+                        ex.printStackTrace();
+                        handleInput("Errore di connessione", "Impossibile aggiornare lo stato sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     }
@@ -209,6 +338,7 @@ public class PopUpProfController {
                 break;
         }
     }
+
     /**
      * Chiude il popup e aggiorna la schermata principale del profilo.
      *
@@ -238,6 +368,7 @@ public class PopUpProfController {
     public void setMainController(ProfilePageRistController controller) {
         this.mainController = controller;
     }
+
     /**
      * Chiude il popup senza apportare modifiche.
      *
@@ -251,6 +382,4 @@ public class PopUpProfController {
         stage.close();
         //Al massimo posso aggiornare la pagina rifacendo di nuovo goTo per leggere il dato nuovo
     }
-
-
 }

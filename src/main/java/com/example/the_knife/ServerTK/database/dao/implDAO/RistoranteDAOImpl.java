@@ -287,6 +287,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         r.setIdRistoratore(rs.getInt("IdRistoratore"));
         r.setNome(rs.getString("Nome"));
         r.setCitta(rs.getString("Citta"));
+        r.setStato(rs.getString("Stato"));
         r.setIndirizzo(rs.getString("Indirizzo"));
         r.setnCivico(rs.getString("Ncivico"));
         r.setCap(rs.getString("Cap"));
@@ -297,7 +298,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         r.setWebsiteUrl(rs.getString("WebsiteUrl"));
         r.setDescrizione(rs.getString("Descrizione"));
         r.setServizi(rs.getString("Servizi"));
-        r.setNumeroStelle(rs.getInt("NumeroStelle"));
+        r.setNumeroStelle(rs.getObject("NumeroStelle", Integer.class));
         r.setFasciaPrezzi(rs.getString("FasciaPrezzi"));
         r.setTipoCucina(rs.getString("TipoCucina"));
         r.setDelivery(rs.getBoolean("Delivery"));
