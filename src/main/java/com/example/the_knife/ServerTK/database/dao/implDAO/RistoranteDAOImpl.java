@@ -33,7 +33,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         try (Connection conn = DBConnection.getConnection()) {
 
             // Calcola le coordinate del testo inserito (se non è un luogo valido, restituisce null)
-            double[] coordinateLuogo = haTesto ? coordinate(testo) : null;
+            double[] coordinateLuogo = haTesto ? coordinate(testo, true) : null;
 
             StringBuilder sql = new StringBuilder("SELECT * FROM Ristorante WHERE 1=1");
             List<Object> parametri = new ArrayList<>();
@@ -221,36 +221,50 @@ public class RistoranteDAOImpl implements RistoranteDAO {
 
     @Override
     public boolean modificaRistorante(Ristorante ristorante) {
+        // Se latitudine/longitudine sono 0.0 (es. dopo modifica indirizzo/città/stato), ricalcola le coordinate
+        if (ristorante.getLatitudine() == 0.0 && ristorante.getLongitudine() == 0.0) {
+            double[] coord = calcolaCoordinateRistorante(ristorante);
+            if (coord != null) {
+                ristorante.setLatitudine(coord[0]);
+                ristorante.setLongitudine(coord[1]);
+            }
+        }
 
-        String sqlUpdateRist = "UPDATE Ristorante SET idristoratore = ?,nome = ?,citta = ?,indirizzo = ?,ncivico = ?,cap = ?,latitudine = ?,longitudine = ?,email = ?,telefono = ?,websiteurl = ?,descrizione = ?,servizi = ?,numerostelle = ?,fasciaprezzi = ?,tipocucina = ?,delivery = ?,prenotazioneOnline = ?, numeroPosti =? WHERE idristorante = ?";
+        String sqlUpdateRist = "UPDATE Ristorante SET " +
+                "idristoratore = ?, nome = ?, citta = ?, stato = ?, indirizzo = ?, ncivico = ?, cap = ?, " +
+                "latitudine = ?, longitudine = ?, email = ?, telefono = ?, websiteurl = ?, descrizione = ?, " +
+                "servizi = ?, numerostelle = ?, fasciaprezzi = ?, tipocucina = ?, delivery = ?, " +
+                "prenotazioneOnline = ?, numeroPosti = ? " +
+                "WHERE idristorante = ?";
 
-        try(
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlUpdateRist);
         ) {
             stmt.setInt(1, ristorante.getIdRistoratore());
             stmt.setString(2, ristorante.getNome());
             stmt.setString(3, ristorante.getCitta());
-            stmt.setString(4, ristorante.getIndirizzo());
-            stmt.setString(5,ristorante.getnCivico());
-            stmt.setString(6,ristorante.getCap());
-            stmt.setDouble(7, ristorante.getLatitudine());
-            stmt.setDouble(8, ristorante.getLongitudine());
-            stmt.setString(9, ristorante.getEmail());
-            stmt.setString(10, ristorante.getTelefono());
-            stmt.setString(11,ristorante.getWebsiteUrl());
-            stmt.setString(12,ristorante.getDescrizione());
-            stmt.setString(13,ristorante.getServizi());
-            stmt.setInt(14,ristorante.getNumeroStelle());
-            stmt.setString(15,ristorante.getFasciaPrezzi());
-            stmt.setString(16,ristorante.getTipoCucina());
-            stmt.setBoolean(17,ristorante.isDelivery());
-            stmt.setBoolean(18,ristorante.isPrenotazioneOnline());
-            stmt.setInt(19,ristorante.getIdRistorante());
-            stmt.setInt(20,ristorante.getNumPosti());
+            stmt.setString(4, ristorante.getStato());
+            stmt.setString(5, ristorante.getIndirizzo());
+            stmt.setString(6, ristorante.getnCivico());
+            stmt.setString(7, ristorante.getCap());
+            stmt.setDouble(8, ristorante.getLatitudine());
+            stmt.setDouble(9, ristorante.getLongitudine());
+            stmt.setString(10, ristorante.getEmail());
+            stmt.setString(11, ristorante.getTelefono());
+            stmt.setString(12, ristorante.getWebsiteUrl());
+            stmt.setString(13, ristorante.getDescrizione());
+            stmt.setString(14, ristorante.getServizi());
+            stmt.setInt(15, ristorante.getNumeroStelle());
+            stmt.setString(16, ristorante.getFasciaPrezzi());
+            stmt.setString(17, ristorante.getTipoCucina());
+            stmt.setBoolean(18, ristorante.isDelivery());
+            stmt.setBoolean(19, ristorante.isPrenotazioneOnline());
+            stmt.setInt(20, ristorante.getNumPosti());
+            stmt.setInt(21, ristorante.getIdRistorante());
 
             int rowsAffected = stmt.executeUpdate();
-            return rowsAffected > 0 ;
+            return rowsAffected > 0;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -335,7 +349,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             indirizzoCompleto.append(ristorante.getStato().trim());
         }
 
-        double[] coord = coordinate(indirizzoCompleto.toString());
+        double[] coord = coordinate(indirizzoCompleto.toString(),false);
         if (coord != null) {
             return coord;
         }
@@ -349,10 +363,10 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             if (!soloLuogo.isEmpty()) soloLuogo.append(", ");
             soloLuogo.append(ristorante.getStato().trim());
         }
-        return coordinate(soloLuogo.toString());
+        return coordinate(soloLuogo.toString(),false);
     }
 
-    private double[] coordinate(String luogo) {
+    private double[] coordinate(String luogo, boolean soloLuoghiGeografici) {
         if (luogo == null || luogo.isBlank()) {
             return null;
         }
@@ -372,6 +386,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
                 JsonNode results = OBJECT_MAPPER.readTree(response.body());
                 if (results.isArray() && !results.isEmpty()) {
                     JsonNode first = results.get(0);
+                    if (soloLuoghiGeografici) {
+                        String cls = first.has("class") ? first.get("class").asText() : "";
+                        if (!cls.equals("place") && !cls.equals("boundary") && !cls.equals("highway")) {
+                            return null; // È un ristorante/negozio/POI, non una città o luogo
+                        }
+                    }
                     return new double[]{
                             first.get("lat").asDouble(),
                             first.get("lon").asDouble()

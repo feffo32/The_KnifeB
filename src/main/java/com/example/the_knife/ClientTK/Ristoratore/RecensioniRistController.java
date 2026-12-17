@@ -3,6 +3,7 @@ package com.example.the_knife.ClientTK.Ristoratore;
 import com.example.the_knife.ClientTK.InputValidator;
 import com.example.the_knife.ClientTK.RMIClient;
 import com.example.the_knife.ClientTK.SessionManager;
+import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.common.model.Recensione;
 import com.example.the_knife.common.model.Ristorante;
 import javafx.collections.FXCollections;
@@ -103,7 +104,9 @@ public class RecensioniRistController extends RistorantiRistController {
                 listaRecLabel.getStyleClass().add("list-rist2");
             }
 
+            // Caricamento icone bottoni di modifica e cestino
             Image modifica = new Image(getClass().getResource("/com/example/the_knife/icone/modifica.png").toExternalForm());
+            Image elimina = new Image(getClass().getResource("/com/example/the_knife/icone/cestino.png").toExternalForm());
 
             // Cella personalizzata
             listaRecLabel.setCellFactory(param -> new ListCell<>() {
@@ -161,6 +164,31 @@ public class RecensioniRistController extends RistorantiRistController {
                         grid.add(campoCommento, 0, 1); grid.add(commenti, 1, 1);
                         grid.add(campoData, 0, 2); grid.add(dateRec, 1, 2);
                         grid.add(campoRisposta, 0, 3); grid.add(risposta, 1, 3); grid.add(modRec, 2, 3);
+
+                        // Bottone elimina risposta (visibile solo se esiste già una risposta)
+                        boolean haRisposta = recensione.getTestoRisposta() != null && !recensione.getTestoRisposta().isBlank();
+                        if (haRisposta) {
+                            Button eliminaRisposta = new Button();
+                            eliminaRisposta.getStyleClass().add("accent-button");
+                            ImageView iconViewElimina = new ImageView(elimina);
+                            iconViewElimina.setFitWidth(24);
+                            iconViewElimina.setFitHeight(24);
+                            eliminaRisposta.setGraphic(iconViewElimina);
+
+                            eliminaRisposta.setOnAction(e -> {
+                                try {
+                                    RMIClient.getRistoratoreService().removeRispostaRec(recensione);
+                                    printListRec();
+                                } catch (DeleteException ex) {
+                                    InputValidator.handleInput("Errore eliminazione", ex.getMessage());
+                                } catch (RemoteException ex) {
+                                    ex.printStackTrace();
+                                    InputValidator.handleInput("Errore di connessione", "Impossibile rimuovere la risposta dal server.");
+                                }
+                            });
+                            grid.add(eliminaRisposta, 3, 3);
+                        }
+
                         grid.add(campoRating, 0, 4); grid.add(rating, 1, 4);
 
                         grid.getStyleClass().add("grid-list");

@@ -39,7 +39,7 @@ public class RecensioneDAOImpl implements RecensioneDAO {
 
     @Override
     public boolean rispondiRecensione(Recensione recensione) {
-        String sqlRispostaRecensione = "UPDATE recensione SET testoRecensione = ? WHERE idRecensione = ?";
+        String sqlRispostaRecensione = "UPDATE recensione SET testoRisposta = ? WHERE idRecensione = ?";
         try(
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlRispostaRecensione);
@@ -174,6 +174,7 @@ public class RecensioneDAOImpl implements RecensioneDAO {
     private Recensione mapResultSetToRecensione(ResultSet rs) throws SQLException {
         Recensione rec = new Recensione();
 
+        rec.setIdRecensione(rs.getInt("IdRecensione"));
         rec.setIdCliente(rs.getInt("IdCliente"));
         rec.setIdRistorante(rs.getInt("IdRistorante"));
         rec.setUsername(rs.getString("username"));

@@ -80,7 +80,7 @@ public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements Ris
     public boolean removeRispostaRec(Recensione recensione) throws RemoteException, DeleteException {
         try{
             if(!receDAO.removeRispostaRec(recensione)){
-                throw new DeleteException("Impossibile rimuovere il la risposta alla recensione");
+                throw new DeleteException("Impossibile rimuovere la risposta alla recensione");
             }
             return true;
         }catch(RuntimeException e){

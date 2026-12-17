@@ -365,23 +365,149 @@ search-textField:focused {
 
 .date-picker .text-field {
     -fx-background-color: #2b2b2b;
-    -fx-text-fill: grey;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #999999;
     -fx-font-family: "Segoe UI";
-    -fx-border: none;
+    -fx-border-color: transparent;
+}
+
+.date-picker:focused {
+    -fx-border-color: #03dac6;
 }
 
 .date-picker .arrow-button {
-    -fx-background-color: #3c3f58;
-    -fx-background-radius: 0 5px 5px 0;
+    -fx-background-color: #3a3a3a;
+    -fx-background-radius: 0 20px 20px 0;
+    -fx-cursor: hand;
 }
 
 .date-picker .arrow-button:hover {
-    -fx-background-color: #5a5f82;
+    -fx-background-color: #03dac6;
 }
 
-.date-picker .calendar-popup {
-    -fx-background-color: #1e1e2f;
-    -fx-text-fill: grey;
+.date-picker .arrow-button .arrow {
+    -fx-background-color: #ffffff;
+}
+
+.date-picker .arrow-button:hover .arrow {
+    -fx-background-color: #000000;
+}
+
+/* Popup calendario scuro */
+.date-picker-popup {
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 4px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 12, 0.3, 0, 6);
+}
+
+/* Intestazione mese e anno (< Dicembre >  < 2012 >) */
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #141414;
+    -fx-background-radius: 6px 6px 0 0;
+    -fx-padding: 8px 6px;
+}
+
+.date-picker-popup > * > .spinner > .label {
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.date-picker-popup > * > .spinner > .button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > * > .spinner > .button:hover {
+    -fx-background-color: #2e2e2e;
+}
+
+.date-picker-popup > * > .spinner > .button > .left-arrow,
+.date-picker-popup > * > .spinner > .button > .right-arrow {
+    -fx-background-color: #03dac6;
+    -fx-effect: null;
+}
+
+.date-picker-popup > * > .spinner > .button:hover > .left-arrow,
+.date-picker-popup > * > .spinner > .button:hover > .right-arrow {
+    -fx-background-color: #ffffff;
+}
+
+/* Griglia calendario */
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 4px 0 0 0;
+}
+
+/* Nomi dei giorni (Lun, Mar, Mer...) */
+.date-picker-popup > * > .day-name-cell {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #03dac6;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 0;
+}
+
+/* Colonna numeri settimana (se abilitata) */
+.date-picker-popup > * > .week-number-cell {
+    -fx-background-color: #181818;
+    -fx-border-color: #1e1e1e;
+    -fx-text-fill: #777777;
+}
+
+/* Celle giorni */
+.date-picker-popup > * > .day-cell {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #1e1e1e;
+    -fx-border-width: 1px;
+    -fx-text-fill: #ffffff;
+    -fx-cursor: hand;
+}
+
+/* Giorni del mese precedente / successivo */
+.date-picker-popup > * > .previous-month,
+.date-picker-popup > * > .next-month {
+    -fx-background-color: #202020;
+    -fx-text-fill: #777777;
+}
+
+/* Hover e focus sulle celle */
+.date-picker-popup > * > .day-cell:hover,
+.date-picker-popup > * > .previous-month:hover,
+.date-picker-popup > * > .next-month:hover {
+    -fx-background-color: #3d3d3d;
+    -fx-border-color: #03dac6;
+    -fx-text-fill: #ffffff;
+}
+
+.date-picker-popup > * > .day-cell:focused {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #03dac6;
+    -fx-text-fill: #ffffff;
+}
+
+/* Giorno selezionato */
+.date-picker-popup > * > .selected,
+.date-picker-popup > * > .selected:focused,
+.date-picker-popup > * > .selected:hover,
+.date-picker-popup > * > .previous-month.selected,
+.date-picker-popup > * > .next-month.selected,
+.date-picker-popup > * > .today.selected {
+    -fx-background-color: #03dac6;
+    -fx-border-color: #03dac6;
+    -fx-text-fill: #000000;
+    -fx-font-weight: bold;
+}
+
+/* Giorno di oggi (se visibile) */
+.date-picker-popup > * > .today {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #03dac6;
+    -fx-text-fill: #03dac6;
 }
 .scroll-pane {
     -fx-background: #1e1e1e;

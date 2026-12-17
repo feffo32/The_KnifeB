@@ -210,8 +210,6 @@ public class ProfilePageRistController extends DashBoardRistController {
             } catch (Exception ex) {
                 ex.printStackTrace();
                 handleInput("Errore", "Impossibile eliminare l'account: " + ex.getMessage());
-            } catch (DeleteException e) {
-                throw new RuntimeException(e);
             }
         }
     }

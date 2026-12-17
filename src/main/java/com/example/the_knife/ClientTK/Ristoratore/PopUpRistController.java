@@ -137,6 +137,8 @@ public class PopUpRistController extends DettaglioRistController {
                     String vecchiaVia = ristSelezionato.getIndirizzo();
                     String vecchioCivico = ristSelezionato.getnCivico();
                     String vecchioCap = ristSelezionato.getCap();
+                    double vecchiaLat = ristSelezionato.getLatitudine();
+                    double vecchiaLon = ristSelezionato.getLongitudine();
                     try {
                         String newAdress = txt1.getText().trim();
                         InputValidator.validaIndirizzo(newAdress);
@@ -166,17 +168,23 @@ public class PopUpRistController extends DettaglioRistController {
                         ristSelezionato.setIndirizzo(via);
                         ristSelezionato.setnCivico(civico);
                         ristSelezionato.setCap(cap);
+                        ristSelezionato.setLatitudine(0.0);
+                        ristSelezionato.setLongitudine(0.0);
                         ristoService.modificaRistorante(ristSelezionato);
                         handleClose(e);//chiudi finestra popUp
                     } catch (ModificaException ex) {
                         ristSelezionato.setIndirizzo(vecchiaVia);
                         ristSelezionato.setnCivico(vecchioCivico);
                         ristSelezionato.setCap(vecchioCap);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         InputValidator.handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
                         ristSelezionato.setIndirizzo(vecchiaVia);
                         ristSelezionato.setnCivico(vecchioCivico);
                         ristSelezionato.setCap(vecchioCap);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         ex.printStackTrace();
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare l'indirizzo sul server.");
                     } catch (IOException ex) {
@@ -194,6 +202,8 @@ public class PopUpRistController extends DettaglioRistController {
                         return;
                     }
                     String vecchioValore = ristSelezionato.getCitta();
+                    double vecchiaLat = ristSelezionato.getLatitudine();
+                    double vecchiaLon = ristSelezionato.getLongitudine();
                     try {
                         String newCity = txt1.getText().trim();
                         if (newCity.isEmpty() || newCity.length() > 50) {
@@ -201,10 +211,14 @@ public class PopUpRistController extends DettaglioRistController {
                             return;
                         }
                         ristSelezionato.setCitta(newCity);
+                        ristSelezionato.setLatitudine(0.0);
+                        ristSelezionato.setLongitudine(0.0);
                         ristoService.modificaRistorante(ristSelezionato);
                         handleClose(e);//chiudi finestra popUp
                     } catch (ModificaException ex) {
                         ristSelezionato.setCitta(vecchioValore);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         InputValidator.handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
                         ristSelezionato.setCitta(vecchioValore);
@@ -457,6 +471,8 @@ public class PopUpRistController extends DettaglioRistController {
                         return;
                     }
                     String vecchioValore = ristSelezionato.getStato();
+                    double vecchiaLat = ristSelezionato.getLatitudine();
+                    double vecchiaLon = ristSelezionato.getLongitudine();
                     try {
                         String newStato = txt1.getText().trim();
                         if (newStato.isEmpty() || newStato.length() > 50) {
@@ -464,13 +480,19 @@ public class PopUpRistController extends DettaglioRistController {
                             return;
                         }
                         ristSelezionato.setStato(newStato);
+                        ristSelezionato.setLatitudine(0.0);
+                        ristSelezionato.setLongitudine(0.0);
                         ristoService.modificaRistorante(ristSelezionato);
                         handleClose(e);//chiudi finestra popUp
                     } catch (ModificaException ex) {
                         ristSelezionato.setStato(vecchioValore);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         InputValidator.handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
                         ristSelezionato.setStato(vecchioValore);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         ex.printStackTrace();
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare lo stato sul server.");
                     } catch (IOException ex) {

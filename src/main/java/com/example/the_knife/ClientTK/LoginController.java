@@ -1,6 +1,7 @@
 
 package com.example.the_knife.ClientTK;
 
+import com.example.the_knife.Exceptions.RegisterException;
 import com.example.the_knife.common.interfaces.AuthInterface;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -10,6 +11,7 @@ import javafx.scene.image.ImageView;
 import org.mindrot.jbcrypt.BCrypt;
 import com.example.the_knife.common.model.Utente;
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.time.LocalDate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -172,6 +174,34 @@ public class LoginController extends StartPageController {
             passwordFieldVisible.setVisible(selected);
             passwordFieldVisible.setManaged(selected);
         });
+
+        // Impostiamo il date picker con possibilità di inserire una data massima di 110 anne e minima di 14
+        dataNascita.setShowWeekNumbers(false);
+        LocalDate oggi = LocalDate.now();
+        LocalDate dataMax = oggi.minusYears(14);
+        LocalDate dataMin = oggi.minusYears(110);
+
+        dataNascita.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                if (empty || date == null || date.isAfter(dataMax) || date.isBefore(dataMin)) {
+                    setDisable(true);
+                    setVisible(false); // nasconde del tutto le date non selezionabili
+                } else {
+                    setDisable(false);
+                    setVisible(true);
+                }
+            }
+        });
+
+        // All'apertura del popup, se nessuna data è ancora stata scelta,
+        // posiziona il calendario direttamente su dataMax (es. dicembre 2012 invece di dicembre 20016)
+        dataNascita.setOnShowing(e -> {
+            if (dataNascita.getValue() == null) {
+                dataNascita.setValue(dataMax);
+            }
+        });
     }
 
     /**
@@ -183,18 +213,30 @@ public class LoginController extends StartPageController {
      */
     @FXML
     private void handleLogin(ActionEvent event) throws Exception {
-        //METODI CHE CHIAMO
 
-        //DEFINIZIONE handleLogin
-        String user = usernameField.getText();
-        user = user.trim();
-        String pass = passwordField.getText();
+        String user = usernameField.getText() != null ? usernameField.getText().trim() : "";
+        String pass = passwordField.getText() != null ? passwordField.getText() : "";
+
+        if (user.isEmpty() || pass.isEmpty()) {
+            handleInput("Errore Login", "Inserisci username e password.");
+            return;
+        }
 
         Utente utente;
-        utente = auth.login(user, pass);//faccio la login con i dati inseriti
+        try {
+            utente = auth.login(user, pass); // faccio la login con i dati inseriti
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            handleInput("Errore di connessione", "Impossibile contattare il server per il login.");
+            return;
+        }
+
+        if (utente == null) {
+            handleInput("Credenziali errate", "Username o password non validi.");
+            return;
+        }
 
         //CREO LA SESSIONE
-
         SessionManager.getInstance().login(utente);
         if (utente != null && utente.getRuolo().equals("Ristoratore")) {
             goTo(event, "/com/example/the_knife/ClientTK/Ristoratore/dashBoardRist.fxml");//vado alla pagina del ristoratore
@@ -241,8 +283,13 @@ public class LoginController extends StartPageController {
         InputValidator.validaTelefono(numerotel);
         String indirizzoCompleto = this.indirizzo.getText();
         indirizzoCompleto = indirizzoCompleto.trim();
-        InputValidator.validaIndirizzo(indirizzoCompleto);
-        String [] ind =  parseIndirizzo(indirizzoCompleto);
+        String[] ind;
+        try {
+            ind = parseIndirizzo(indirizzoCompleto);
+        } catch (IllegalArgumentException e) {
+            handleInput("Formato indirizzo non valido", e.getMessage());
+            return;
+        }
         String indirizzoFinale = ind[0];
         String nCivico = ind[1];
         String cap = ind[2];
@@ -262,11 +309,14 @@ public class LoginController extends StartPageController {
         try {
             Utente newUtente = new Utente(role, cap, nCivico, indirizzoFinale, stato, citta, DataNascita, numerotel, newUser, newPass, newEmail, cognome, name);
             auth.register(newUtente);
-
             handleInput();
-
-        } catch (Exception e) {
+        } catch (RegisterException e) {
+            handleInput("Errore registrazione", e.getMessage());
+            return;
+        } catch (RemoteException e) {
             e.printStackTrace();
+            handleInput("Errore di connessione", "Impossibile completare la registrazione sul server.");
+            return;
         }
 
         System.out.println(ruolo.getText());
@@ -364,16 +414,21 @@ public class LoginController extends StartPageController {
         String cap = parti[1].trim();
         String citta = parti[2].trim();
 
-        String indirizzo = viaECivico;
-        String nCivico = "";
-
         // Cattura tutto ciò che precede l'ultimo blocco numerico come via, e il blocco finale come civico
         Pattern pattern = Pattern.compile("^(.*?)\\s+(\\d+[a-zA-Z0-9/\\-]*)$");
         Matcher matcher = pattern.matcher(viaECivico);
 
-        if (matcher.matches()) {
-            indirizzo = matcher.group(1).trim();
-            nCivico = matcher.group(2).trim();
+        if (!matcher.matches()) {
+            throw new IllegalArgumentException("Specifica via e numero civico. Es: 'Via Roma 15, 28845, Domodossola'");
+        }
+        String indirizzo = matcher.group(1).trim();
+        String nCivico = matcher.group(2).trim();
+
+        if (!cap.matches("\\d{5}")) {
+            throw new IllegalArgumentException("Il CAP deve essere composto da 5 cifre.");
+        }
+        if (citta.isEmpty()) {
+            throw new IllegalArgumentException("La città è obbligatoria.");
         }
 
         return new String[]{indirizzo, nCivico, cap, citta};

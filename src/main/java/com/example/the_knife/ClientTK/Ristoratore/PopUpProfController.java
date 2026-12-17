@@ -11,6 +11,7 @@ import com.example.the_knife.common.model.Utente;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -256,12 +257,49 @@ public class PopUpProfController {
                 txt1.setManaged(false);//tolgo lo spazio occupato dalla casella di testo
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
+
+                // Impostiamo il date picker con età minima di 14 anni e massima di 110 anni
+                date1.setShowWeekNumbers(false);
+                LocalDate oggi = LocalDate.now();
+                LocalDate dataMax = oggi.minusYears(14);
+                LocalDate dataMin = oggi.minusYears(110);
+
+                date1.setDayCellFactory(picker -> new DateCell() {
+                    @Override
+                    public void updateItem(LocalDate date, boolean empty) {
+                        super.updateItem(date, empty);
+                        if (empty || date == null || date.isAfter(dataMax) || date.isBefore(dataMin)) {
+                            setDisable(true);
+                            setVisible(false); // nasconde del tutto le date non selezionabili
+                        } else {
+                            setDisable(false);
+                            setVisible(true);
+                        }
+                    }
+                });
+
+                // All'apertura del popup, se nessuna data è ancora stata scelta,
+                // posiziona il calendario direttamente su dataMax
+                date1.setOnShowing(e -> {
+                    if (date1.getValue() == null) {
+                        date1.setValue(dataMax);
+                    }
+                });
+
                 okButton.setOnAction(e -> {
                     LocalDate vecchiaData = uteLoggato.getDataNascita();
                     try {
                         LocalDate newDate = date1.getValue();
                         if (newDate == null) {
                             handleInput("Errore", "Seleziona una data di nascita valida.");
+                            return;
+                        }
+                        if (newDate.isAfter(dataMax)) {
+                            handleInput("Errore", "Devi avere almeno 14 anni.");
+                            return;
+                        }
+                        if (newDate.isBefore(dataMin)) {
+                            handleInput("Errore", "La data di nascita non può indicare un'età superiore a 110 anni.");
                             return;
                         }
                         uteLoggato.setDataNascita(newDate);

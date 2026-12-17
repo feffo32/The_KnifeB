@@ -1,19 +1,9 @@
 package com.example.the_knife.ClientTK;
 
 import com.example.the_knife.Exceptions.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.scene.control.Alert;
-import org.mindrot.jbcrypt.BCrypt;
 
-import java.io.File;
-import java.io.IOException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * Classe utility per la validazione degli input utente e dei dati dei ristoranti o recensioni.
@@ -222,9 +212,9 @@ public class InputValidator {
             handleInput("Errore", "Il campo stelle è obbligatorio.");
             throw new InputMancanteException("Il campo stelle è obbligatorio.");
         }
-        if (!stelle.matches("^[0-5]$")) {
-            handleInput("Errore", "Accetta solo numeri da 0 a 5.");
-            throw new StelleException("Le stelle devono essere un numero da 0 a 5.");
+        if (!stelle.matches("^[1-5]$")) {
+            handleInput("Errore", "Accetta solo numeri da 1 a 5.");
+            throw new StelleException("Le stelle devono essere un numero da 1 a 5.");
         }
     }
     /**

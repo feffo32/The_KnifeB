@@ -136,8 +136,6 @@ public class RistorantiRistController extends DashBoardRistController {
                             } catch (Exception ex) {
                                 ex.printStackTrace();
                                 InputValidator.handleInput("Errore", "Impossibile eliminare il ristorante: " + ex.getMessage());
-                            } catch (DeleteException ex) {
-                                throw new RuntimeException(ex);
                             }
                         });
 

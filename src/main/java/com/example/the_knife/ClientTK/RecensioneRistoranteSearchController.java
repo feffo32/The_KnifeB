@@ -106,8 +106,6 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                 } catch (Exception ex) {
                     ex.printStackTrace();
                     handleInput("Errore", "Impossibile aggiungere la recensione: " + ex.getMessage());
-                } catch (InsertException ex) {
-                    throw new RuntimeException(ex);
                 }
             });
         } else {
@@ -213,7 +211,7 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                                 try {
                                     RMIClient.getClienteService().removeRecensione(recensione);
                                     printListRec();
-                                } catch (Exception | DeleteException ex) {
+                                } catch (Exception ex) {
                                     ex.printStackTrace();
                                     handleInput("Errore", "Impossibile rimuovere la recensione: " + ex.getMessage());
                                 }

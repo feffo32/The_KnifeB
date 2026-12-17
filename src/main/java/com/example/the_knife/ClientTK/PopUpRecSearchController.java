@@ -70,7 +70,7 @@ public class PopUpRecSearchController extends RecensioneRistoranteSearchControll
                 handleClose(e);
             } catch (RuntimeException ignored) {
                 // Alert già mostrato da InputValidator
-            } catch (Exception | ModificaException ex) {
+            } catch (Exception ex) {
                 ex.printStackTrace();
                 handleInput("Errore", "Impossibile modificare la recensione: " + ex.getMessage());
             }

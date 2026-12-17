@@ -27,6 +27,7 @@
         <center>
             <VBox spacing="20">
                 <Label fx:id="welcomeLabel" styleClass="welcome-title"/>
+                <ListView fx:id="listaRecLabel" prefHeight="600" prefWidth="300" VBox.vgrow="ALWAYS"/>
             </VBox>
         </center>
     </BorderPane>
