@@ -11,7 +11,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -43,7 +43,7 @@ public class PopUpRecController extends RecensioniRistController {
 
     /** Campo di testo per inserire la risposta alla recensione. */
     @FXML
-    private TextField txt1;
+    private TextArea txt1;
 
     /** Riferimento al controller principale per aggiornare la UI dopo chiusura del popup. */
     private RecensioniRistController mainController;

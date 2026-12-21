@@ -179,4 +179,11 @@ public class DashBoardClientController extends LoginController {
         SessionManager.counter = 0;
         super.goTo(event, "dashBoardClient.fxml");
     }
+
+    @FXML
+    protected void onPrenotazioniClick(ActionEvent event) throws IOException {
+        SessionManager.counter = 0;
+        SessionManager.counter2 = 0;
+        goTo(event, "prenotazioniClient.fxml");
+    }
 }

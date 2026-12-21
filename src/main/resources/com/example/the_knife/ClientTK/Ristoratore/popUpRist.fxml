@@ -5,39 +5,42 @@
 <?import java.net.URL?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
-<VBox styleClass="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.the_knife.ClientTK.Ristoratore.PopUpRistController">
-    <VBox styleClass="form-boxPop" spacing="20" alignment="CENTER" prefWidth="400" prefHeight="250">
-        <stylesheets>
-            <URL value="@/com/example/the_knife/style.css"/>
-        </stylesheets>
 
-            <!-- RIGA: Label + TextField -->
-            <HBox spacing="20" alignment="CENTER_LEFT" >
-                <Label fx:id="label1" styleClass="textPopUp"/>
-                <TextField fx:id="txt1" styleClass="rounded-textfield2"/>
-                <ComboBox fx:id="comboCucina" styleClass="rounded-textfield3" prefHeight="40" prefWidth="180" visible="false" managed="false"/>
-            </HBox>
+<VBox styleClass="root" alignment="CENTER" fillWidth="true"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.the_knife.ClientTK.Ristoratore.PopUpRistController">
+    <stylesheets>
+        <URL value="@/com/example/the_knife/style.css"/>
+    </stylesheets>
 
-            <!-- RIGA: Bottoni -->
-            <HBox spacing="40" alignment="CENTER">
-                <Button fx:id="noButton" styleClass="accent-button" onAction="#handleCloseAnnulla">
-                    <graphic>
-                        <ImageView fitWidth="24" fitHeight="24">
-                            <image>
-                                <Image url="@/com/example/the_knife/icone/annulla.png" />
-                            </image>
-                        </ImageView>
-                    </graphic>
-                </Button>
-                <Button fx:id="okButton" styleClass="accent-button">
-                    <graphic>
-                        <ImageView fitWidth="24" fitHeight="24">
-                            <image>
-                                <Image url="@/com/example/the_knife/icone/conferma.png" />
-                            </image>
-                        </ImageView>
-                    </graphic>
-                </Button>
-            </HBox>
+    <VBox styleClass="form-boxPop" spacing="18" alignment="CENTER" VBox.vgrow="ALWAYS">
+        <Label fx:id="label1" styleClass="textPopUp"/>
+
+        <VBox spacing="12" alignment="CENTER">
+            <TextField fx:id="txt1" styleClass="rounded-textfield2" prefWidth="360" maxWidth="380"/>
+            <TextArea fx:id="txtArea" styleClass="rounded-textarea" wrapText="true" prefRowCount="4" prefWidth="460" prefHeight="120" visible="false" managed="false"/>
+            <ComboBox fx:id="comboCucina" styleClass="rounded-textfield3" prefHeight="40" prefWidth="260" visible="false" managed="false"/>
+        </VBox>
+
+        <HBox spacing="40" alignment="CENTER">
+            <Button fx:id="noButton" cancelButton="true" styleClass="accent-button" onAction="#handleCloseAnnulla">
+                <graphic>
+                    <ImageView fitWidth="24" fitHeight="24">
+                        <image>
+                            <Image url="@/com/example/the_knife/icone/annulla.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+            <Button fx:id="okButton" defaultButton="true" styleClass="accent-button">
+                <graphic>
+                    <ImageView fitWidth="24" fitHeight="24">
+                        <image>
+                            <Image url="@/com/example/the_knife/icone/conferma.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
     </VBox>
 </VBox>

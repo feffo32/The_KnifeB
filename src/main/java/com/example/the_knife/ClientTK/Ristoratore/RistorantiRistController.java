@@ -57,6 +57,10 @@ public class RistorantiRistController extends DashBoardRistController {
                 mieiRistoranti = Collections.emptyList();
             }
 
+            Label emptyLabel = new Label("Non hai ancora registrato nessun ristorante");
+            emptyLabel.getStyleClass().add("textNormal");
+            listaRistLabel.setPlaceholder(emptyLabel);
+
             listaRistLabel.setItems(FXCollections.observableArrayList(mieiRistoranti));
 
             Image iconaDettaglio = new Image(getClass().getResource("/com/example/the_knife/icone/dettaglio.png").toExternalForm());
@@ -216,7 +220,9 @@ public class RistorantiRistController extends DashBoardRistController {
 
             popupStage.setTitle(title);
             popupStage.initModality(Modality.APPLICATION_MODAL);
-            popupStage.setScene(new Scene(root, 500, 200));
+            int width = (SessionManager.idScelta == 8) ? 540 : 500;
+            int height = (SessionManager.idScelta == 8) ? 300 : 230;
+            popupStage.setScene(new Scene(root, width, height));
             popupStage.setResizable(false);
             popupStage.showAndWait();
         } catch (IOException e) {

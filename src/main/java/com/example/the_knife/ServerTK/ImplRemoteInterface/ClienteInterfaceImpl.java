@@ -10,6 +10,7 @@ import com.example.the_knife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RecensioneDAO;
 
 import java.rmi.RemoteException;
+import java.util.List;
 
 public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements ClienteInterface {
     private static final long serialVersionUID = 1L;
@@ -66,6 +67,8 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
                 throw new InsertException("Impossibile prenotare il ristorante");
             }
             return true;
+        } catch (PrenotaException e) {
+            throw new InsertException(e.getMessage());
         }catch(RuntimeException e){
             e.printStackTrace();
             throw new RemoteException("Errore interno del server durante la prenotazione");
@@ -86,15 +89,27 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
     }
 
     @Override
-    public boolean modificaPrenotazione(Prenotazione prenotazione, Prenotazione newPrenotazione) throws RemoteException, ModificaException {
+    public boolean modificaPrenotazione(Prenotazione prenotazione, Prenotazione newPrenotazione) throws RemoteException, ModificaException, InsertException {
         try{
             if(!prenotazioneDAO.modificaPrenotazione(prenotazione,newPrenotazione)){
                 throw new ModificaException("Impossibile modificare la prenotazione");
             }
             return true;
+        } catch (PrenotaException e) {
+            throw new InsertException(e.getMessage());
         }catch(RuntimeException e){
             e.printStackTrace();
             throw new RemoteException("Errore interno del server durante la modifica della prenotazione");
+        }
+    }
+
+    @Override
+    public List<Prenotazione> visualizzaPrenotazioniByCliente(int idCliente) throws RemoteException {
+        try {
+            return prenotazioneDAO.visualizzaPrenotazioniByCliente(idCliente);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante il recupero delle prenotazioni");
         }
     }
 

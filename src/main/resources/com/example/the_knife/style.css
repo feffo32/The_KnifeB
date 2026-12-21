@@ -150,13 +150,40 @@ search-textField:focused {
 
 .rounded-textfield2 {
     -fx-background-color: #2c2c2c;
-    -fx-text-fill: grey;
-    -fx-prompt-text-fill: grey;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #999999;
+    -fx-font-size: 14px;
     -fx-background-radius: 30;
     -fx-padding: 10 15;
     -fx-border-color: transparent;
     -fx-border-radius: 30;
     -fx-min-width: 200;
+}
+
+.rounded-textfield2:focused {
+    -fx-border-color: #03dac6;
+}
+
+.rounded-textarea {
+    -fx-background-color: #2c2c2c;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #999999;
+    -fx-font-size: 14px;
+    -fx-background-radius: 15;
+    -fx-border-color: transparent;
+    -fx-border-radius: 15;
+    -fx-padding: 6;
+}
+
+.rounded-textarea:focused {
+    -fx-border-color: #03dac6;
+}
+
+.rounded-textarea .scroll-pane,
+.rounded-textarea .scroll-pane .viewport,
+.rounded-textarea .content {
+    -fx-background-color: #2c2c2c;
+    -fx-background-radius: 12;
 }
 
 .rounded-textfield3 {
@@ -301,7 +328,7 @@ search-textField:focused {
 }
 .radio-button {
     -fx-background-color: #2c2c2c;
-    -fx-text-fill: grey;
+    -fx-text-fill: white;
     -fx-prompt-text-fill: grey;
     -fx-background-radius: 30;
     -fx-padding: 10 15;
@@ -353,14 +380,14 @@ search-textField:focused {
 }
 .date-pickerPop {
     -fx-background-color: #2b2b2b;
-    -fx-text-fill: grey;
-    -fx-prompt-text-fill: grey;
-    -fx-font-size: 12px;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #999999;
+    -fx-font-size: 14px;
     -fx-border-color: transparent;
     -fx-border-radius: 30px;
     -fx-background-radius: 30px;
     -fx-padding: 5 10;
-    -fx-min-width: 50;
+    -fx-min-width: 220;
 }
 
 .date-picker .text-field {

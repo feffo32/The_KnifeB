@@ -4,10 +4,16 @@ import com.example.the_knife.ClientTK.Ristoratore.RistorantiRistController;
 import com.example.the_knife.common.model.Ristorante;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -25,6 +31,9 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
 
     @FXML
     private GridPane grid;
+
+    @FXML
+    private Button prenotaButton;
 
     @FXML
     @Override
@@ -50,6 +59,13 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
                 return;
             }
             SessionManager.getInstance().setRistoranteSelezionato(rist);
+
+            //Se l'utente è un cliente e il ristorante ha abilitato il prenota online, faccio comparire nel top bar il pulsante prenota
+            boolean puoPrenotare = SessionManager.getInstance().isCliente() && rist.isPrenotazioneOnline();
+            if (prenotaButton != null) {
+                prenotaButton.setVisible(puoPrenotare);
+                prenotaButton.setManaged(puoPrenotare);
+            }
 
             String via = rist.getIndirizzo() != null ? rist.getIndirizzo() : "";
             String civico = (rist.getnCivico() != null && !rist.getnCivico().isBlank()) ? " " + rist.getnCivico() : "";
@@ -106,18 +122,18 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
             Label booking = creaLabel(rist.isPrenotazioneOnline() ? "Si" : "No");
 
             ColumnConstraints col1 = new ColumnConstraints();
-            col1.setPercentWidth(20);
+            col1.setPercentWidth(28);
+            col1.setMinWidth(175);
             ColumnConstraints col2 = new ColumnConstraints();
-            col2.setPercentWidth(60);
-            ColumnConstraints col3 = new ColumnConstraints();
-            col3.setPercentWidth(20);
-            grid.getColumnConstraints().addAll(col1, col2, col3);
+            col2.setPercentWidth(72);
+            col2.setMinWidth(0);
+            grid.getColumnConstraints().addAll(col1, col2);
 
             grid.setPrefWidth(Double.MAX_VALUE);
             grid.setMaxWidth(Double.MAX_VALUE);
-            grid.setHgap(10);
-            grid.setVgap(10);
-            grid.setPadding(new Insets(15));
+            grid.setHgap(15);
+            grid.setVgap(12);
+            grid.setPadding(new Insets(20));
             if (!grid.getStyleClass().contains("list-rist")) {
                 grid.getStyleClass().add("list-rist");
             }
@@ -165,6 +181,8 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
+        label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
         return label;
     }
 
@@ -192,5 +210,24 @@ public class DettaglioRistoranteSearchController extends RistorantiRistControlle
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
+    }
+
+    @FXML
+    private void onPrenotaClick(ActionEvent event) {
+        try {
+            SessionManager.getInstance().setPrenotazioneSelezionata(null);
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/example/the_knife/ClientTK/Cliente/popUpPrenotazione.fxml"));
+            Parent root = loader.load();
+            Stage popupStage = new Stage();
+            popupStage.setTitle("Prenota un tavolo");
+            popupStage.initModality(Modality.APPLICATION_MODAL);
+            popupStage.setScene(new Scene(root, 540, 560));
+            popupStage.setResizable(false);
+            popupStage.showAndWait();
+        } catch (Exception e) {
+            e.printStackTrace();
+            InputValidator.handleInput("Errore", "Impossibile aprire la finestra di prenotazione.");
+        }
     }
 }

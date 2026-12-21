@@ -3,13 +3,13 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.image.ImageView?>
-
 <?import java.net.URL?>
-<StackPane styleClass="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.the_knife.ClientTK.DettaglioRistoranteSearchController">
+
+<StackPane styleClass="root" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.example.the_knife.ClientTK.DettaglioRistoranteSearchController">
     <BorderPane styleClass="root">
         <padding>
-            <Insets top="20" right="15" bottom="20" left="15"/>
+            <Insets top="15" right="20" bottom="20" left="20"/>
         </padding>
         <stylesheets>
             <URL value="@../style.css"/>
@@ -17,16 +17,19 @@
         <top>
             <HBox alignment="TOP_RIGHT" spacing="10">
                 <padding>
-                    <Insets top="20" right="15" bottom="20" left="15"/>
+                    <Insets top="0" right="0" bottom="10" left="0"/>
                 </padding>
+                <Button fx:id="prenotaButton" text="PRENOTAZIONI" onAction="#onPrenotaClick" styleClass="menu-button"/>
                 <Button text="INDIETRO" onAction="#goBack" styleClass="menu-button"/>
                 <Button text="CHIUDI" onAction="#closeProgram" styleClass="menu-button"/>
             </HBox>
         </top>
         <center>
-            <VBox spacing="10">
-                <Label fx:id="welcomeLabel" styleClass="welcome-title"/>
-                <GridPane fx:id="grid" prefHeight="600" prefWidth="300" maxWidth="800" />
+            <VBox spacing="15" alignment="TOP_CENTER" fillWidth="true">
+                <Label fx:id="welcomeLabel" styleClass="welcome-title" style="-fx-font-size: 32px;"/>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" maxWidth="840">
+                    <GridPane fx:id="grid"/>
+                </ScrollPane>
             </VBox>
         </center>
     </BorderPane>

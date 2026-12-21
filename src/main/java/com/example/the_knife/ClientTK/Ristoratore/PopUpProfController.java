@@ -71,6 +71,9 @@ public class PopUpProfController {
             case 1:
                 label1.setText("Cambia nome:");
                 txt1.setPromptText("Inserisci il nuovo nome");
+                if (uteLoggato != null && uteLoggato.getNome() != null) {
+                    txt1.setText(uteLoggato.getNome());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -98,6 +101,9 @@ public class PopUpProfController {
             case 2:
                 label1.setText("Cambia cognome:");
                 txt1.setPromptText("Inserisci il cognome");
+                if (uteLoggato != null && uteLoggato.getCognome() != null) {
+                    txt1.setText(uteLoggato.getCognome());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -125,6 +131,9 @@ public class PopUpProfController {
             case 3:
                 label1.setText("Cambia email:");
                 txt1.setPromptText("Inserisci l'email");
+                if (uteLoggato != null && uteLoggato.getEmail() != null) {
+                    txt1.setText(uteLoggato.getEmail());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -152,6 +161,9 @@ public class PopUpProfController {
             case 4:
                 label1.setText("Cambia username:");
                 txt1.setPromptText("Inserisci l'username");
+                if (uteLoggato != null && uteLoggato.getUsername() != null) {
+                    txt1.setText(uteLoggato.getUsername());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -211,6 +223,16 @@ public class PopUpProfController {
             case 6:
                 label1.setText("Cambia indirizzo:");
                 txt1.setPromptText("Via Civico, CAP, Città");
+                if (uteLoggato != null) {
+                    String via = uteLoggato.getIndirizzo() != null ? uteLoggato.getIndirizzo().trim() : "";
+                    String civico = (uteLoggato.getnCivico() != null && !uteLoggato.getnCivico().isBlank()) ? " " + uteLoggato.getnCivico().trim() : "";
+                    String cap = uteLoggato.getCap() != null ? uteLoggato.getCap().trim() : "";
+                    String citta = uteLoggato.getCitta() != null ? uteLoggato.getCitta().trim() : "";
+                    String viaECivico = (via + civico).trim();
+                    if (!viaECivico.isEmpty() || !cap.isEmpty() || !citta.isEmpty()) {
+                        txt1.setText(viaECivico + ", " + cap + ", " + citta);
+                    }
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -253,6 +275,9 @@ public class PopUpProfController {
             case 7:
                 label1.setText("Cambia data di nascita:");
                 date1.setPromptText("dd/mm/aaaa");
+                if (uteLoggato != null && uteLoggato.getDataNascita() != null) {
+                    date1.setValue(uteLoggato.getDataNascita());
+                }
                 txt1.setVisible(false);//nascondo la casella di testo
                 txt1.setManaged(false);//tolgo lo spazio occupato dalla casella di testo
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -320,6 +345,9 @@ public class PopUpProfController {
             case 8:
                 label1.setText("Cambia telefono:");
                 txt1.setPromptText("+39 0123456789");
+                if (uteLoggato != null && uteLoggato.getTelefono() != null) {
+                    txt1.setText(uteLoggato.getTelefono());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
@@ -347,6 +375,9 @@ public class PopUpProfController {
             case 9:
                 label1.setText("Cambia stato:");
                 txt1.setPromptText("Inserisci lo stato (es. Italia)");
+                if (uteLoggato != null && uteLoggato.getStato() != null) {
+                    txt1.setText(uteLoggato.getStato());
+                }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password

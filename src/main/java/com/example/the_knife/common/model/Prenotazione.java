@@ -17,6 +17,7 @@ public class Prenotazione implements Serializable {
     private String infoAggiuntive;
     private String fasciaOraria;
     private int numeroPersone;
+    private String nomeRistorante;
 
     public Prenotazione() {}
 
@@ -112,5 +113,13 @@ public class Prenotazione implements Serializable {
 
     public void setNumeroPersone(int numeroPersone) {
         this.numeroPersone = numeroPersone;
+    }
+
+    public String getNomeRistorante() {
+        return nomeRistorante;
+    }
+
+    public void setNomeRistorante(String nomeRistorante) {
+        this.nomeRistorante = nomeRistorante;
     }
 }

@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
@@ -46,6 +47,10 @@ public class PopUpRistController extends DettaglioRistController {
     /** Campo di input generico per l'inserimento del nuovo valore */
     @FXML
     private TextField txt1;
+
+    /** Area di testo multi-riga usata per la modifica della descrizione */
+    @FXML
+    private TextArea txtArea;
 
     /** ComboBox per la selezione del nuovo tipo di cucina */
     @FXML
@@ -101,6 +106,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 1:
                 label1.setText("Cambia nome:");
                 txt1.setPromptText("Inserisci il nuovo nome");
+                if (ristSelezionato != null && ristSelezionato.getNome() != null) {
+                    txt1.setText(ristSelezionato.getNome());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -129,6 +137,15 @@ public class PopUpRistController extends DettaglioRistController {
             case 2:
                 label1.setText("Cambia indirizzo:");
                 txt1.setPromptText("Via Civico, CAP");
+                if (ristSelezionato != null) {
+                    String via = ristSelezionato.getIndirizzo() != null ? ristSelezionato.getIndirizzo().trim() : "";
+                    String civico = (ristSelezionato.getnCivico() != null && !ristSelezionato.getnCivico().isBlank()) ? " " + ristSelezionato.getnCivico().trim() : "";
+                    String cap = (ristSelezionato.getCap() != null && !ristSelezionato.getCap().isBlank()) ? ", " + ristSelezionato.getCap().trim() : "";
+                    String indirizzoAttuale = (via + civico + cap).trim();
+                    if (!indirizzoAttuale.isEmpty()) {
+                        txt1.setText(indirizzoAttuale);
+                    }
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -196,6 +213,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 3:
                 label1.setText("Cambia Città:");
                 txt1.setPromptText("Inserisci la nuova città");
+                if (ristSelezionato != null && ristSelezionato.getCitta() != null) {
+                    txt1.setText(ristSelezionato.getCitta());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -241,6 +261,9 @@ public class PopUpRistController extends DettaglioRistController {
                 comboCucina.setItems(FXCollections.observableArrayList(
                         "Mediterranea", "Italiana", "Giapponese",
                         "Francese", "Cinese", "Messicana", "Indiana", "Pizzeria", "Di pesce", "Trattoria", "Di carne"));
+                if (ristSelezionato != null && ristSelezionato.getTipoCucina() != null) {
+                    comboCucina.setValue(ristSelezionato.getTipoCucina());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -269,6 +292,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 5:
                 label1.setText("Cambia Telefono:");
                 txt1.setPromptText("+39 0123456789");
+                if (ristSelezionato != null && ristSelezionato.getTelefono() != null) {
+                    txt1.setText(ristSelezionato.getTelefono());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -297,6 +323,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 6:
                 label1.setText("Cambia Email:");
                 txt1.setPromptText("Inserisci la nuova mail");
+                if (ristSelezionato != null && ristSelezionato.getEmail() != null) {
+                    txt1.setText(ristSelezionato.getEmail());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -325,6 +354,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 7:
                 label1.setText("Cambia URL:");
                 txt1.setPromptText("Inserisci il nuovo URL");
+                if (ristSelezionato != null && ristSelezionato.getWebsiteUrl() != null) {
+                    txt1.setText(ristSelezionato.getWebsiteUrl());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -352,7 +384,15 @@ public class PopUpRistController extends DettaglioRistController {
 
             case 8:
                 label1.setText("Cambia Descrizione:");
-                txt1.setPromptText("Inserisci la nuova descrizione");
+                txt1.setVisible(false);
+                txt1.setManaged(false);
+                txtArea.setVisible(true);
+                txtArea.setManaged(true);
+                txtArea.setPromptText("Inserisci la nuova descrizione");
+                okButton.setDefaultButton(false);
+                if (ristSelezionato != null && ristSelezionato.getDescrizione() != null) {
+                    txtArea.setText(ristSelezionato.getDescrizione());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -360,7 +400,7 @@ public class PopUpRistController extends DettaglioRistController {
                     }
                     String vecchioValore = ristSelezionato.getDescrizione();
                     try {
-                        String newDesc = txt1.getText().trim();
+                        String newDesc = txtArea.getText() != null ? txtArea.getText().trim() : "";
                         InputValidator.validaDescrizione(newDesc);
                         ristSelezionato.setDescrizione(newDesc);
                         ristoService.modificaRistorante(ristSelezionato);
@@ -381,6 +421,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 9:
                 label1.setText("Cambia Prezzo:");
                 txt1.setPromptText("€/€€/€€€/€€€€");
+                if (ristSelezionato != null && ristSelezionato.getFasciaPrezzi() != null) {
+                    txt1.setText(ristSelezionato.getFasciaPrezzi());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -409,6 +452,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 10:
                 label1.setText("Cambia Stelle:");
                 txt1.setPromptText("Inserisci il numero di stelle (1-5)");
+                if (ristSelezionato != null && ristSelezionato.getNumeroStelle() != null) {
+                    txt1.setText(String.valueOf(ristSelezionato.getNumeroStelle()));
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -437,6 +483,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 11:
                 label1.setText("Cambia Servizi:");
                 txt1.setPromptText("Cambia i tuoi servizi");
+                if (ristSelezionato != null && ristSelezionato.getServizi() != null) {
+                    txt1.setText(ristSelezionato.getServizi());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -465,6 +514,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 12:
                 label1.setText("Cambia Stato:");
                 txt1.setPromptText("Inserisci lo stato (es. Italia)");
+                if (ristSelezionato != null && ristSelezionato.getStato() != null) {
+                    txt1.setText(ristSelezionato.getStato());
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -504,6 +556,9 @@ public class PopUpRistController extends DettaglioRistController {
             case 13:
                 label1.setText("Cambia Numero Posti:");
                 txt1.setPromptText("Inserisci il numero di posti (es. 50)");
+                if (ristSelezionato != null) {
+                    txt1.setText(String.valueOf(ristSelezionato.getNumPosti()));
+                }
                 okButton.setOnAction(e -> {
                     if (ristSelezionato == null) {
                         InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");

@@ -1,10 +1,14 @@
 package com.example.the_knife.ServerTK.database.dao.implDAO;
 
+import com.example.the_knife.Exceptions.PrenotaException;
 import com.example.the_knife.common.model.Prenotazione;
 import com.example.the_knife.ServerTK.database.DBConnection;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO;
 
 import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PrenotazioneDAOImpl implements PrenotazioneDAO {
     @Override
@@ -17,11 +21,17 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         // FOR UPDATE blocca la riga Ristorante quando si entra nella transazione e la sblocca quando si esce
         String sqlNumPosti = "SELECT NumeroPosti FROM Ristorante WHERE IdRistorante = ? FOR UPDATE";
 
-        String sqlPrenotazione = "INSERT INTO Prenotazione (IdCliente, IdRistorante, Data, FasciaOraria, Nominativo, Telefono, InfoAggiuntive, NumeroPersone) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sqlPrenotazione = "INSERT INTO Prenotazione (IdCliente, IdRistorante, Data,Ora, FasciaOraria, Nominativo, Telefono, InfoAggiuntive, NumeroPersone) " +
+                "VALUES (?, ?, ?, ?, ?, ?,?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false); // Inizio transazione
+
+            // Verifica che il cliente non abbia già una prenotazione nella stessa data e fascia oraria
+            if (contaPrenotazioniUtenteInFascia(conn, p.getIdCliente(), p.getData(), p.getFasciaOraria(), null) > 0) {
+                conn.rollback();
+                throw new PrenotaException("Hai già una prenotazione per il " + p.getData() + " a " + p.getFasciaOraria());
+            }
 
             int numeroPostiTotali = 0;
 
@@ -64,11 +74,12 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
                 stmtInsert.setInt(1, p.getIdCliente());
                 stmtInsert.setInt(2, p.getIdRistorante());
                 stmtInsert.setDate(3, Date.valueOf(p.getData()));
-                stmtInsert.setString(4, p.getFasciaOraria());
-                stmtInsert.setString(5, p.getNominativo());
-                stmtInsert.setString(6, p.getTelefono());
-                stmtInsert.setString(7, p.getInfoAggiuntive());
-                stmtInsert.setInt(8, p.getNumeroPersone());
+                stmtInsert.setTime(4, p.getOra());
+                stmtInsert.setString(5, p.getFasciaOraria());
+                stmtInsert.setString(6, p.getNominativo());
+                stmtInsert.setString(7, p.getTelefono());
+                stmtInsert.setString(8, p.getInfoAggiuntive());
+                stmtInsert.setInt(9, p.getNumeroPersone());
 
                 stmtInsert.executeUpdate();
             }
@@ -114,6 +125,13 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
 
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false); // Inizio transazione unica
+
+            // Verifica che il cliente non abbia già un'altra prenotazione nella nuova data e fascia oraria
+            if (contaPrenotazioniUtenteInFascia(conn, newPrenotazione.getIdCliente(), newPrenotazione.getData(),
+                    newPrenotazione.getFasciaOraria(), prenotazione.getIdPrenotazione()) > 0) {
+                conn.rollback();
+                throw new PrenotaException("Hai già un'altra prenotazione per il " + newPrenotazione.getData() + " a " + newPrenotazione.getFasciaOraria() + ".");
+            }
 
             int numeroPostiTotali = 0;
 
@@ -173,6 +191,75 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
             System.err.println("Errore durante la modifica della prenotazione: " + e.getMessage());
             return false;
         }
+    }
+
+    @Override
+    public List<Prenotazione> visualizzaPrenotazioniByCliente(int idCliente) {
+        String sql = "SELECT p.*, r.Nome AS NomeRistorante " +
+                "FROM Prenotazione p " +
+                "JOIN Ristorante r ON p.IdRistorante = r.IdRistorante " +
+                "WHERE p.IdCliente = ? " +
+                "ORDER BY p.Data DESC, p.Ora DESC";
+        List<Prenotazione> risultati = new ArrayList<>();
+
+        try (
+                Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+        ) {
+            stmt.setInt(1, idCliente);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Prenotazione p = new Prenotazione();
+                    p = mapResultSetPrenotazione(rs);
+                    risultati.add(p);
+                }
+            }
+            return risultati;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public Prenotazione mapResultSetPrenotazione(ResultSet rs) throws SQLException {
+        Prenotazione p = new Prenotazione();
+        p.setIdPrenotazione(rs.getInt("IdPrenotazione"));
+        p.setIdCliente(rs.getInt("IdCliente"));
+        p.setIdRistorante(rs.getInt("IdRistorante"));
+        Date d = rs.getDate("Data");
+        if (d != null) {
+            p.setData(d.toLocalDate());
+        }
+        p.setOra(rs.getTime("Ora"));
+        p.setNominativo(rs.getString("Nominativo"));
+        p.setTelefono(rs.getString("Telefono"));
+        p.setInfoAggiuntive(rs.getString("InfoAggiuntive"));
+        p.setFasciaOraria(rs.getString("FasciaOraria"));
+        p.setNumeroPersone(rs.getInt("NumeroPersone"));
+        p.setNomeRistorante(rs.getString("NomeRistorante"));
+        return p;
+    }
+
+
+    private int contaPrenotazioniUtenteInFascia(Connection conn, int idCliente, LocalDate data,
+                                                String fasciaOraria, Integer idPrenotazioneDaEscludere) throws SQLException {
+        String sql = (idPrenotazioneDaEscludere == null)
+                ? "SELECT COUNT(*) FROM Prenotazione WHERE IdCliente = ? AND Data = ? AND FasciaOraria = ?"
+                : "SELECT COUNT(*) FROM Prenotazione WHERE IdCliente = ? AND Data = ? AND FasciaOraria = ? AND IdPrenotazione != ?";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idCliente);
+            stmt.setDate(2, Date.valueOf(data));
+            stmt.setString(3, fasciaOraria);
+            if (idPrenotazioneDaEscludere != null) {
+                stmt.setInt(4, idPrenotazioneDaEscludere);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        return 0;
     }
 
 

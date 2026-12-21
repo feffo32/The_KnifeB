@@ -8,6 +8,7 @@ import com.example.the_knife.common.interfaces.RistoratoreInterface;
 import com.example.the_knife.common.model.Ristorante;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,6 +18,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -145,9 +147,9 @@ public class DettaglioRistController extends RistorantiRistController {
                 }
             });
 
+            HBox deliveryBox = new HBox(20, deliverySi, deliveryNo);
             grid.add(deliveryLabel, 0, row);
-            grid.add(deliverySi, 1, row);
-            grid.add(deliveryNo, 2, row);
+            grid.add(deliveryBox, 1, row);
             row++;
 
             // RADIO BUTTON BOOKING ONLINE
@@ -178,23 +180,26 @@ public class DettaglioRistController extends RistorantiRistController {
                 }
             });
 
+            HBox bookingBox = new HBox(20, bookingSi, bookingNo);
             grid.add(bookingOnlineLabel, 0, row);
-            grid.add(bookingSi, 1, row);
-            grid.add(bookingNo, 2, row);
+            grid.add(bookingBox, 1, row);
 
             ColumnConstraints col1 = new ColumnConstraints();
-            col1.setPercentWidth(20);
+            col1.setPercentWidth(25);
+            col1.setMinWidth(165);
             ColumnConstraints col2 = new ColumnConstraints();
-            col2.setPercentWidth(60);
+            col2.setPercentWidth(63);
+            col2.setMinWidth(0);
             ColumnConstraints col3 = new ColumnConstraints();
-            col3.setPercentWidth(20);
+            col3.setPercentWidth(12);
+            col3.setHalignment(HPos.RIGHT);
             grid.getColumnConstraints().addAll(col1, col2, col3);
 
             grid.setPrefWidth(Double.MAX_VALUE);
             grid.setMaxWidth(Double.MAX_VALUE);
-            grid.setHgap(10);
-            grid.setVgap(10);
-            grid.setPadding(new Insets(15));
+            grid.setHgap(15);
+            grid.setVgap(12);
+            grid.setPadding(new Insets(20));
             if (!grid.getStyleClass().contains("list-rist")) {
                 grid.getStyleClass().add("list-rist");
             }
@@ -253,9 +258,12 @@ public class DettaglioRistController extends RistorantiRistController {
     private int addRow(int row, String etichetta, String valore, Button modifyButton) {
         Label keyLabel = new Label(etichetta);
         keyLabel.getStyleClass().add("textNormal");
+        keyLabel.setWrapText(true);
 
         Label valueLabel = new Label(valore);
         valueLabel.getStyleClass().add("textNormal");
+        valueLabel.setWrapText(true);
+        valueLabel.setMaxWidth(Double.MAX_VALUE);
         GridPane.setFillWidth(valueLabel, true);
 
         grid.add(keyLabel, 0, row);

@@ -250,7 +250,8 @@ public class ProfilePageRistController extends DashBoardRistController {
 
             popupStage.setTitle(title);
             popupStage.initModality(Modality.APPLICATION_MODAL);
-            popupStage.setScene(new Scene(root, 650, 200));
+            int height = (SessionManager.idScelta == 5) ? 280 : 230; //Se trova 5 disegna la finestra più grande
+            popupStage.setScene(new Scene(root, 500, height));
             popupStage.setResizable(false);
             popupStage.showAndWait();
         } catch (IOException e) {

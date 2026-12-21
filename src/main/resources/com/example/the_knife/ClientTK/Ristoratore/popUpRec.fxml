@@ -5,25 +5,29 @@
 <?import java.net.URL?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
-<VBox styleClass="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.the_knife.ClientTK.Ristoratore.PopUpRecController">
-    <VBox styleClass="form-boxPop" spacing="20" alignment="CENTER" prefWidth="400" prefHeight="250">
-        <stylesheets>
-            <URL value="@/com/example/the_knife/style.css"/>
-        </stylesheets>
 
-        <!-- RIGA: Label + TextField -->
-        <HBox spacing="20" alignment="CENTER_LEFT" >
+<VBox styleClass="root" alignment="CENTER" fillWidth="true"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.the_knife.ClientTK.Ristoratore.PopUpRecController">
+    <stylesheets>
+        <URL value="@/com/example/the_knife/style.css"/>
+    </stylesheets>
+
+    <VBox styleClass="form-boxPop" spacing="16" alignment="CENTER" VBox.vgrow="ALWAYS">
+        <!-- Risposta multi-riga -->
+        <VBox spacing="8" alignment="CENTER_LEFT" maxWidth="480">
             <Label fx:id="label1" styleClass="textPopUp"/>
-            <TextField fx:id="txt1" styleClass="rounded-textfield2"/>
-        </HBox>
+            <TextArea fx:id="txt1" styleClass="rounded-textarea"
+                      wrapText="true" prefRowCount="4" prefWidth="480" prefHeight="120"/>
+        </VBox>
 
-        <!-- RIGA: Bottoni -->
+        <!-- Bottoni -->
         <HBox spacing="40" alignment="CENTER">
-            <Button fx:id="noButton" styleClass="accent-button" onAction="#handleCloseAnnulla">
+            <Button fx:id="noButton" cancelButton="true" styleClass="accent-button" onAction="#handleCloseAnnulla">
                 <graphic>
                     <ImageView fitWidth="24" fitHeight="24">
                         <image>
-                            <Image url="@/com/example/the_knife/icone/annulla.png" />
+                            <Image url="@/com/example/the_knife/icone/annulla.png"/>
                         </image>
                     </ImageView>
                 </graphic>
@@ -32,7 +36,7 @@
                 <graphic>
                     <ImageView fitWidth="24" fitHeight="24">
                         <image>
-                            <Image url="@/com/example/the_knife/icone/conferma.png" />
+                            <Image url="@/com/example/the_knife/icone/conferma.png"/>
                         </image>
                     </ImageView>
                 </graphic>

@@ -15,7 +15,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -119,6 +122,13 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
     @Override
     public void printListRec() {
         try {
+            Label emptyLabel = new Label("Nessuna recensione presente per questo ristorante");
+            emptyLabel.getStyleClass().add("textNormal");
+            listaRecLabel.setPlaceholder(emptyLabel);
+            if (!listaRecLabel.getStyleClass().contains("list-rist2")) {
+                listaRecLabel.getStyleClass().add("list-rist2");
+            }
+
             Ristorante rist = session.getRistoranteSelezionato();
             if (rist == null && SessionManager.idRist != null) {
                 rist = RMIClient.getRistoratoreService().riepilogoRistorante(SessionManager.idRist);
@@ -137,10 +147,6 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
 
             listaRecLabel.setItems(FXCollections.observableArrayList(mieRecensioni));
 
-            if (!listaRecLabel.getStyleClass().contains("list-rist2")) {
-                listaRecLabel.getStyleClass().add("list-rist2");
-            }
-
             Image iconaModifica = new Image(getClass().getResource("/com/example/the_knife/icone/modifica.png").toExternalForm());
             Image iconaElimina = new Image(getClass().getResource("/com/example/the_knife/icone/cestino.png").toExternalForm());
 
@@ -153,19 +159,34 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                         setGraphic(null);
                     } else {
                         GridPane grid = new GridPane();
-                        grid.setHgap(10);
-                        grid.setVgap(5);
-                        grid.setPadding(new Insets(5));
+                        grid.setHgap(12);
+                        grid.setVgap(8);
+                        grid.setPadding(new Insets(12, 16, 12, 16));
+                        grid.prefWidthProperty().bind(listaRecLabel.widthProperty().subtract(105));
+                        grid.maxWidthProperty().bind(listaRecLabel.widthProperty().subtract(105));
+
+                        ColumnConstraints colLabel = new ColumnConstraints();
+                        colLabel.setMinWidth(155);
+                        colLabel.setPrefWidth(155);
+                        colLabel.setHgrow(Priority.NEVER);
+
+                        ColumnConstraints colValore = new ColumnConstraints();
+                        colValore.setMinWidth(0);
+                        colValore.setHgrow(Priority.ALWAYS);
+                        grid.getColumnConstraints().addAll(colLabel, colValore);
 
                         Label campoAutore = new Label("Autore:");
                         campoAutore.getStyleClass().add("textNormal");
                         Label autore = new Label(recensione.getUsername() != null ? recensione.getUsername() : "");
                         autore.getStyleClass().add("textNormal");
+                        autore.setWrapText(true);
 
                         Label campoCommento = new Label("Commento:");
                         campoCommento.getStyleClass().add("textNormal");
                         Label commenti = new Label(recensione.getTestoRecensione() != null ? recensione.getTestoRecensione() : "");
                         commenti.getStyleClass().add("textNormal");
+                        commenti.setWrapText(true);
+                        commenti.setMaxWidth(Double.MAX_VALUE);
 
                         Label campoData = new Label("Data Pubblicazione:");
                         campoData.getStyleClass().add("textNormal");
@@ -174,12 +195,16 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
 
                         Label campoRisposta = new Label("Risposta:");
                         campoRisposta.getStyleClass().add("textNormal");
-                        Label risposta = new Label(recensione.getTestoRisposta() != null ? recensione.getTestoRisposta() : "");
+                        String testoRisp = (recensione.getTestoRisposta() != null && !recensione.getTestoRisposta().isBlank())
+                                ? recensione.getTestoRisposta() : "-";
+                        Label risposta = new Label(testoRisp);
                         risposta.getStyleClass().add("textNormal");
+                        risposta.setWrapText(true);
+                        risposta.setMaxWidth(Double.MAX_VALUE);
 
                         Label campoRating = new Label("Rating:");
                         campoRating.getStyleClass().add("textNormal");
-                        Label rating = new Label(String.valueOf(recensione.getValutazione()));
+                        Label rating = new Label(recensione.getValutazione() + " / 5");
                         rating.getStyleClass().add("textNormal");
 
                         grid.add(campoAutore, 0, 0);   grid.add(autore, 1, 0);
@@ -199,7 +224,6 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                                 session.setRecensioneSelezionata(recensione);
                                 openPopup("Modifica recensione");
                             });
-                            grid.add(modifica, 0, 5);
 
                             Button elimina = new Button();
                             elimina.getStyleClass().add("accent-button");
@@ -216,7 +240,9 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                                     handleInput("Errore", "Impossibile rimuovere la recensione: " + ex.getMessage());
                                 }
                             });
-                            grid.add(elimina, 1, 5);
+
+                            HBox azioniBox = new HBox(12, modifica, elimina);
+                            grid.add(azioniBox, 1, 5);
                         }
 
                         grid.getStyleClass().add("grid-list");
@@ -272,7 +298,7 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
 
             popupStage.setTitle(title);
             popupStage.initModality(Modality.APPLICATION_MODAL);
-            popupStage.setScene(new Scene(root, 600, 250));
+            popupStage.setScene(new Scene(root, 580, 360));
             popupStage.setResizable(false);
             popupStage.showAndWait();
         } catch (IOException e) {

@@ -51,6 +51,10 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                 risultati = Collections.emptyList();
             }
 
+            Label emptyLabel = new Label("Non hai ancora aggiunto ristoranti ai preferiti");
+            emptyLabel.getStyleClass().add("textNormal");
+            listaRistLabel.setPlaceholder(emptyLabel);
+
             listaRistLabel.setItems(FXCollections.observableArrayList(risultati));
 
             if (!listaRistLabel.getStyleClass().contains("list-rist3")) {
