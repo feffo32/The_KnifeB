@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.example.theknife.ClientTK.Cliente.RecensioniClientController">
+    <BorderPane styleClass="root">
+        <padding>
+            <Insets top="20" right="15" bottom="20" left="15"/>
+        </padding>
+        <top>
+            <HBox alignment="TOP_RIGHT" spacing="10">
+                <Button onAction="#onPrenotazioniClick" text="PRENOTAZIONI" styleClass="menu-button"/>
+                <Button onAction="#onRistorantiClick" text="RISTORANTI PREFERITI" styleClass="menu-button"/>
+                <Button onAction="#onProfileClick" text="PROFILO" styleClass="menu-button"/>
+                <Button text="INDIETRO" onAction="#goBack" styleClass="menu-button"/>
+                <Button text="ESCI" onAction="#handleLogOut" styleClass="menu-button"/>
+                <Button text="CHIUDI" onAction="#closeProgram" styleClass="menu-button"/>
+            </HBox>
+        </top>
+
+        <center>
+            <VBox alignment="TOP_CENTER" spacing="20" styleClass="form-box">
+                <Label fx:id="welcomeLabel" styleClass="welcome-title" style="-fx-font-size: 32px;"/>
+                <ListView fx:id="listaRecensioni" styleClass="list-rist3" VBox.vgrow="ALWAYS" prefHeight="550" maxWidth="860"/>
+            </VBox>
+        </center>
+
+        <stylesheets>
+            <URL value="@/com/example/theknife/style.css"/>
+        </stylesheets>
+    </BorderPane>
+</StackPane>
