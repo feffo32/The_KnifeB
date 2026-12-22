@@ -16,6 +16,8 @@ import javafx.scene.control.ToggleGroup;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Controller della schermata per l'aggiunta di un nuovo ristorante da parte di un ristoratore.
@@ -73,7 +75,9 @@ public class newRestaurantController extends DashBoardRistController {
     /** Campo per le stelle (valutazione). */
     @FXML
     private TextField starsRist;
-
+    /** Campo per numero posti massimo del ristorante */
+    @FXML
+    private TextField postiRist;
     /** ToggleGroup per indicare se è disponibile la consegna a domicilio. */
     @FXML
     private ToggleGroup DeliveryToggleGroup;
@@ -186,6 +190,11 @@ public class newRestaurantController extends DashBoardRistController {
 
             String stars = starsRist.getText().trim();
             InputValidator.validaStelle(stars);
+            int stelle = Integer.parseInt(stars);
+
+            String numPosti = postiRist.getText().trim();
+            Integer posti = Integer.parseInt(numPosti);
+            InputValidator.validaNumPostiRist(posti);
 
             String mail = mailRist.getText().trim();
             InputValidator.validaEmail(mail);
@@ -202,32 +211,24 @@ public class newRestaurantController extends DashBoardRistController {
             String stato = partiLuogo.length > 1 ? partiLuogo[1].trim() : "";
 
             // Estrazione Via, Numero civico e CAP da addressRist
-            String via = addressInput;
-            String nCivico = "";
-            String cap = "";
-            String[] partiIndirizzo = addressInput.split(",");
-            if (partiIndirizzo.length == 3) {
-                // Formato "Via Roma 15, 21100, Varese" (come in LoginController.parseIndirizzo)
-                String[] parsed = parseIndirizzo(addressInput);
-                via = parsed[0];
-                nCivico = parsed[1];
-                cap = parsed[2];
-                if (citta.isEmpty()) {
-                    citta = parsed[3];
-                }
-            } else if (partiIndirizzo.length >= 2) {
-                // Formato del prompt FXML "Via, NCiv, CAP Città Prov, Stato"
-                via = partiIndirizzo[0].trim();
-                nCivico = partiIndirizzo[1].trim();
-                if (partiIndirizzo.length >= 3) {
-                    String[] capECitta = partiIndirizzo[2].trim().split("\\s+");
-                    if (capECitta.length > 0 && capECitta[0].matches("\\d{4,6}")) {
-                        cap = capECitta[0];
-                    }
-                }
+            String[] sezioni = addressInput.split(",");
+            if (sezioni.length != 2) {
+                InputValidator.handleInput("Formato indirizzo non valido", "Inserisci: 'Via/Piazza Civico, CAP' (es. Via Roma 15, 21100)");
+                return;
             }
-
-            int stelle = Integer.parseInt(stars);
+            String viaECivico = sezioni[0].trim();
+            String cap = sezioni[1].trim();
+            if (!cap.matches("\\d{5}")) {
+                InputValidator.handleInput("Formato indirizzo non valido", "Il CAP deve essere composto da 5 cifre.");
+                return;
+            }
+            Matcher m = Pattern.compile("^(.*?)\\s+(\\d+[a-zA-Z0-9/\\-]*)$").matcher(viaECivico);
+            if (!m.matches()) {
+                InputValidator.handleInput("Formato indirizzo non valido", "Specifica via e numero civico (es. Via Roma 15, 21100).");
+                return;
+            }
+            String via = m.group(1).trim();
+            String nCivico = m.group(2).trim();
 
             Ristorante nuovo = new Ristorante();
             nuovo.setIdRistoratore(idRistoratore);
@@ -249,13 +250,18 @@ public class newRestaurantController extends DashBoardRistController {
             nuovo.setTipoCucina(cousine);
             nuovo.setDelivery(d);
             nuovo.setPrenotazioneOnline(b);
-            nuovo.setNumPosti(0); // In newRist.fxml il campo posti non è ancora presente
+            nuovo.setNumPosti(posti);
             nuovo.setMediaRecensioni(0.0);
             nuovo.setNumRecensioni(0);
 
             boolean inserito = RMIClient.getRistoratoreService().aggiungiRistorante(nuovo);
             if (inserito) {
                 handleInput();
+                try {
+                    super.goTo(event, "ristorantiRist.fxml");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
             }
 
         } catch (RemoteException | InsertException e) {

@@ -37,6 +37,9 @@ public class DettaglioRistController extends RistorantiRistController {
     @FXML
     private GridPane grid;
 
+    @FXML
+    private Button prenotazioniButton;
+
     /** Istanza della sessione utente corrente. */
     private final SessionManager session = SessionManager.getInstance();
 
@@ -99,6 +102,12 @@ public class DettaglioRistController extends RistorantiRistController {
 
             this.ristoranteCorrente = rist;
             session.setRistoranteSelezionato(rist);
+
+            boolean bookingAttivo = rist.isPrenotazioneOnline();
+            if (prenotazioniButton != null) {
+                prenotazioniButton.setVisible(bookingAttivo);
+                prenotazioniButton.setManaged(bookingAttivo);
+            }
 
             Image iconaModifica = new Image(getClass().getResource("/com/example/the_knife/icone/modifica.png").toExternalForm());
 
@@ -245,6 +254,11 @@ public class DettaglioRistController extends RistorantiRistController {
         try {
             RMIClient.getRistoratoreService().modificaRistorante(ristoranteCorrente);
             session.setRistoranteSelezionato(ristoranteCorrente);
+            if (prenotazioniButton != null) {
+                boolean bookingAttivo = ristoranteCorrente.isPrenotazioneOnline();
+                prenotazioniButton.setVisible(bookingAttivo);
+                prenotazioniButton.setManaged(bookingAttivo);
+            }
         } catch (RemoteException | ModificaException ex) {
             // Ripristina i valori precedenti in memoria se il salvataggio fallisce
             ristoranteCorrente.setDelivery(vecchioDelivery);
@@ -322,5 +336,13 @@ public class DettaglioRistController extends RistorantiRistController {
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
+    }
+
+    @FXML
+    private void onPrenotazioniClick(ActionEvent event) throws IOException {
+        if (ristoranteCorrente != null) {
+            session.setRistoranteSelezionato(ristoranteCorrente);
+        }
+        super.goTo(event, "prenotazionePage.fxml");
     }
 }

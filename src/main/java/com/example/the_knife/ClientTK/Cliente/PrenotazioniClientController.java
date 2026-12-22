@@ -60,10 +60,6 @@ public class PrenotazioniClientController extends DashBoardClientController {
             emptyLabel.getStyleClass().add("textNormal");
             listaPrenotazioni.setPlaceholder(emptyLabel);
 
-            if (!listaPrenotazioni.getStyleClass().contains("list-rist3")) {
-                listaPrenotazioni.getStyleClass().add("list-rist3");
-            }
-
             List<Prenotazione> risultati = RMIClient.getClienteService()
                     .visualizzaPrenotazioniByCliente(session.getUserId());
             if (risultati == null) {

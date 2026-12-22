@@ -24,7 +24,7 @@
         <center>
             <VBox alignment="TOP_CENTER" spacing="20" styleClass="form-box">
                 <Label fx:id="welcomeLabel" styleClass="welcome-title" style="-fx-font-size: 32px;"/>
-                <ListView fx:id="listaPrenotazioni" VBox.vgrow="ALWAYS" prefHeight="550" maxWidth="860"/>
+                <ListView fx:id="listaPrenotazioni" styleClass="list-rist3" VBox.vgrow="ALWAYS" prefHeight="550" maxWidth="860"/>
             </VBox>
         </center>
 

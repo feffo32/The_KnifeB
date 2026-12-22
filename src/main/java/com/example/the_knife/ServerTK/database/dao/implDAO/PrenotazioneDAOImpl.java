@@ -220,26 +220,6 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
     }
 
-    public Prenotazione mapResultSetPrenotazione(ResultSet rs) throws SQLException {
-        Prenotazione p = new Prenotazione();
-        p.setIdPrenotazione(rs.getInt("IdPrenotazione"));
-        p.setIdCliente(rs.getInt("IdCliente"));
-        p.setIdRistorante(rs.getInt("IdRistorante"));
-        Date d = rs.getDate("Data");
-        if (d != null) {
-            p.setData(d.toLocalDate());
-        }
-        p.setOra(rs.getTime("Ora"));
-        p.setNominativo(rs.getString("Nominativo"));
-        p.setTelefono(rs.getString("Telefono"));
-        p.setInfoAggiuntive(rs.getString("InfoAggiuntive"));
-        p.setFasciaOraria(rs.getString("FasciaOraria"));
-        p.setNumeroPersone(rs.getInt("NumeroPersone"));
-        p.setNomeRistorante(rs.getString("NomeRistorante"));
-        return p;
-    }
-
-
     private int contaPrenotazioniUtenteInFascia(Connection conn, int idCliente, LocalDate data,
                                                 String fasciaOraria, Integer idPrenotazioneDaEscludere) throws SQLException {
         String sql = (idPrenotazioneDaEscludere == null)
@@ -261,6 +241,55 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
         return 0;
     }
+
+    @Override
+    public List<Prenotazione> visualizzaPrenotazioniByRistorante(int idRistorante, int idRistoratore, LocalDate data, String fasciaOraria) {
+        String sql = "SELECT p.*, r.Nome AS NomeRistorante " +
+                "FROM Prenotazione p " +
+                "JOIN Ristorante r ON p.IdRistorante = r.IdRistorante " +
+                "WHERE p.IdRistorante = ? AND r.IdRistoratore = ? AND p.Data = ? AND p.FasciaOraria = ? " +
+                "ORDER BY p.Ora ASC";
+        List<Prenotazione> risultati = new ArrayList<>();
+
+        try (
+                Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+        ) {
+            stmt.setInt(1, idRistorante);
+            stmt.setInt(2, idRistoratore);
+            stmt.setDate(3, Date.valueOf(data));
+            stmt.setString(4, fasciaOraria);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    risultati.add(mapResultSetPrenotazione(rs));
+                }
+            }
+            return risultati;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public Prenotazione mapResultSetPrenotazione(ResultSet rs) throws SQLException {
+        Prenotazione p = new Prenotazione();
+        p.setIdPrenotazione(rs.getInt("IdPrenotazione"));
+        p.setIdCliente(rs.getInt("IdCliente"));
+        p.setIdRistorante(rs.getInt("IdRistorante"));
+        Date d = rs.getDate("Data");
+        if (d != null) {
+            p.setData(d.toLocalDate());
+        }
+        p.setOra(rs.getTime("Ora"));
+        p.setNominativo(rs.getString("Nominativo"));
+        p.setTelefono(rs.getString("Telefono"));
+        p.setInfoAggiuntive(rs.getString("InfoAggiuntive"));
+        p.setFasciaOraria(rs.getString("FasciaOraria"));
+        p.setNumeroPersone(rs.getInt("NumeroPersone"));
+        p.setNomeRistorante(rs.getString("NomeRistorante"));
+        return p;
+    }
+
 
 
 }

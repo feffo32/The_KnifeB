@@ -205,6 +205,39 @@ public class PopUpPrenotazioneController {
         }
     }
 
+    /**
+     * Configura il popup in modalità sola lettura (usata dal Ristoratore).
+     * I campi restano nitidi e leggibili ma non modificabili, e il pulsante di conferma viene nascosto.
+     */
+    public void abilitaSolaLettura() {
+        titleLabel.setText("Dettaglio Prenotazione");
+
+        dataPicker.setEditable(false);
+        dataPicker.setMouseTransparent(true);
+        dataPicker.setFocusTraversable(false);
+
+        fasciaBox.setMouseTransparent(true);
+        fasciaBox.setFocusTraversable(false);
+
+        oraBox.setMouseTransparent(true);
+        oraBox.setFocusTraversable(false);
+
+        personeField.setEditable(false);
+        personeField.setFocusTraversable(false);
+
+        nominativoField.setEditable(false);
+        nominativoField.setFocusTraversable(false);
+
+        telefonoField.setEditable(false);
+        telefonoField.setFocusTraversable(false);
+
+        infoArea.setEditable(false);
+        infoArea.setFocusTraversable(false);
+
+        okButton.setVisible(false);
+        okButton.setManaged(false);
+    }
+
     @FXML
     private void handleAnnulla(ActionEvent event) {
         session.setPrenotazioneSelezionata(null);

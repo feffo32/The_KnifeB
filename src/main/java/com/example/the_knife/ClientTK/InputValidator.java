@@ -87,6 +87,18 @@ public class InputValidator {
             throw new IllegalArgumentException("L'indirizzo contiene caratteri non validi.");
         }
     }
+
+    public static void validaNumPostiRist(Integer numPosti) {
+        if (numPosti == null) {
+            handleInput("Errore", "Il campo numero posti è obbligatorio.");
+            throw new InputMancanteException("Il campo numero posti è obbligatorio.");
+        }
+        if (numPosti < 1){
+            handleInput("Errore","Il numero dei posti deve essere maggiore di 1");
+            throw new IllegalArgumentException("Il numero dei posti deve essere maggiore di 1");
+        }
+    }
+
     /**
      * Valida il formato del luogo nel formato "Città, Paese".
      *

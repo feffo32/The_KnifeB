@@ -3,7 +3,10 @@ package com.example.the_knife.ServerTK.ImplRemoteInterface;
 import com.example.the_knife.Exceptions.DeleteException;
 import com.example.the_knife.Exceptions.InsertException;
 import com.example.the_knife.Exceptions.ModificaException;
+import com.example.the_knife.ServerTK.database.dao.implDAO.PrenotazioneDAOImpl;
+import com.example.the_knife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO;
 import com.example.the_knife.common.interfaces.RistoratoreInterface;
+import com.example.the_knife.common.model.Prenotazione;
 import com.example.the_knife.common.model.Recensione;
 import com.example.the_knife.common.model.Ristorante;
 import com.example.the_knife.ServerTK.database.dao.implDAO.RecensioneDAOImpl;
@@ -12,6 +15,7 @@ import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RecensioneDAO;
 import com.example.the_knife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
 
 import java.rmi.RemoteException;
+import java.time.LocalDate;
 import java.util.List;
 
 public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements RistoratoreInterface {
@@ -19,12 +23,14 @@ public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements Ris
     private static final long serialVersionUID = 1L;
     private final RistoranteDAO ristoDAO;
     private final RecensioneDAO receDAO;
+    private final PrenotazioneDAO prenotazioneDAO;
 
 
     public RistoratoreInterfaceImpl() throws RemoteException {
         super();
         this.ristoDAO = new RistoranteDAOImpl();
         this.receDAO = new RecensioneDAOImpl();
+        this.prenotazioneDAO = new PrenotazioneDAOImpl();
     }
 
     @Override
@@ -122,6 +128,16 @@ public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements Ris
         }catch(RuntimeException e){
             e.printStackTrace();
             throw new RemoteException("Errore interno del server durante il riepilogo del ristorante");
+        }
+    }
+
+    @Override
+    public List<Prenotazione> visualizzaPrenotazioniByRistorante(int idRistorante, int idRistoratore, LocalDate data, String fasciaOraria) throws RemoteException {
+        try {
+            return prenotazioneDAO.visualizzaPrenotazioniByRistorante(idRistorante, idRistoratore, data, fasciaOraria);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante il recupero delle prenotazioni del ristorante");
         }
     }
 }

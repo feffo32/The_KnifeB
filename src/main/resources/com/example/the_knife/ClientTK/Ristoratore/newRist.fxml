@@ -43,7 +43,7 @@
                             <TextField fx:id="nameRist" promptText="Nome del ristorante" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
                             <Label text="Indirizzo completo:" styleClass="textNormal" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                            <TextField fx:id="addressRist" promptText="Via, NCiv, CAP Città Prov, Stato" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="addressRist" promptText="Via/Piazza Civico, CAP" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
                             <Label text="Località:" styleClass="textNormal" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                             <TextField fx:id="locationRist" promptText="Città, Stato" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
@@ -57,11 +57,10 @@
                             <Label text="Tipo di cucina:" styleClass="textNormal" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                             <ComboBox fx:id="cousineRist"
                                       promptText="Tipo di cucina"
-                                      style="-fx-font-size: 5px"
                                       prefHeight="40"
                                       prefWidth="600"
                                       GridPane.rowIndex="5" GridPane.columnIndex="1"
-                                      styleClass="rounded-textfield2">
+                                      styleClass="rounded-textfield3">
                                 <items>
                                     <FXCollections fx:factory="observableArrayList">
                                         <String fx:value="Italiana" />
@@ -94,22 +93,25 @@
                             <Label text="Stelle:" styleClass="textNormal" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
                             <TextField fx:id="starsRist" promptText="0/1/2/3/4/5" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
 
-                            <Label text="Delivery disponibile:" styleClass="textNormal" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
-                            <HBox spacing="10" GridPane.rowIndex="11" GridPane.columnIndex="1">
+                            <Label text="Numero posti:" styleClass="textNormal" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+                            <TextField fx:id="postiRist" promptText="Es. 50" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+
+                            <Label text="Delivery disponibile:" styleClass="textNormal" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
+                            <HBox spacing="10" GridPane.rowIndex="12" GridPane.columnIndex="1">
                                 <fx:define>
                                     <ToggleGroup fx:id="DeliveryToggleGroup"/>
                                 </fx:define>
-                                <RadioButton text="Si" toggleGroup="$DeliveryToggleGroup" styleClass="rounded-textfield"/>
-                                <RadioButton text="No" toggleGroup="$DeliveryToggleGroup" styleClass="rounded-textfield" selected="true"/>
+                                <RadioButton text="Si" toggleGroup="$DeliveryToggleGroup" styleClass="radio-button"/>
+                                <RadioButton text="No" toggleGroup="$DeliveryToggleGroup" styleClass="radio-button" selected="true"/>
                             </HBox>
 
-                            <Label text="Prenotazione online:" styleClass="textNormal" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
-                            <HBox spacing="10" GridPane.rowIndex="12" GridPane.columnIndex="1">
+                            <Label text="Prenotazione online:" styleClass="textNormal" GridPane.rowIndex="13" GridPane.columnIndex="0"/>
+                            <HBox spacing="10" GridPane.rowIndex="13" GridPane.columnIndex="1">
                                 <fx:define>
                                     <ToggleGroup fx:id="BookingToggleGroup"/>
                                 </fx:define>
-                                <RadioButton text="Si" toggleGroup="$BookingToggleGroup" fx:id="yes2" styleClass="rounded-textfield"/>
-                                <RadioButton text="No" toggleGroup="$BookingToggleGroup" fx:id="no2" styleClass="rounded-textfield" selected="true"/>
+                                <RadioButton text="Si" toggleGroup="$BookingToggleGroup" fx:id="yes2" styleClass="radio-button"/>
+                                <RadioButton text="No" toggleGroup="$BookingToggleGroup" fx:id="no2" styleClass="radio-button" selected="true"/>
                             </HBox>
 
                         </GridPane>

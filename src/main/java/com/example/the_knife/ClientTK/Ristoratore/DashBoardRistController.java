@@ -180,16 +180,5 @@ public class DashBoardRistController extends LoginController {
         super.goTo(event,"newRist.fxml");
     }
 
-    /**
-     * Reindirizza alla schermata per le prenotazioni.
-     *
-     * @param event Evento di click.
-     * @throws IOException se la schermata non può essere caricata.
-     */
-    @FXML
-    public void onPrenotazioneClick(ActionEvent event) throws IOException {
-        SessionManager.counter1 = 0;
-        SessionManager.counter = 0;
-        super.goTo(event,"prenotazionePage.fxml");
-    }
+
 }
