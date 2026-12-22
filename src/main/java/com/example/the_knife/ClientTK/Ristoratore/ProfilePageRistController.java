@@ -123,11 +123,11 @@ public class ProfilePageRistController extends DashBoardRistController {
                 openPopupProf("Cambia indirizzo", filePopUpFXML);
             });
 
-            Label statoLabel = creaLabel("Stato: ");
-            Label stato = creaLabel(utente.getStato());
-            Button modifstato = creaBottoneIcona(modificaImg, e -> {
+            Label localitaLabel = creaLabel("Località: ");
+            Label localita = creaLabel(formattaLocalita(utente));
+            Button modiflocalita = creaBottoneIcona(modificaImg, e -> {
                 SessionManager.idScelta = 9;
-                openPopupProf("Cambia stato", filePopUpFXML);
+                openPopupProf("Cambia località", filePopUpFXML);
             });
 
             Label dataLabel = creaLabel("Data di nascita: ");
@@ -173,7 +173,7 @@ public class ProfilePageRistController extends DashBoardRistController {
             GridPane.setFillWidth(username, true);
             GridPane.setFillWidth(password, true);
             GridPane.setFillWidth(indirizzo, true);
-            GridPane.setFillWidth(stato, true);
+            GridPane.setFillWidth(localita, true);
             GridPane.setFillWidth(data, true);
             GridPane.setFillWidth(telefono, true);
             GridPane.setFillWidth(ruoloVal, true);
@@ -184,7 +184,7 @@ public class ProfilePageRistController extends DashBoardRistController {
             grid.add(usernameLabel, 0, 3);  grid.add(username, 1, 3);  grid.add(modifyusername, 2, 3);
             grid.add(passwordLabel, 0, 4);  grid.add(password, 1, 4);  grid.add(modifypassword, 2, 4);
             grid.add(indirizzoLabel, 0, 5); grid.add(indirizzo, 1, 5); grid.add(modifindirizzo, 2, 5);
-            grid.add(statoLabel, 0, 6);     grid.add(stato, 1, 6);     grid.add(modifstato, 2, 6);
+            grid.add(localitaLabel, 0, 6);  grid.add(localita, 1, 6);  grid.add(modiflocalita, 2, 6);
             grid.add(dataLabel, 0, 7);      grid.add(data, 1, 7);      grid.add(modifodata, 2, 7);
             grid.add(telefonoLabel, 0, 8);  grid.add(telefono, 1, 8);  grid.add(modiftelefono, 2, 8);
             grid.add(ruoloLabel, 0, 9);     grid.add(ruoloVal, 1, 9);
@@ -235,8 +235,16 @@ public class ProfilePageRistController extends DashBoardRistController {
         String via = u.getIndirizzo() != null ? u.getIndirizzo() : "";
         String civico = (u.getnCivico() != null && !u.getnCivico().isBlank()) ? " " + u.getnCivico() : "";
         String cap = (u.getCap() != null && !u.getCap().isBlank()) ? ", " + u.getCap() : "";
-        String citta = (u.getCitta() != null && !u.getCitta().isBlank()) ? ", " + u.getCitta() : "";
-        return (via + civico + cap + citta).trim();
+        return (via + civico + cap).trim();
+    }
+
+    private String formattaLocalita(Utente u) {
+        String citta = u.getCitta() != null ? u.getCitta().trim() : "";
+        String stato = u.getStato() != null ? u.getStato().trim() : "";
+        if (!citta.isEmpty() && !stato.isEmpty()) {
+            return citta + ", " + stato;
+        }
+        return !citta.isEmpty() ? citta : stato;
     }
 
     public void openPopupProf(String title, String filePopUpFXML) {

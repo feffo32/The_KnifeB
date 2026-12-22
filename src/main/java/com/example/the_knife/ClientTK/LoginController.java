@@ -74,7 +74,7 @@ public class LoginController extends StartPageController {
     @FXML
     private TextField indirizzo;
     @FXML
-    private TextField stato;
+    private TextField localita;
     /**
      * Campo per l'email
      */
@@ -281,8 +281,8 @@ public class LoginController extends StartPageController {
         numerotel = numerotel.trim();
         numerotel = numerotel.replaceAll("[\\s-]", "");
         InputValidator.validaTelefono(numerotel);
-        String indirizzoCompleto = this.indirizzo.getText();
-        indirizzoCompleto = indirizzoCompleto.trim();
+        String indirizzoCompleto = this.indirizzo.getText().trim();
+        InputValidator.validaIndirizzo(indirizzoCompleto);
         String[] ind;
         try {
             ind = parseIndirizzo(indirizzoCompleto);
@@ -293,9 +293,18 @@ public class LoginController extends StartPageController {
         String indirizzoFinale = ind[0];
         String nCivico = ind[1];
         String cap = ind[2];
-        String citta = ind[3];
-        String stato = this.stato.getText();
-        stato = stato.trim();
+
+        String localitaCompleta = this.localita.getText().trim();
+        InputValidator.validaLuogo(localitaCompleta);
+        String[] loc;
+        try {
+            loc = parseLocalita(localitaCompleta);
+        } catch (IllegalArgumentException e) {
+            handleInput("Formato località non valido", e.getMessage());
+            return;
+        }
+        String citta = loc[0];
+        String stato = loc[1];
         LocalDate DataNascita = dataNascita.getValue();
         RadioButton ruolo = (RadioButton) this.ruoloToggleGroup.getSelectedToggle();
         String role = ruolo.getText();
@@ -392,34 +401,33 @@ public class LoginController extends StartPageController {
     }
 
     /**
-     * Estrae indirizzo, numero civico, CAP e città da una stringa formattata
-     * come "via corso 15, 28845, Domodossola".
+     * Estrae indirizzo, numero civico e CAP da una stringa formattata
+     * come "Via Roma 15, 21100".
      *
      * @param indirizzoCompleto la stringa completa dell'indirizzo
-     * @return un array di 4 Stringhe: [0] indirizzo, [1] nCivico, [2] cap, [3] citta
-     * @throws IllegalArgumentException se il formato non rispetta le 3 parti separate da virgola
+     * @return un array di 3 Stringhe: [0] indirizzo, [1] nCivico, [2] cap
+     * @throws IllegalArgumentException se il formato non rispetta le 2 parti separate da virgola
      */
     public static String[] parseIndirizzo(String indirizzoCompleto) {
         if (indirizzoCompleto == null || indirizzoCompleto.isBlank()) {
             throw new IllegalArgumentException("L'indirizzo non può essere vuoto.");
         }
 
-        // Divide nelle 3 sezioni principali: [0] "via corso 15", [1] "28845", [2] "Domodossola"
+        // Divide nelle 2 sezioni principali: [0] "Via Roma 15", [1] "21100"
         String[] parti = indirizzoCompleto.split(",");
-        if (parti.length != 3) {
-            throw new IllegalArgumentException("Formato non valido. Inserisci: 'Via/Piazza Civico, CAP, Città'");
+        if (parti.length != 2) {
+            throw new IllegalArgumentException("Formato non valido. Inserisci: 'Via/Piazza Civico, CAP' (es. Via Roma 15, 21100)");
         }
 
         String viaECivico = parti[0].trim();
         String cap = parti[1].trim();
-        String citta = parti[2].trim();
 
         // Cattura tutto ciò che precede l'ultimo blocco numerico come via, e il blocco finale come civico
         Pattern pattern = Pattern.compile("^(.*?)\\s+(\\d+[a-zA-Z0-9/\\-]*)$");
         Matcher matcher = pattern.matcher(viaECivico);
 
         if (!matcher.matches()) {
-            throw new IllegalArgumentException("Specifica via e numero civico. Es: 'Via Roma 15, 28845, Domodossola'");
+            throw new IllegalArgumentException("Specifica via e numero civico. Es: 'Via Roma 15, 21100'");
         }
         String indirizzo = matcher.group(1).trim();
         String nCivico = matcher.group(2).trim();
@@ -427,10 +435,34 @@ public class LoginController extends StartPageController {
         if (!cap.matches("\\d{5}")) {
             throw new IllegalArgumentException("Il CAP deve essere composto da 5 cifre.");
         }
-        if (citta.isEmpty()) {
-            throw new IllegalArgumentException("La città è obbligatoria.");
+
+        return new String[]{indirizzo, nCivico, cap};
+    }
+
+    /**
+     * Estrae città e stato da una stringa formattata come "Città, Stato" (es. "Varese, Italia").
+     *
+     * @param localitaCompleta la stringa della località
+     * @return un array di 2 Stringhe: [0] citta, [1] stato
+     * @throws IllegalArgumentException se il formato non rispetta le 2 parti separate da virgola
+     */
+    public static String[] parseLocalita(String localitaCompleta) {
+        if (localitaCompleta == null || localitaCompleta.isBlank()) {
+            throw new IllegalArgumentException("La località non può essere vuota.");
         }
 
-        return new String[]{indirizzo, nCivico, cap, citta};
+        String[] parti = localitaCompleta.split(",");
+        if (parti.length != 2) {
+            throw new IllegalArgumentException("Formato non valido. Inserisci: 'Città, Stato' (es. Varese, Italia)");
+        }
+
+        String citta = parti[0].trim();
+        String stato = parti[1].trim();
+
+        if (citta.isEmpty() || stato.isEmpty()) {
+            throw new IllegalArgumentException("Specifica sia la città sia lo stato (es. Varese, Italia).");
+        }
+
+        return new String[]{citta, stato};
     }
 }

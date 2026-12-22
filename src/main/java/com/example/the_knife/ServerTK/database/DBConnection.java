@@ -16,10 +16,6 @@ public class DBConnection {
     private static String user;
     private static String password;
 
-
-    public DBConnection(String host, String user,  String password) {
-
-    }
     // Caricamento statico del driver postgres JDBC
     static {
         try{
@@ -37,18 +33,18 @@ public class DBConnection {
      */
     public static synchronized void init(String host, String user, String password) {
         DBConnection.host = host;
-        DBConnection.port = port;
         DBConnection.user = user;
         DBConnection.password = password;
-        DBConnection.DBName = DBName;
     }
 
     /** Crea e restituisce una nuova connessione attiva verso il database PostgreSQL.
+     * ?connectTimeout=5 serve a dare lanciare un errore dopo 5 secondi invece dei
+     * 30secondi di default (quando si sbaglia a inserire host).
      * @return Connection istanza di java.sql.Connection
      * @throws SQLException in caso di errore di autenticazione o rete
      */
     public static synchronized Connection getConnection() throws SQLException {
-        String url = "jdbc:postgresql://" + host + ":" + port + "/" + DBName;
+        String url = "jdbc:postgresql://" + host + ":" + port + "/" + DBName + "?connectTimeout=5";
         return DriverManager.getConnection(url, user, password);
     }
 

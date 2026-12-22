@@ -94,6 +94,8 @@ public class DashBoardRistController extends LoginController {
 
         bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
+        starsBox.setItems(FXCollections.observableArrayList(TIPI_STELLE));
+
         // Ripristino dei filtri se si sta tornando indietro
         if (SessionManager.counter1 == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
@@ -103,11 +105,12 @@ public class DashBoardRistController extends LoginController {
                     ? SessionManager.prezzoStatico : null);
             deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
             bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
+            starsBox.setValue(formatMediaStelle(SessionManager.mediaStelleStatico));
             super.printListRist("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra la lista con i filtri precedenti
             SessionManager.counter = 0;
             SessionManager.counter1 = 0;
         } else {
-            super.printListRistTop10("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra top 10 iniziale
+            super.printListRistVicini("/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml", "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"); // mostra i ristoranti vicini al domicilio
         }
     }
     /**

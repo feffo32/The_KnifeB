@@ -113,4 +113,14 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    @Override
+    public List<Recensione> visualizzaRecensioniByCliente(int idCliente) throws RemoteException {
+        try {
+            return recensioneDAO.visualizzaRecensioniByCliente(idCliente);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            throw new RemoteException("Errore interno del server durante il recupero delle recensioni del cliente");
+        }
+    }
+
 }

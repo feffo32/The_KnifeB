@@ -41,6 +41,8 @@ public class StartPageController {
 
     protected static final List<String> TIPI_BOOKING = List.of("Tutti", "Booking", "No booking online");
 
+    protected static final List<String> TIPI_STELLE = List.of("Tutte", "1+ stella", "2+ stelle", "3+ stelle", "4+ stelle", "5 stelle");
+
     @FXML
     private ListView<Ristorante> listaRistLabel;
     @FXML
@@ -53,6 +55,8 @@ public class StartPageController {
     protected ComboBox<String> deliveryBox;
     @FXML
     protected ComboBox<String> bookingBox;
+    @FXML
+    protected ComboBox<String> starsBox;
     @FXML
     protected Button searchButton;
 
@@ -76,6 +80,8 @@ public class StartPageController {
 
         bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
+        starsBox.setItems(FXCollections.observableArrayList(TIPI_STELLE));
+
         // Ripristino dei filtri se si sta tornando indietro
         if (SessionManager.counter == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
@@ -85,6 +91,7 @@ public class StartPageController {
                     ? SessionManager.prezzoStatico : null);
             deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
             bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
+            starsBox.setValue(formatMediaStelle(SessionManager.mediaStelleStatico));
             printListRist(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
@@ -114,6 +121,70 @@ public class StartPageController {
             System.err.println("Errore imprevisto nel caricamento della Top 10: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Recupera via RMI e visualizza nella ListView i ristoranti vicini all'indirizzo e alla città
+     * salvati nel profilo dell'utente loggato, seguendo lo stesso criterio di cercaRistorante().
+     * Se l'indirizzo completo non produce risultati, effettua un fallback sulla sola città del profilo.
+     */
+    public void printListRistVicini(String pagDettagli, String pagRecensioni) {
+        try {
+            SessionManager.counter = 0;
+            Utente uteLoggato = SessionManager.getInstance().getUtenteLoggato();
+            if (uteLoggato == null) {
+                printListRistTop10(pagDettagli, pagRecensioni);
+                return;
+            }
+
+            String indirizzoCompleto = componiDomicilioUtente(uteLoggato);
+            String citta = uteLoggato.getCitta() != null ? uteLoggato.getCitta().trim() : "";
+
+            if (indirizzoCompleto.isEmpty() && citta.isEmpty()) {
+                printListRistTop10(pagDettagli, pagRecensioni);
+                return;
+            }
+
+            String indirizzoOrCitta = !indirizzoCompleto.isEmpty() ? indirizzoCompleto : citta;
+            List<Ristorante> vicini = uteService.cercaRistorante(indirizzoOrCitta, null, null, null, null, null);
+
+            // Fallback sulla sola città se l'indirizzo completo (via + civico) non viene risolto da Nominatim
+            if ((vicini == null || vicini.isEmpty()) && !citta.isEmpty() && !citta.equalsIgnoreCase(indirizzoOrCitta)) {
+                vicini = uteService.cercaRistorante(citta, null, null, null, null, null);
+            }
+
+            popolaListaRistoranti(vicini, pagDettagli, pagRecensioni, false);
+        } catch (RemoteException e) {
+            System.err.println("Errore RMI nel recupero dei ristoranti vicini: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.err.println("Errore imprevisto nel caricamento dei ristoranti vicini: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private String componiDomicilioUtente(Utente u) {
+        StringBuilder sb = new StringBuilder();
+        if (u.getIndirizzo() != null && !u.getIndirizzo().isBlank()) {
+            sb.append(u.getIndirizzo().trim());
+        }
+        if (u.getnCivico() != null && !u.getnCivico().isBlank()) {
+            if (!sb.isEmpty()) sb.append(" ");
+            sb.append(u.getnCivico().trim());
+        }
+        if (u.getCap() != null && !u.getCap().isBlank()) {
+            if (!sb.isEmpty()) sb.append(", ");
+            sb.append(u.getCap().trim());
+        }
+        if (u.getCitta() != null && !u.getCitta().isBlank()) {
+            if (!sb.isEmpty()) sb.append(", ");
+            sb.append(u.getCitta().trim());
+        }
+        if (u.getStato() != null && !u.getStato().isBlank()) {
+            if (!sb.isEmpty()) sb.append(", ");
+            sb.append(u.getStato().trim());
+        }
+        return sb.toString();
     }
 
     /**
@@ -364,24 +435,28 @@ public class StartPageController {
             bok = Boolean.FALSE;
         }
 
+        Double mediaStelle = parseMediaStelle(starsBox != null ? starsBox.getValue() : null);
+
         if (SessionManager.counter == 0) {
             SessionManager.luogoNomeStatico = city;
             SessionManager.tipoCucinaStatico = cuisine;
             SessionManager.prezzoStatico = price;
             SessionManager.deliveryStatico = dev;
             SessionManager.bookingStatico = bok;
+            SessionManager.mediaStelleStatico = mediaStelle;
         }
 
         List<Ristorante> listaRist;
         if (SessionManager.counter == 0) {
-            listaRist = uteService.cercaRistorante(city, cuisine, price, dev, bok);
+            listaRist = uteService.cercaRistorante(city, cuisine, price, dev, bok, mediaStelle);
         } else {
             listaRist = uteService.cercaRistorante(
                     SessionManager.luogoNomeStatico,
                     SessionManager.tipoCucinaStatico,
                     SessionManager.prezzoStatico,
                     SessionManager.deliveryStatico,
-                    SessionManager.bookingStatico
+                    SessionManager.bookingStatico,
+                    SessionManager.mediaStelleStatico
             );
         }
 
@@ -389,5 +464,39 @@ public class StartPageController {
             return new ArrayList<>();
         }
         return listaRist;
+    }
+
+    /**
+     * Converte l'etichetta selezionata nella ComboBox delle stelle nella soglia minima numerica.
+     */
+    protected static Double parseMediaStelle(String valore) {
+        if (valore == null || valore.isBlank() || "Tutte".equals(valore)) {
+            return null;
+        }
+        return switch (valore) {
+            case "1+ stella" -> 1.0;
+            case "2+ stelle" -> 2.0;
+            case "3+ stelle" -> 3.0;
+            case "4+ stelle" -> 4.0;
+            case "5 stelle" -> 5.0;
+            default -> null;
+        };
+    }
+
+    /**
+     * Converte una soglia numerica di media stelle nell'etichetta corrispondente della ComboBox.
+     */
+    protected static String formatMediaStelle(Double mediaStelle) {
+        if (mediaStelle == null) {
+            return null;
+        }
+        return switch (mediaStelle.intValue()) {
+            case 1 -> "1+ stella";
+            case 2 -> "2+ stelle";
+            case 3 -> "3+ stelle";
+            case 4 -> "4+ stelle";
+            case 5 -> "5 stelle";
+            default -> null;
+        };
     }
 }

@@ -104,6 +104,8 @@ public class DashBoardClientController extends LoginController {
 
         bookingBox.setItems(FXCollections.observableArrayList(TIPI_BOOKING));
 
+        starsBox.setItems(FXCollections.observableArrayList(TIPI_STELLE));
+
         if (SessionManager.counter2 == 1) {
             cityField.setText(SessionManager.luogoNomeStatico);
             cuisineBox.setValue(SessionManager.tipoCucinaStatico != null && !SessionManager.tipoCucinaStatico.isBlank()
@@ -112,6 +114,7 @@ public class DashBoardClientController extends LoginController {
                     ? SessionManager.prezzoStatico : null);
             deliveryBox.setValue(SessionManager.deliveryStatico == null ? null : (SessionManager.deliveryStatico ? "Delivery" : "No delivery"));
             bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
+            starsBox.setValue(formatMediaStelle(SessionManager.mediaStelleStatico));
             super.printListRist(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
@@ -121,7 +124,7 @@ public class DashBoardClientController extends LoginController {
             SessionManager.counter2 = 0;
             SessionManager.counter = 0;
         } else {
-            super.printListRistTop10(
+            super.printListRistVicini(
                     "/com/example/the_knife/ClientTK/dettaglioRistoranteSearch.fxml",
                     "/com/example/the_knife/ClientTK/recensioneRistoranteSearch.fxml"
             );
@@ -185,5 +188,12 @@ public class DashBoardClientController extends LoginController {
         SessionManager.counter = 0;
         SessionManager.counter2 = 0;
         goTo(event, "prenotazioniClient.fxml");
+    }
+
+    @FXML
+    protected void onRecensioniClick(ActionEvent event) throws IOException {
+        SessionManager.counter = 0;
+        SessionManager.counter2 = 0;
+        goTo(event, "recensioniClient.fxml");
     }
 }

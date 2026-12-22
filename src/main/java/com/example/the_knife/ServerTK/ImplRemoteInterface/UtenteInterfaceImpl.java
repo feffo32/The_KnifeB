@@ -84,9 +84,9 @@ public class UtenteInterfaceImpl extends UnicastRemoteObject implements UtenteIn
     }
 
     @Override
-    public List<Ristorante> cercaRistorante(String luogo, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline) throws RemoteException {
+    public List<Ristorante> cercaRistorante(String luogo, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline, Double mediaStelleMin) throws RemoteException {
         try{
-            return ristoranteDAO.cercaRistorante(luogo, tipoCucina, fasciaPrezzo, delivery, bookOnline);
+            return ristoranteDAO.cercaRistorante(luogo, tipoCucina, fasciaPrezzo, delivery, bookOnline, mediaStelleMin);
         }catch (RuntimeException e){
             e.printStackTrace();
             throw new RemoteException("Errore interno del server durante la ricerca del ristorante");

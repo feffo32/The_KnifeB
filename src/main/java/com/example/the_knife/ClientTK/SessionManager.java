@@ -32,6 +32,7 @@ public class SessionManager {
     public static String prezzoStatico = "";
     public static Boolean deliveryStatico = null;
     public static Boolean bookingStatico = null;
+    public static Double mediaStelleStatico = null;
     public static int menu;
 
     private SessionManager() {
@@ -68,6 +69,7 @@ public class SessionManager {
         prezzoStatico = "";
         deliveryStatico = null;
         bookingStatico = null;
+        mediaStelleStatico = null;
         counter = 0;
         counter1 = 0;
         counter2 = 0;

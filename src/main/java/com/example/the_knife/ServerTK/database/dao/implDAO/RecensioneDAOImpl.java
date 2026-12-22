@@ -38,6 +38,34 @@ public class RecensioneDAOImpl implements RecensioneDAO {
 
 
     @Override
+    public List<Recensione> visualizzaRecensioniByCliente(int idCliente) {
+        String sql = "SELECT rec.*, u.username, rist.Nome AS NomeRistorante " +
+                "FROM recensione rec " +
+                "JOIN utente u ON rec.idCliente = u.idUtente " +
+                "JOIN ristorante rist ON rec.idRistorante = rist.idRistorante " +
+                "WHERE rec.idCliente = ? " +
+                "ORDER BY rec.DataRecensione DESC";
+        List<Recensione> risultati = new ArrayList<>();
+
+        try (
+                Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+        ) {
+            stmt.setInt(1, idCliente);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Recensione rec = mapResultSetToRecensione(rs);
+                    rec.setNomeRistorante(rs.getString("NomeRistorante"));
+                    risultati.add(rec);
+                }
+            }
+            return risultati;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
     public boolean rispondiRecensione(Recensione recensione) {
         String sqlRispostaRecensione = "UPDATE recensione SET testoRisposta = ? WHERE idRecensione = ?";
         try(

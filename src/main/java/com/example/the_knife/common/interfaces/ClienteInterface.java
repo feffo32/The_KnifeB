@@ -18,4 +18,5 @@ public interface ClienteInterface extends UtenteInterface {
     public boolean annullaPrenotazione (Prenotazione prenotazione) throws RemoteException, DeleteException;
     public boolean modificaPrenotazione (Prenotazione prenotazione, Prenotazione newPrenotazione) throws RemoteException, ModificaException, InsertException;
     public List<Prenotazione> visualizzaPrenotazioniByCliente(int idCliente) throws RemoteException;
+    public List<Recensione> visualizzaRecensioniByCliente(int idCliente) throws RemoteException;
 }

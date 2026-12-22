@@ -127,6 +127,7 @@ public class DettaglioRistController extends RistorantiRistController {
                     createModifyButton(iconaModifica, 10, "Cambia numero di stelle"));
             row = addRow(row, "Servizi: ", safe(rist.getServizi()), createModifyButton(iconaModifica, 11, "Cambia servizi"));
             row = addRow(row, "Numero posti: ", String.valueOf(rist.getNumPosti()), createModifyButton(iconaModifica, 13, "Cambia numero posti"));
+            row = addRow(row, "Valutazione media: ", rist.getMediaRecensioni() + " (" + rist.getNumRecensioni() + " recensioni)", null);
 
             // RADIO BUTTON DELIVERY
             Label deliveryLabel = new Label("Delivery: ");
@@ -282,7 +283,9 @@ public class DettaglioRistController extends RistorantiRistController {
 
         grid.add(keyLabel, 0, row);
         grid.add(valueLabel, 1, row);
-        grid.add(modifyButton, 2, row);
+        if (modifyButton != null) {
+            grid.add(modifyButton, 2, row);
+        }
         return row + 1;
     }
 

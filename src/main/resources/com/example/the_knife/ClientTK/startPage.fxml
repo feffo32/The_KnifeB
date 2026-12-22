@@ -29,43 +29,62 @@
                 <Label text="Cerca i migliori ristoranti nei tuoi dintorni" styleClass="title"/>
 
                 <!-- BARRA DI RICERCA -->
-                <HBox spacing="8" alignment="CENTER" styleClass="search-box" prefWidth="900" maxWidth="1000">
-                    <TextField fx:id="cityField"
-                               promptText="Città/Nome ristorante"
-                               style="-fx-background-color: #3c3c3c"
-                               prefHeight="45"
-                               prefWidth="185"
-                               styleClass="rounded-textfield3"/>
+                <HBox spacing="10" alignment="TOP_CENTER" styleClass="search-box"
+                      style="-fx-padding: 14 20 14 20;" maxWidth="800">
+                    <!-- Colonna sinistra: barra città e riga filtri allineate alla stessa larghezza (690px) -->
+                    <VBox spacing="10" prefWidth="690" minWidth="690" maxWidth="690">
+                        <TextField fx:id="cityField"
+                                   promptText="Città/Nome del ristorante"
+                                   style="-fx-background-color: #3c3c3c"
+                                   prefHeight="40"
+                                   prefWidth="690"
+                                   maxWidth="Infinity"
+                                   styleClass="rounded-textfield3"/>
 
-                    <ComboBox fx:id="cuisineBox"
-                              promptText="Cucina"
-                              prefHeight="45"
-                              prefWidth="130"
-                              styleClass="rounded-textfield3"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" prefWidth="690" minWidth="690" maxWidth="690">
+                            <ComboBox fx:id="cuisineBox"
+                                      promptText="Cucina"
+                                      prefHeight="40"
+                                      prefWidth="134"
+                                      maxWidth="134"
+                                      styleClass="rounded-textfield3"/>
 
-                    <ComboBox fx:id="priceBox"
-                              promptText="Prezzo"
-                              prefHeight="45"
-                              prefWidth="95"
-                              styleClass="rounded-textfield3"/>
+                            <ComboBox fx:id="priceBox"
+                                      promptText="Prezzo"
+                                      prefHeight="40"
+                                      prefWidth="102"
+                                      maxWidth="102"
+                                      styleClass="rounded-textfield3"/>
 
-                    <ComboBox fx:id="deliveryBox"
-                              promptText="Delivery"
-                              prefHeight="45"
-                              prefWidth="118"
-                              styleClass="rounded-textfield3"/>
+                            <ComboBox fx:id="deliveryBox"
+                                      promptText="Delivery"
+                                      prefHeight="40"
+                                      prefWidth="130"
+                                      maxWidth="130"
+                                      styleClass="rounded-textfield3"/>
 
-                    <ComboBox fx:id="bookingBox"
-                              promptText="Online"
-                              prefHeight="45"
-                              prefWidth="150"
-                              styleClass="rounded-textfield3"/>
+                            <ComboBox fx:id="bookingBox"
+                                      promptText="Online"
+                                      prefHeight="40"
+                                      prefWidth="162"
+                                      maxWidth="162"
+                                      styleClass="rounded-textfield3"/>
+
+                            <ComboBox fx:id="starsBox"
+                                      promptText="Media stelle"
+                                      prefHeight="40"
+                                      prefWidth="130"
+                                      maxWidth="130"
+                                      styleClass="rounded-textfield3"/>
+                        </HBox>
+                    </VBox>
 
                     <Button fx:id="searchButton"
                             defaultButton="true"
                             onAction="#onSearchClicked"
-                            prefHeight="45"
+                            prefHeight="40"
                             prefWidth="55"
+                            minWidth="55"
                             styleClass="accent-button"/>
                 </HBox>
                 <ListView fx:id="listaRistLabel"  prefHeight="400" prefWidth="300" VBox.vgrow="ALWAYS"/>

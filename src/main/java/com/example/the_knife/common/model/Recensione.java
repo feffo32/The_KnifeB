@@ -14,6 +14,7 @@ public class Recensione implements Serializable {
     private int valutazione; // 1-5 stelle
     private LocalDate dataRecensione;
     private String testoRisposta; // Può essere null se il ristoratore non ha ancora risposto
+    private String nomeRistorante;
 
     public Recensione(){}
 
@@ -91,5 +92,13 @@ public class Recensione implements Serializable {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getNomeRistorante() {
+        return nomeRistorante;
+    }
+
+    public void setNomeRistorante(String nomeRistorante) {
+        this.nomeRistorante = nomeRistorante;
     }
 }

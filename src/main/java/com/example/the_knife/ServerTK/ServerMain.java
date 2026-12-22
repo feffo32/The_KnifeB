@@ -9,27 +9,39 @@ import com.example.the_knife.ServerTK.database.DBConnection;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class ServerMain {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        boolean connesso = false;
 
-        // Richiesta parametri DB all'avvio (da passare poi a DBConnection)
-        /*System.out.print("Host DB (es. localhost): ");
-        String dbHost = scanner.nextLine();
-        System.out.print("Username DB: ");
-        String dbUser = scanner.nextLine();
-        System.out.print("Password DB: ");
-        String dbPassword = scanner.nextLine();*/
+        while (!connesso) {
+            /*System.out.print("Host DB : ");
+            String dbHost = scanner.nextLine().trim();
 
-        String dbHost = "localhost";
-        String dbUser = "postgres";
-        String dbPassword = "12345";
+            System.out.print("Username DB: ");
+            String dbUser = scanner.nextLine().trim();
 
+            System.out.print("Password DB: ");
+            String dbPassword = scanner.nextLine();*/
 
+            String dbHost = "localhost";
+            String dbUser = "postgres";
+            String dbPassword = "12345";
 
-        DBConnection.init(dbHost, dbUser, dbPassword);
+            DBConnection.init(dbHost, dbUser, dbPassword);
+
+            try (Connection testConn = DBConnection.getConnection()) {
+                connesso = true;
+                System.out.println("Connessione al database PostgreSQL riuscita!");
+            } catch (SQLException e) {
+                System.err.println("Errore di connessione al DB (host, username o password errati): " + e.getMessage());
+                System.out.println("Riprova ad inserire i parametri.\n");
+            }
+        }
 
         // Creazione Registry e pubblicazione dei servizi corretti
         try {

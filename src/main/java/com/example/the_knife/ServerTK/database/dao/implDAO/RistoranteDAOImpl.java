@@ -24,7 +24,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Override
-    public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline) {
+    public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline, Double mediaStelleMin) {
 
         List<Ristorante> risultati = new ArrayList<>();
         boolean haTesto = luogoOrName != null && !luogoOrName.isBlank();
@@ -56,6 +56,11 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             if (bookOnline != null) {
                 sql.append(" AND PrenotazioneOnline = ?");
                 parametri.add(bookOnline);
+            }
+
+            if (mediaStelleMin != null) {
+                sql.append(" AND MediaRecensioni >= ?");
+                parametri.add(mediaStelleMin);
             }
 
             if (haTesto) {
@@ -388,7 +393,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
                     JsonNode first = results.get(0);
                     if (soloLuoghiGeografici) {
                         String cls = first.has("class") ? first.get("class").asText() : "";
-                        if (!cls.equals("place") && !cls.equals("boundary") && !cls.equals("highway")) {
+                        if (!cls.equals("place") && !cls.equals("boundary") && !cls.equals("highway") && !cls.equals("building")) {
                             return null; // È un ristorante/negozio/POI, non una città o luogo
                         }
                     }

@@ -63,7 +63,7 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
     @FXML
     @Override
     public void initialize() {
-        welcomeLabel.setText("LE RECENSIONI ");
+        welcomeLabel.setText("RECENSIONI");
 
         // Solo il Cliente può scrivere recensioni (vincolo V_2)
         if (session.isCliente()) {
@@ -135,9 +135,15 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                 session.setRistoranteSelezionato(rist);
             }
             if (rist == null) {
+                welcomeLabel.setText("RECENSIONI");
                 listaRecLabel.setItems(FXCollections.observableArrayList());
                 return;
             }
+
+            String nomeRist = (rist.getNome() != null && !rist.getNome().isBlank())
+                    ? rist.getNome().toUpperCase()
+                    : "";
+            welcomeLabel.setText(nomeRist.isEmpty() ? "RECENSIONI" : "RECENSIONI - " + nomeRist);
 
             List<Recensione> mieRecensioni = RMIClient.getUtenteService()
                     .visualizzaRecensioneByRistorante(rist);
@@ -177,7 +183,10 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
 
                         Label campoAutore = new Label("Autore:");
                         campoAutore.getStyleClass().add("textNormal");
-                        Label autore = new Label(recensione.getUsername() != null ? recensione.getUsername() : "");
+                        String testoAutore = !session.isLoggedIn()
+                                ? "user_anonimo"
+                                : (recensione.getUsername() != null ? recensione.getUsername() : "");
+                        Label autore = new Label(testoAutore);
                         autore.getStyleClass().add("textNormal");
                         autore.setWrapText(true);
 

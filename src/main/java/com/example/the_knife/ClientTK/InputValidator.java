@@ -133,9 +133,9 @@ public class InputValidator {
             handleInput("Errore", "Il campo prezzo è obbligatorio.");
             throw new InputMancanteException("Il campo prezzo è obbligatorio.");
         }
-        if (!prezzo.matches("([£]{1,4}|[$]{1,4}|[€]{1,4})")) {
-            handleInput("Errore", "Formato prezzo non valido, formati ammessi : $/£/€.");
-            throw new PrezzoNonValidoException("Formato prezzo non valido. Formati ammessi: $/£/€.");
+        if (!prezzo.matches("([€]{1,4})")) {
+            handleInput("Errore", "Formato prezzo non valido, formati ammessi : €.");
+            throw new PrezzoNonValidoException("Formato prezzo non valido. Formati ammessi: €.");
         }
     }
     /**

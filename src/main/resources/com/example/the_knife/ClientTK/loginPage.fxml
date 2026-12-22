@@ -70,11 +70,11 @@
                                 <Label text="Data di nascita:" styleClass="textNormal" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                                 <DatePicker fx:id="dataNascita" promptText="dd/mm/aaaa" styleClass="date-picker" maxWidth="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
-                                <Label text="Indirizzo:" styleClass="textNormal" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                                <TextField fx:id="indirizzo" promptText="Via corso 12, 28845, Varese" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                                <Label text="Indirizzo completo:" styleClass="textNormal" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                <TextField fx:id="indirizzo" promptText="Via/Piazza Civico, CAP" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-                                <Label text="Stato:" styleClass="textNormal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-                                <TextField fx:id="stato" promptText="Italia" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                                <Label text="Località:" styleClass="textNormal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <TextField fx:id="localita" promptText="Città, Stato" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
                                 <Label text="Telefono:" styleClass="textNormal" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
                                 <TextField fx:id="numTel" promptText="+39 0123456789" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="8" GridPane.columnIndex="1"/>

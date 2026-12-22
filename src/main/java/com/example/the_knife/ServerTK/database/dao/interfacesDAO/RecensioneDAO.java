@@ -8,6 +8,7 @@ import java.util.List;
 public interface RecensioneDAO {
 
     public List<Recensione> visualizzaRecensioneByRistorante (Ristorante ristorante);
+    public List<Recensione> visualizzaRecensioniByCliente (int idCliente);
     public boolean rispondiRecensione (Recensione recensione) ;
     public boolean removeRispostaRec (Recensione recensione) ;
     public boolean modificaRispostaRec (Recensione recensione) ;

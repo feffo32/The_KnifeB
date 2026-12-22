@@ -222,15 +222,14 @@ public class PopUpProfController {
                 break;
             case 6:
                 label1.setText("Cambia indirizzo:");
-                txt1.setPromptText("Via Civico, CAP, Città");
+                txt1.setPromptText("Via/Piazza Civico, CAP");
                 if (uteLoggato != null) {
                     String via = uteLoggato.getIndirizzo() != null ? uteLoggato.getIndirizzo().trim() : "";
                     String civico = (uteLoggato.getnCivico() != null && !uteLoggato.getnCivico().isBlank()) ? " " + uteLoggato.getnCivico().trim() : "";
                     String cap = uteLoggato.getCap() != null ? uteLoggato.getCap().trim() : "";
-                    String citta = uteLoggato.getCitta() != null ? uteLoggato.getCitta().trim() : "";
                     String viaECivico = (via + civico).trim();
-                    if (!viaECivico.isEmpty() || !cap.isEmpty() || !citta.isEmpty()) {
-                        txt1.setText(viaECivico + ", " + cap + ", " + citta);
+                    if (!viaECivico.isEmpty() || !cap.isEmpty()) {
+                        txt1.setText(viaECivico + ", " + cap);
                     }
                 }
                 date1.setVisible(false);//nascondo la casella della data
@@ -241,34 +240,36 @@ public class PopUpProfController {
                     String vecchiaVia = uteLoggato.getIndirizzo();
                     String vecchioCivico = uteLoggato.getnCivico();
                     String vecchioCap = uteLoggato.getCap();
-                    String vecchiaCitta = uteLoggato.getCitta();
                     try {
                         String newAdd = txt1.getText().trim();
                         InputValidator.validaIndirizzo(newAdd);
-                        String[] parti = LoginController.parseIndirizzo(newAdd);
+                        String[] parti;
+                        try {
+                            parti = LoginController.parseIndirizzo(newAdd);
+                        } catch (IllegalArgumentException ex) {
+                            handleInput("Formato indirizzo non valido", ex.getMessage());
+                            return;
+                        }
                         uteLoggato.setIndirizzo(parti[0]);
                         uteLoggato.setnCivico(parti[1]);
                         uteLoggato.setCap(parti[2]);
-                        uteLoggato.setCitta(parti[3]);
                         utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
-                    } catch (IllegalArgumentException ex) {
-                        handleInput("Formato indirizzo non valido", ex.getMessage());
                     } catch (ModificaException ex) {
                         uteLoggato.setIndirizzo(vecchiaVia);
                         uteLoggato.setnCivico(vecchioCivico);
                         uteLoggato.setCap(vecchioCap);
-                        uteLoggato.setCitta(vecchiaCitta);
                         handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
                         uteLoggato.setIndirizzo(vecchiaVia);
                         uteLoggato.setnCivico(vecchioCivico);
                         uteLoggato.setCap(vecchioCap);
-                        uteLoggato.setCitta(vecchiaCitta);
                         ex.printStackTrace();
                         handleInput("Errore di connessione", "Impossibile aggiornare l'indirizzo sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -373,35 +374,53 @@ public class PopUpProfController {
                 });
                 break;
             case 9:
-                label1.setText("Cambia stato:");
-                txt1.setPromptText("Inserisci lo stato (es. Italia)");
-                if (uteLoggato != null && uteLoggato.getStato() != null) {
-                    txt1.setText(uteLoggato.getStato());
+                label1.setText("Cambia località:");
+                txt1.setPromptText("Città, Stato (es. Varese, Italia)");
+                if (uteLoggato != null) {
+                    String citta = uteLoggato.getCitta() != null ? uteLoggato.getCitta().trim() : "";
+                    String stato = uteLoggato.getStato() != null ? uteLoggato.getStato().trim() : "";
+                    if (!citta.isEmpty() && !stato.isEmpty()) {
+                        txt1.setText(citta + ", " + stato);
+                    } else if (!citta.isEmpty()) {
+                        txt1.setText(citta);
+                    } else if (!stato.isEmpty()) {
+                        txt1.setText(stato);
+                    }
                 }
                 date1.setVisible(false);//nascondo la casella della data
                 date1.setManaged(false);//tolgo lo spazio occupato dalla casella della data
                 txt2.setVisible(false);//nascondo la casella della conferma password
                 txt2.setManaged(false);//tolgo lo spazio occupato dalla casella conferma password
                 okButton.setOnAction(e -> {
-                    String vecchioValore = uteLoggato.getStato();
+                    String vecchiaCitta = uteLoggato.getCitta();
+                    String vecchioStato = uteLoggato.getStato();
                     try {
-                        String newStato = txt1.getText().trim();
-                        if (newStato.isEmpty()) {
-                            handleInput("Errore", "Il campo stato è obbligatorio.");
+                        String newLoc = txt1.getText().trim();
+                        InputValidator.validaLuogo(newLoc);
+                        String[] parti;
+                        try {
+                            parti = LoginController.parseLocalita(newLoc);
+                        } catch (IllegalArgumentException ex) {
+                            handleInput("Formato località non valido", ex.getMessage());
                             return;
                         }
-                        uteLoggato.setStato(newStato);
+                        uteLoggato.setCitta(parti[0]);
+                        uteLoggato.setStato(parti[1]);
                         utenteService.modificaUte(uteLoggato);
                         handleClose(e);//chiudi finestra popUp
                     } catch (ModificaException ex) {
-                        uteLoggato.setStato(vecchioValore);
+                        uteLoggato.setCitta(vecchiaCitta);
+                        uteLoggato.setStato(vecchioStato);
                         handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
-                        uteLoggato.setStato(vecchioValore);
+                        uteLoggato.setCitta(vecchiaCitta);
+                        uteLoggato.setStato(vecchioStato);
                         ex.printStackTrace();
-                        handleInput("Errore di connessione", "Impossibile aggiornare lo stato sul server.");
+                        handleInput("Errore di connessione", "Impossibile aggiornare la località sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;

@@ -67,7 +67,7 @@ public class RecensioniRistController extends RistorantiRistController {
     @FXML
     @Override
     public void initialize() {
-        welcomeLabel.setText("LE RECENSIONI AL RISTORANTE");
+        welcomeLabel.setText("RECENSIONI");
         System.out.println("Utente: " + user + " Id: " + id + " Ruolo: " + ruolo);
         printListRec();
     }
@@ -94,9 +94,15 @@ public class RecensioniRistController extends RistorantiRistController {
             }
 
             if (rist == null) {
+                welcomeLabel.setText("RECENSIONI");
                 listaRecLabel.setItems(FXCollections.observableArrayList());
                 return;
             }
+
+            String nomeRist = (rist.getNome() != null && !rist.getNome().isBlank())
+                    ? rist.getNome().toUpperCase()
+                    : "";
+            welcomeLabel.setText(nomeRist.isEmpty() ? "RECENSIONI" : "RECENSIONI - " + nomeRist);
 
             List<Recensione> mieRecensioni = RMIClient.getRistoratoreService()
                     .visualizzaRecensioneByRistorante(rist);
