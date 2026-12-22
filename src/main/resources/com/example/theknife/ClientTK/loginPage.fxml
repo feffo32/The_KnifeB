@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<StackPane fx:id="rootPane" xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.theknife.ClientTK.LoginController">
+    <stylesheets>
+        <URL value="@../style.css" />
+    </stylesheets>
+
+    <VBox spacing="10">
+        <padding>
+            <Insets top="20" right="15" bottom="20" left="15"/>
+        </padding>
+                <!-- HEADER -->
+                <HBox alignment="TOP_CENTER">
+                    <Label text="BENTORNATO" styleClass="title" alignment="CENTER"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="INDIETRO" onAction="#goToStartPage" alignment="CENTER_RIGHT" styleClass="menu-button"/>
+                    <Button text="CHIUDI" onAction="#closeProgram" alignment="CENTER_RIGHT" styleClass="menu-button"/>
+                </HBox>
+
+                <!-- SCROLLABLE FORM -->
+                <ScrollPane fitToWidth="true" fitToHeight="true">
+                    <VBox spacing="10" alignment="CENTER">
+                        <!-- LOGIN -->
+                        <VBox spacing="10" styleClass="form-box">
+                            <Label text="Accedi" styleClass="title2"/>
+                            <GridPane hgap="30" vgap="10">
+                                <Label text="Username:" styleClass="textNormal" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <TextField fx:id="usernameField" promptText="Username" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                <Label text="Password:" styleClass="textNormal" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <PasswordField fx:id="passwordField" promptText="Password" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <TextField fx:id="passwordFieldVisible" promptText="Password" styleClass="rounded-textfield" maxWidth="500" visible="false" managed="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <CheckBox fx:id="showLoginPasswordCheckBox" styleClass="custom-checkbox" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            </GridPane>
+                            <Button onAction="#handleLogin" defaultButton="true" styleClass="accent-button">
+                                <graphic>
+                                    <ImageView fitWidth="24" fitHeight="24">
+                                        <image>
+                                            <Image url="@/com/example/theknife/icone/accedi.png" />
+                                        </image>
+                                    </ImageView>
+                                </graphic>
+                            </Button>
+                        </VBox>
+
+                        <!-- REGISTER -->
+                        <VBox spacing="10" styleClass="form-box">
+                            <Label text="Registrati" styleClass="title2"/>
+                            <GridPane hgap="30" vgap="10">
+                                <Label text="Username:" styleClass="textNormal" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <TextField fx:id="userRegister" promptText="Inserisci l'username" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="Password:" styleClass="textNormal" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <PasswordField fx:id="passRegister" promptText="Inserisci la password" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <TextField fx:id="passRegisterVisible" promptText="Inserisci la password" styleClass="rounded-textfield" maxWidth="500" visible="false" managed="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <CheckBox fx:id="showPasswordCheckBox" styleClass="custom-checkbox" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                <Label text="Nome:" styleClass="textNormal" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <TextField fx:id="nomeField" promptText="Mario" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                <Label text="Cognome:" styleClass="textNormal" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                <TextField fx:id="cognomeField" promptText="Rossi" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                <Label text="Data di nascita:" styleClass="textNormal" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                <DatePicker fx:id="dataNascita" promptText="dd/mm/aaaa" styleClass="date-picker" maxWidth="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                <Label text="Indirizzo completo:" styleClass="textNormal" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                <TextField fx:id="indirizzo" promptText="Via/Piazza Civico, CAP" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                <Label text="Località:" styleClass="textNormal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <TextField fx:id="localita" promptText="Città, Stato" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                <Label text="Telefono:" styleClass="textNormal" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                                <TextField fx:id="numTel" promptText="+39 0123456789" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                                <Label text="Email:" styleClass="textNormal" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                                <TextField fx:id="emailField" promptText="email@gmail.com" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+                                <Label text="Ruolo:" styleClass="textNormal" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+                                <HBox spacing="10" GridPane.rowIndex="10" GridPane.columnIndex="1">
+                                    <fx:define>
+                                        <ToggleGroup fx:id="ruoloToggleGroup"/>
+                                    </fx:define>
+                                    <RadioButton text="Ristoratore" toggleGroup="$ruoloToggleGroup" fx:id="rist" selected="true" />
+                                    <RadioButton text="Cliente" toggleGroup="$ruoloToggleGroup" fx:id="cliente" />
+                                </HBox>
+                            </GridPane>
+
+                            <Button onAction="#handleRegister" styleClass="accent-button">
+                                <graphic>
+                                    <ImageView fitWidth="24" fitHeight="24">
+                                        <image>
+                                            <Image url="@/com/example/theknife/icone/registrati.png" />
+                                        </image>
+                                    </ImageView>
+                                </graphic>
+                            </Button>
+
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+    </VBox>
+</StackPane>
