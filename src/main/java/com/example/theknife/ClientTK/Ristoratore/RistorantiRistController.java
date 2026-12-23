@@ -1,9 +1,9 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
+import com.example.theknife.Common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -211,16 +211,16 @@ public class RistorantiRistController extends DashBoardRistController {
     @Override
     protected void onPreferitiClick(ActionEvent event) throws IOException {
         SessionManager.counter1 = 0;
-        super.goTo(event, "preferitiRist.fxml");
+        super.goTo(event, "ristorantiPrefRist.fxml");
     }
 
     public void openPopup(String title) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("popUpRist.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("popUpModificaRist.fxml"));
             Parent root = loader.load();
             Stage popupStage = new Stage();
 
-            PopUpRistController controller = loader.getController();
+            PopUpModificaRistController controller = loader.getController();
             controller.setMainController((DettaglioRistController) this);
 
             popupStage.setTitle(title);

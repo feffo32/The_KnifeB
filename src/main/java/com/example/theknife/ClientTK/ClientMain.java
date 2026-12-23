@@ -1,5 +1,6 @@
 package com.example.theknife.ClientTK;
 
+import com.example.theknife.ClientTK.Servizi.RMIClient;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -46,7 +47,7 @@ public class ClientMain extends Application {
         }
 
 
-        FXMLLoader fxmlLoader = new FXMLLoader(ClientMain.class.getResource("/com/example/theknife/ClientTK/startPage.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(ClientMain.class.getResource("/com/example/theknife/ClientTK/Common/startPage.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 900, 750);
         stage.setTitle("The_Knife");
         stage.setScene(scene);

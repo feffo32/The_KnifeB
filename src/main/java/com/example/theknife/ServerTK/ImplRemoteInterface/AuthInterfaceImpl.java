@@ -2,8 +2,8 @@ package com.example.theknife.ServerTK.ImplRemoteInterface;
 
 import com.example.theknife.Exceptions.DeleteException;
 import com.example.theknife.Exceptions.RegisterException;
-import com.example.theknife.common.interfaces.AuthInterface;
-import com.example.theknife.common.model.Utente;
+import com.example.theknife.Common.interfaces.AuthInterface;
+import com.example.theknife.Common.model.Utente;
 import com.example.theknife.ServerTK.database.dao.implDAO.UtenteDAOImpl;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.UtenteDAO;
 

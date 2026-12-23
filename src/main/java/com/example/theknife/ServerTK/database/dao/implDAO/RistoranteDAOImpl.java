@@ -2,7 +2,7 @@ package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Exceptions.InsertException;
 import com.example.theknife.Exceptions.ModificaException;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Ristorante;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
 import com.fasterxml.jackson.databind.JsonNode;

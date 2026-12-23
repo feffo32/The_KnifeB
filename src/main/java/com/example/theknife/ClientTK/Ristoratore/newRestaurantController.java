@@ -1,10 +1,10 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import com.example.theknife.Exceptions.InsertException;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Ristorante;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;

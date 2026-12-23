@@ -1,8 +1,8 @@
 package com.example.theknife.ClientTK.Cliente;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.SessionManager;
-import com.example.theknife.ClientTK.LoginController;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
+import com.example.theknife.ClientTK.CommonController.LoginPageController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,11 +13,11 @@ import java.io.IOException;
 
 /**
  * Controller per la dashboard del cliente.
- * Estende {@link LoginController} e gestisce l'interfaccia grafica per la ricerca
+ * Estende {@link LoginPageController} e gestisce l'interfaccia grafica per la ricerca
  * dei ristoranti secondo filtri specifici (città, cucina, prezzo, delivery, prenotazione),
  * nonché la navigazione tra le diverse schermate dell'applicazione.
  */
-public class DashBoardClientController extends LoginController {
+public class DashBoardClientController extends LoginPageController {
 
     /**
      * Istanza del gestore di sessione per accedere ai dati dell'utente loggato.
@@ -60,7 +60,7 @@ public class DashBoardClientController extends LoginController {
         SessionManager.counter2 = 0;
         SessionManager.counter = 0;
         try {
-            super.goTo(event, "/com/example/theknife/ClientTK/loginPage.fxml");
+            super.goTo(event, "/com/example/theknife/ClientTK/Common/loginPage.fxml");
         } catch(IOException e){
             e.printStackTrace();
         }
@@ -120,8 +120,8 @@ public class DashBoardClientController extends LoginController {
             bookingBox.setValue(SessionManager.bookingStatico == null ? null : (SessionManager.bookingStatico ? "Booking" : "No booking online"));
             starsBox.setValue(formatMediaStelle(SessionManager.mediaStelleStatico));
             super.printListRist(
-                    "/com/example/theknife/ClientTK/dettaglioRistoranteSearch.fxml",
-                    "/com/example/theknife/ClientTK/recensioneRistoranteSearch.fxml"
+                    "/com/example/theknife/ClientTK/Common/dettaglioRistSearch.fxml",
+                    "/com/example/theknife/ClientTK/Common/recensioneRistSearch.fxml"
             );
 
             //Azzero lo stato della barra di ricerca
@@ -129,8 +129,8 @@ public class DashBoardClientController extends LoginController {
             SessionManager.counter = 0;
         } else {
             super.printListRistVicini(
-                    "/com/example/theknife/ClientTK/dettaglioRistoranteSearch.fxml",
-                    "/com/example/theknife/ClientTK/recensioneRistoranteSearch.fxml"
+                    "/com/example/theknife/ClientTK/Common/dettaglioRistSearch.fxml",
+                    "/com/example/theknife/ClientTK/Common/recensioneRistSearch.fxml"
             );
         }
     }
@@ -143,8 +143,8 @@ public class DashBoardClientController extends LoginController {
         SessionManager.counter2 = 0;
         SessionManager.counter = 0;
         super.printListRist(
-                "/com/example/theknife/ClientTK/dettaglioRistoranteSearch.fxml",
-                "/com/example/theknife/ClientTK/recensioneRistoranteSearch.fxml"
+                "/com/example/theknife/ClientTK/Common/dettaglioRistSearch.fxml",
+                "/com/example/theknife/ClientTK/Common/recensioneRistSearch.fxml"
         );
     }
 
@@ -171,7 +171,7 @@ public class DashBoardClientController extends LoginController {
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         SessionManager.counter2 = 0;
         SessionManager.counter = 0;
-        goTo(event,"ristorantiClient.fxml");
+        goTo(event,"ristorantiPrefClient.fxml");
     }
 
     /**

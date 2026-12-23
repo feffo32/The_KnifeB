@@ -1,7 +1,7 @@
 package com.example.theknife.ServerTK.database.dao.interfacesDAO;
 
-import com.example.theknife.common.model.Recensione;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Recensione;
+import com.example.theknife.Common.model.Ristorante;
 
 import java.util.List;
 

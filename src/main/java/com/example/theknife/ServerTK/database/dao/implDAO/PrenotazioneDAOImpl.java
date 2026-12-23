@@ -1,7 +1,7 @@
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Exceptions.PrenotaException;
-import com.example.theknife.common.model.Prenotazione;
+import com.example.theknife.Common.model.Prenotazione;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.PrenotazioneDAO;
 

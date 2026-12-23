@@ -2,7 +2,7 @@ package com.example.theknife.ClientTK.Cliente;
 
 
 import com.example.theknife.ClientTK.Ristoratore.ProfilePageRistController;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -74,7 +74,7 @@ public class ProfilePageClientController extends ProfilePageRistController {
     public void initialize() {
         welcomeLabel.setText("IL TUO PROFILO " + user.toUpperCase());
         System.out.println("Utente: "+user+ "Id: "+id+"Ruolo: "+ruolo);
-        printDettaglioUtente("/com/example/theknife/ClientTK/Ristoratore/popUpProf.fxml");
+        printDettaglioUtente("/com/example/theknife/ClientTK/Common/popUpProf.fxml");
     }
     /**
      * Imposta il controller principale per supportare chiamate incrociate tra schermate.
@@ -115,7 +115,7 @@ public class ProfilePageClientController extends ProfilePageRistController {
 
     @FXML
     protected void onRistorantiClick(ActionEvent event) throws IOException {
-        super.goTo(event,"ristorantiClient.fxml");
+        super.goTo(event,"ristorantiPrefClient.fxml");
     }
 
     @FXML

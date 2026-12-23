@@ -1,10 +1,10 @@
 package com.example.theknife.ClientTK.Cliente;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import com.example.theknife.Exceptions.DeleteException;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -102,7 +102,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                                 SessionManager.counter = 1;
                                 SessionManager.counter1 = 1;
                                 SessionManager.counter2 = 1;
-                                goTo(e, "/com/example/theknife/ClientTK/dettaglioRistoranteSearch.fxml");
+                                goTo(e, "/com/example/theknife/ClientTK/Common/dettaglioRistSearch.fxml");
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             }
@@ -118,7 +118,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                         recensioneButton.setOnAction(e -> {
                             try {
                                 session.setRistoranteSelezionato(ristorante);
-                                goTo(e, "/com/example/theknife/ClientTK/recensioneRistoranteSearch.fxml");
+                                goTo(e, "/com/example/theknife/ClientTK/Common/recensioneRistSearch.fxml");
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             }

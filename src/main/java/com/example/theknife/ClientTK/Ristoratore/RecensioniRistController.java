@@ -1,11 +1,11 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import com.example.theknife.Exceptions.DeleteException;
-import com.example.theknife.common.model.Recensione;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Recensione;
+import com.example.theknife.Common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -285,11 +285,11 @@ public class RecensioniRistController extends RistorantiRistController {
      */
     public void openPopupRec(String title) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("popUpRec.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("popUpRispostaRec.fxml"));
             Parent root = loader.load();
             Stage popupStage = new Stage();
 
-            PopUpRecController controller = loader.getController();
+            PopUpRispostaRecController controller = loader.getController();
             controller.setMainController(this);
 
             popupStage.setTitle(title);

@@ -1,6 +1,6 @@
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Ristorante;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.AddPrefDAO;
 

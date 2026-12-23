@@ -2,7 +2,7 @@ package com.example.theknife.ServerTK.database.dao.interfacesDAO;
 
 import com.example.theknife.Exceptions.ModificaException;
 import com.example.theknife.Exceptions.RegisterException;
-import com.example.theknife.common.model.Utente;
+import com.example.theknife.Common.model.Utente;
 
 
 

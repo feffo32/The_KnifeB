@@ -2,7 +2,7 @@ package com.example.theknife.ServerTK.database.dao.interfacesDAO;
 
 import com.example.theknife.Exceptions.InsertException;
 import com.example.theknife.Exceptions.ModificaException;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Ristorante;
 import java.util.List;
 
 public interface RistoranteDAO {

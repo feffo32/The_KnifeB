@@ -1,8 +1,8 @@
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Exceptions.MaxNumRecensioniException;
-import com.example.theknife.common.model.Recensione;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.Common.model.Recensione;
+import com.example.theknife.Common.model.Ristorante;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.RecensioneDAO;
 
