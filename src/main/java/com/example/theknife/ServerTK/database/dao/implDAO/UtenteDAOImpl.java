@@ -2,7 +2,7 @@ package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Exceptions.ModificaException;
 import com.example.theknife.Exceptions.RegisterException;
-import com.example.theknife.common.model.Utente;
+import com.example.theknife.Common.model.Utente;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.UtenteDAO;
 import org.mindrot.jbcrypt.BCrypt;

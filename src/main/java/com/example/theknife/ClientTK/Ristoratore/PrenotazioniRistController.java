@@ -1,11 +1,11 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.Cliente.PopUpPrenotazioneController;
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
-import com.example.theknife.common.model.Prenotazione;
-import com.example.theknife.common.model.Ristorante;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
+import com.example.theknife.Common.model.Prenotazione;
+import com.example.theknife.Common.model.Ristorante;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;

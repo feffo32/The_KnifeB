@@ -1,6 +1,6 @@
 package com.example.theknife.ServerTK.database.dao.interfacesDAO;
 
-import com.example.theknife.common.model.Prenotazione;
+import com.example.theknife.Common.model.Prenotazione;
 
 import java.time.LocalDate;
 import java.util.List;

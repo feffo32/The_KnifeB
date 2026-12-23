@@ -1,10 +1,11 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.CommonController.PopUpProfController;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import com.example.theknife.Exceptions.RiepilogoUtenteException;
-import com.example.theknife.common.model.Utente;
+import com.example.theknife.Common.model.Utente;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -12,9 +13,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -25,7 +24,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.Optional;
 
 /**
  * Controller per la pagina profilo del ristoratore (e classe base per il profilo cliente).
@@ -57,7 +55,7 @@ public class ProfilePageRistController extends DashBoardRistController {
     public void initialize() {
         String currentUser = session.getUsername() != null ? session.getUsername() : "";
         welcomeLabel.setText("IL TUO PROFILO " + currentUser.toUpperCase());
-        printDettaglioUtente("/com/example/theknife/ClientTK/Ristoratore/popUpProf.fxml");
+        printDettaglioUtente("/com/example/theknife/ClientTK/Common/popUpProf.fxml");
     }
 
     /**
@@ -204,7 +202,7 @@ public class ProfilePageRistController extends DashBoardRistController {
             try {
                 RMIClient.getAuthService().deleteUtente(utente);
                 SessionManager.getInstance().logout();
-                goTo(event, "/com/example/theknife/ClientTK/startPage.fxml");
+                goTo(event, "/com/example/theknife/ClientTK/Common/startPage.fxml");
             } catch (Exception ex) {
                 ex.printStackTrace();
                 handleInput("Errore", "Impossibile eliminare l'account: " + ex.getMessage());

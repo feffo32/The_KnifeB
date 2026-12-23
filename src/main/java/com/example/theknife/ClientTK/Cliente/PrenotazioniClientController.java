@@ -1,10 +1,10 @@
 package com.example.theknife.ClientTK.Cliente;
 
-import com.example.theknife.ClientTK.InputValidator;
-import com.example.theknife.ClientTK.RMIClient;
-import com.example.theknife.ClientTK.SessionManager;
+import com.example.theknife.ClientTK.Servizi.InputValidator;
+import com.example.theknife.ClientTK.Servizi.RMIClient;
+import com.example.theknife.ClientTK.Servizi.SessionManager;
 import com.example.theknife.Exceptions.DeleteException;
-import com.example.theknife.common.model.Prenotazione;
+import com.example.theknife.Common.model.Prenotazione;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -28,7 +28,6 @@ import java.rmi.RemoteException;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Controller per la pagina "Le tue prenotazioni" lato Cliente.
