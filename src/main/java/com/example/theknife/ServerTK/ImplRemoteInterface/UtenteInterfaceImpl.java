@@ -63,7 +63,7 @@ public class UtenteInterfaceImpl extends UnicastRemoteObject implements UtenteIn
     public void addPrefe(Ristorante ristorante, int IdUte) throws RemoteException, InsertException {
         try{
             if(!addPrefDAO.addPrefe(ristorante,IdUte)){
-                throw new InsertException("Impossibile aggiunegere ai preferiti il ristorante");
+                throw new InsertException("Impossibile aggiungere ai preferiti il ristorante");
             }
         }catch (RuntimeException e){
             e.printStackTrace();

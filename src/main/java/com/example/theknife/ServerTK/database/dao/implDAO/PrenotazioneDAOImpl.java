@@ -64,9 +64,11 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
             }
 
             // Controllo disponibilità
-            if ((postiOccupati + p.getNumeroPersone()) > numeroPostiTotali) {
+            int postiDisponibili = Math.max(0, numeroPostiTotali - postiOccupati);
+            if (p.getNumeroPersone() > postiDisponibili) {
                 conn.rollback(); // Non c'è posto, annulliamo tutto
-                return false;
+                throw new PrenotaException("Posti insufficienti per il " + p.getData() + " a " + p.getFasciaOraria()
+                        + " (posti disponibili: " + postiDisponibili + ").");
             }
 
             // Inserimento della prenotazione
@@ -165,9 +167,11 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
             }
 
             // Controllo disponibilità per la nuova prenotazione
-            if ((postiOccupati + newPrenotazione.getNumeroPersone()) > numeroPostiTotali) {
+            int postiDisponibili = Math.max(0, numeroPostiTotali - postiOccupati);
+            if (newPrenotazione.getNumeroPersone() > postiDisponibili) {
                 conn.rollback();
-                return false; // Non c'è posto
+                throw new PrenotaException("Posti insufficienti per il " + newPrenotazione.getData() + " a "
+                        + newPrenotazione.getFasciaOraria() + " (posti disponibili: " + postiDisponibili + ").");
             }
 
             // Aggiornamento del record esistente

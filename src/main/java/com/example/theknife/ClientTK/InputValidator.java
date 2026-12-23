@@ -112,9 +112,9 @@ public class InputValidator {
             handleInput("Errore", "Il campo numero posti è obbligatorio.");
             throw new InputMancanteException("Il campo numero posti è obbligatorio.");
         }
-        if (numPosti < 1){
-            handleInput("Errore","Il numero dei posti deve essere maggiore di 1");
-            throw new IllegalArgumentException("Il numero dei posti deve essere maggiore di 1");
+        if (numPosti < 1) {
+            handleInput("Errore", "Il numero dei posti deve essere almeno 1.");
+            throw new IllegalArgumentException("Il numero dei posti deve essere almeno 1.");
         }
     }
 
@@ -153,8 +153,8 @@ public class InputValidator {
             throw new InputMancanteException("Il campo prezzo è obbligatorio.");
         }
         if (!prezzo.matches("([€]{1,4})")) {
-            handleInput("Errore", "Formato prezzo non valido, formati ammessi : €.");
-            throw new PrezzoNonValidoException("Formato prezzo non valido. Formati ammessi: €.");
+            handleInput("Errore", "Formato prezzo non valido, formati ammessi: €, €€, €€€, €€€€.");
+            throw new PrezzoNonValidoException("Formato prezzo non valido. Formati ammessi: €, €€, €€€, €€€€.");
         }
     }
     /**
@@ -391,6 +391,19 @@ public class InputValidator {
         if (commento.length() > 500) {
             handleInput("Errore", "Il commento può contenere al massimo 500 caratteri.");
             throw new NumMaxCaratteriException("Il commento può contenere al massimo 500 caratteri.");
+        }
+    }
+
+    /**
+     * Valida le informazioni aggiuntive opzionali di una prenotazione.
+     *
+     * @param info testo delle informazioni aggiuntive (può essere {@code null} o vuoto)
+     * @throws NumMaxCaratteriException se le informazioni aggiuntive superano i 500 caratteri
+     */
+    public static void validaInfoAggiuntive(String info) {
+        if (info != null && info.length() > 500) {
+            handleInput("Errore", "Le informazioni aggiuntive possono contenere al massimo 500 caratteri.");
+            throw new NumMaxCaratteriException("Le informazioni aggiuntive possono contenere al massimo 500 caratteri.");
         }
     }
 

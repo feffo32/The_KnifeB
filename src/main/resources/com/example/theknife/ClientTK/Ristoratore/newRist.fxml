@@ -91,7 +91,7 @@
                             <TextField fx:id="descriptionRist" promptText="Descrivi il tuo ristorante" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
 
                             <Label text="Stelle:" styleClass="textNormal" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
-                            <TextField fx:id="starsRist" promptText="0/1/2/3/4/5" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+                            <TextField fx:id="starsRist" promptText="1/2/3/4/5" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
 
                             <Label text="Numero posti:" styleClass="textNormal" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
                             <TextField fx:id="postiRist" promptText="Es. 50" styleClass="rounded-textfield" maxWidth="500" GridPane.rowIndex="11" GridPane.columnIndex="1"/>

@@ -166,6 +166,7 @@ public class PopUpPrenotazioneController {
             }
 
             String info = infoArea.getText() != null ? infoArea.getText().trim() : "";
+            InputValidator.validaInfoAggiuntive(info);
 
             if (prenotazioneDaModificare != null) {
                 Prenotazione aggiornata = new Prenotazione(
@@ -201,7 +202,7 @@ public class PopUpPrenotazioneController {
             ex.printStackTrace();
             InputValidator.handleInput("Errore di connessione", "Impossibile comunicare con il server per la prenotazione.");
         } catch (RuntimeException ignored) {
-            // Eventuale alert già mostrato da InputValidator.validaTelefono
+            // Eventuale alert già mostrato da InputValidator
         }
     }
 

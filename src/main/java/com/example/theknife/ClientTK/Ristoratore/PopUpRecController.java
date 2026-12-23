@@ -92,6 +92,8 @@ public class PopUpRecController extends RecensioniRistController {
                 InputValidator.handleInput("Errore di connessione", "Impossibile salvare la risposta sul server.");
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
+            } catch (RuntimeException ignored) {
+                // Alert già mostrato da InputValidator
             }
         });
     }

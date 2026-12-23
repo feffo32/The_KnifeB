@@ -28,6 +28,9 @@ public class AddPrefDAOImpl implements AddPrefDAO {
             return  (rowsAffected > 0);
 
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                return false; // Già presente nei preferiti (es. inserimento concorrente)
+            }
             throw new RuntimeException(e);
         }
     }

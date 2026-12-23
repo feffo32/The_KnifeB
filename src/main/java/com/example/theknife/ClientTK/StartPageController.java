@@ -256,6 +256,8 @@ public class StartPageController {
                     grid.setHgap(10);
                     grid.setVgap(5);
                     grid.setPadding(new Insets(5));
+                    grid.prefWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
+                    grid.maxWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
 
                     Label nomeLabel = new Label(ristorante.getNome());
                     nomeLabel.getStyleClass().add("textNormal");
@@ -316,7 +318,7 @@ public class StartPageController {
 
                     if ((SessionManager.pagina == 2 || SessionManager.pagina == 1) && uteLoggato != null) {
                         Button prefButton = new Button();
-                        prefButton.getStyleClass().add("cuore-button");
+                        prefButton.getStyleClass().add("accent-button");
 
                         boolean isPref = preferitiIds.contains(ristorante.getIdRistorante());
                         ImageView iconView2 = new ImageView(isPref ? cuorePieno : cuoreVuoto);

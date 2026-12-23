@@ -1,6 +1,7 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.InputValidator;
+import com.example.theknife.ClientTK.LoginController;
 import com.example.theknife.ClientTK.RMIClient;
 import com.example.theknife.ClientTK.SessionManager;
 import com.example.theknife.Exceptions.ModificaException;
@@ -18,8 +19,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Controller della finestra pop-up utilizzata dai ristoratori per modificare
@@ -138,7 +137,7 @@ public class PopUpRistController extends DettaglioRistController {
 
             case 2:
                 label1.setText("Cambia indirizzo:");
-                txt1.setPromptText("Via Civico, CAP");
+                txt1.setPromptText("Via/Piazza Civico, CAP");
                 if (ristSelezionato != null) {
                     String via = ristSelezionato.getIndirizzo() != null ? ristSelezionato.getIndirizzo().trim() : "";
                     String civico = (ristSelezionato.getnCivico() != null && !ristSelezionato.getnCivico().isBlank()) ? " " + ristSelezionato.getnCivico().trim() : "";
@@ -159,34 +158,20 @@ public class PopUpRistController extends DettaglioRistController {
                     double vecchiaLat = ristSelezionato.getLatitudine();
                     double vecchiaLon = ristSelezionato.getLongitudine();
                     try {
-                        String newAdress = txt1.getText().trim();
+                        String newAdress = txt1.getText() != null ? txt1.getText().trim() : "";
                         InputValidator.validaIndirizzo(newAdress);
 
-                        // Estrazione Via, Civico e CAP (es. "Via Roma 10, 21100" o "Via Roma 10")
-                        String[] sezioni = newAdress.split(",");
-                        String viaECivico = sezioni[0].trim();
-                        String via = viaECivico;
-                        String civico = "";
-                        Matcher m = Pattern.compile("^(.*?)\\s+(\\d+[a-zA-Z0-9/\\-]*)$").matcher(viaECivico);
-                        if (m.matches()) {
-                            via = m.group(1).trim();
-                            civico = m.group(2).trim();
-                            if (civico.length() > 10) civico = civico.substring(0, 10);
-                        }
-                        String cap = vecchioCap;
-                        if (sezioni.length > 1) {
-                            Matcher capMatcher = Pattern.compile("(\\d{5})").matcher(sezioni[1]);
-                            if (capMatcher.find()) {
-                                cap = capMatcher.group(1);
-                            } else {
-                                String trimmed = sezioni[1].trim();
-                                cap = trimmed.length() <= 5 ? trimmed : trimmed.substring(0, 5);
-                            }
+                        String[] IndirizzoSpezzato;
+                        try {
+                            IndirizzoSpezzato = LoginController.parseIndirizzo(newAdress);
+                        } catch (IllegalArgumentException ex) {
+                            InputValidator.handleInput("Formato indirizzo non valido", ex.getMessage());
+                            return;
                         }
 
-                        ristSelezionato.setIndirizzo(via);
-                        ristSelezionato.setnCivico(civico);
-                        ristSelezionato.setCap(cap);
+                        ristSelezionato.setIndirizzo(IndirizzoSpezzato[0]);
+                        ristSelezionato.setnCivico(IndirizzoSpezzato[1]);
+                        ristSelezionato.setCap(IndirizzoSpezzato[2]);
                         ristSelezionato.setLatitudine(0.0);
                         ristSelezionato.setLongitudine(0.0);
                         ristoService.modificaRistorante(ristSelezionato);

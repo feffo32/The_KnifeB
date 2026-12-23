@@ -176,7 +176,7 @@ public class newRestaurantController extends DashBoardRistController {
             String cousine = cousineRist.getValue();
             InputValidator.validaCucina(cousine);
 
-            String tel = telRist.getText().trim();
+            String tel = telRist.getText() != null ? telRist.getText().trim().replaceAll("[\\s-]", "") : "";
             InputValidator.validaTelefono(tel);
 
             String url = UrlRist.getText().trim();
