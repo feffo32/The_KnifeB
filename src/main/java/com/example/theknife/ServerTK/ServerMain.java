@@ -19,18 +19,14 @@ public class ServerMain {
         boolean connesso = false;
 
         while (!connesso) {
-            /*System.out.print("Host DB : ");
+            System.out.print("Host DB : ");
             String dbHost = scanner.nextLine().trim();
 
             System.out.print("Username DB: ");
             String dbUser = scanner.nextLine().trim();
 
             System.out.print("Password DB: ");
-            String dbPassword = scanner.nextLine();*/
-
-            String dbHost = "localhost";
-            String dbUser = "postgres";
-            String dbPassword = "12345";
+            String dbPassword = scanner.nextLine();
 
             DBConnection.init(dbHost, dbUser, dbPassword);
 
