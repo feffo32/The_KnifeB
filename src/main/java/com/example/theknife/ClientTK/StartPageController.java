@@ -396,7 +396,12 @@ public class StartPageController {
 
     @FXML
     public void closeProgram(ActionEvent event) {
-        System.exit(0);
+        if (InputValidator.confermaAzione(
+                "Conferma chiusura",
+                "Sei sicuro di voler chiudere l'applicazione?",
+                "Eventuali modifiche non salvate andranno perse.")) {
+            System.exit(0);
+        }
     }
 
     @FXML

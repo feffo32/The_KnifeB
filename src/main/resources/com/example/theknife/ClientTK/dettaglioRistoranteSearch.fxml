@@ -19,7 +19,7 @@
                 <padding>
                     <Insets top="0" right="0" bottom="10" left="0"/>
                 </padding>
-                <Button fx:id="prenotaButton" text="PRENOTAZIONI" onAction="#onPrenotaClick" styleClass="menu-button"/>
+                <Button fx:id="prenotaButton" text="PRENOTA" onAction="#onPrenotaClick" styleClass="menu-button"/>
                 <Button text="INDIETRO" onAction="#goBack" styleClass="menu-button"/>
                 <Button text="CHIUDI" onAction="#closeProgram" styleClass="menu-button"/>
             </HBox>

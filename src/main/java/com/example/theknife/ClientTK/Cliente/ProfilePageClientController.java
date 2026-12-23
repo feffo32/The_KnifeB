@@ -118,4 +118,18 @@ public class ProfilePageClientController extends ProfilePageRistController {
         super.goTo(event,"ristorantiClient.fxml");
     }
 
+    @FXML
+    protected void onPrenotazioniClick(ActionEvent event) throws IOException {
+        SessionManager.counter = 0;
+        SessionManager.counter2 = 0;
+        super.goTo(event, "prenotazioniClient.fxml");
+    }
+
+    @FXML
+    protected void onRecensioniClick(ActionEvent event) throws IOException {
+        SessionManager.counter = 0;
+        SessionManager.counter2 = 0;
+        super.goTo(event, "recensioniClient.fxml");
+    }
+
 }

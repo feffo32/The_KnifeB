@@ -267,7 +267,6 @@ public class PrenotazioniRistController extends DashBoardRistController {
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
-        session.setRistoranteSelezionato(null);
         super.handleLogOut(event);
     }
 

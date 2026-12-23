@@ -199,6 +199,12 @@ public class RecensioniRistController extends RistorantiRistController {
                             eliminaRisposta.setGraphic(iconViewElimina);
 
                             eliminaRisposta.setOnAction(e -> {
+                                if (!InputValidator.confermaAzione(
+                                        "Conferma eliminazione",
+                                        "Sei sicuro di voler eliminare la risposta a questa recensione?",
+                                        "L'operazione non può essere annullata.")) {
+                                    return;
+                                }
                                 try {
                                     RMIClient.getRistoratoreService().removeRispostaRec(recensione);
                                     printListRec();
@@ -259,7 +265,6 @@ public class RecensioniRistController extends RistorantiRistController {
      */
     @Override
     public void handleLogOut(ActionEvent event) {
-        session.setRistoranteSelezionato(null);
         super.handleLogOut(event);
     }
 

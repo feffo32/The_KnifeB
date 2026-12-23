@@ -95,6 +95,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare il nome sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -125,6 +127,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare il cognome sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -155,6 +159,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare l'email (potrebbe essere già in uso).");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -185,6 +191,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare lo username (potrebbe essere già in uso).");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -217,6 +225,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare la password sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator o VecchiaPasswordException
                     }
                 });
                 break;
@@ -370,6 +380,8 @@ public class PopUpProfController {
                         handleInput("Errore di connessione", "Impossibile aggiornare il telefono sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;

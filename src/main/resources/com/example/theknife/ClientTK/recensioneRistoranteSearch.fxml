@@ -55,7 +55,7 @@
                     <Label text="Votazione:" styleClass="textNormal"
                            GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                     <HBox spacing="15" alignment="CENTER_LEFT" GridPane.rowIndex="2" GridPane.columnIndex="1">
-                        <TextField fx:id="RatingField" promptText="Valutazione (1-5)"
+                        <TextField fx:id="RatingField" promptText="Valutazione (0-5)"
                                    styleClass="rounded-textfield2" prefWidth="200" maxWidth="220"/>
                         <Button styleClass="accent-button" fx:id="ButtonRecensione">
                             <graphic>

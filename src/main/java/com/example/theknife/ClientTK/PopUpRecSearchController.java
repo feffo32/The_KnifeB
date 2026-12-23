@@ -43,7 +43,7 @@ public class PopUpRecSearchController extends RecensioneRistoranteSearchControll
         commentoLabel.setText("Modifica commento:");
         commentoField.setPromptText("Inserisci il commento:");
         ratingLabel.setText("Modifica valutazione:");
-        ratingField.setPromptText("Inserisci la valutazione (1-5):");
+        ratingField.setPromptText("Inserisci la valutazione (0-5):");
 
         Recensione rec = SessionManager.getInstance().getRecensioneSelezionata();
         if (rec != null) {

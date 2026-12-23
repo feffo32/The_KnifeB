@@ -1,5 +1,6 @@
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
+import com.example.theknife.Exceptions.ModificaException;
 import com.example.theknife.Exceptions.RegisterException;
 import com.example.theknife.common.model.Utente;
 import com.example.theknife.ServerTK.database.DBConnection;
@@ -24,7 +25,7 @@ public class UtenteDAOImpl implements UtenteDAO {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     String passwordHashDB = rs.getString("password");
-                    if (passwordHashDB != null && BCrypt.checkpw(password, passwordHashDB)) {
+                    if (password != null && passwordHashDB != null && BCrypt.checkpw(password, passwordHashDB)) {
                         return mapResultSetToUtente(rs);
                     }
                 }
@@ -42,8 +43,8 @@ public class UtenteDAOImpl implements UtenteDAO {
                 "DataNascita, Telefono, Citta, Stato, Indirizzo, Ncivico, Cap, Ruolo) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?, ?, ?, ?, ?)";
 
-        // Serve per fare in modo che se esiste già un utente con stesse credenziali lanci un eccezzione che arrivi al client
-        String sqlVerificaUser = "SELECT 1 FROM Utente WHERE (username = ? OR email = ?) AND ruolo = ?"; // SELECT 1 serve per far restituire solo il numero costante 1 invece che un intera colonna per ogni utente trovato --> più efficiente
+        // Controllo unicità globale di username ed email indipendentemente dal ruolo
+        String sqlVerificaUser = "SELECT 1 FROM Utente WHERE username = ? OR email = ?"; // SELECT 1 restituisce solo 1 invece dell'intera riga
 
         try (Connection conn = DBConnection.getConnection();){
             // Disabilitiamo l'autocommit per gestire manualmente la transazione
@@ -55,12 +56,11 @@ public class UtenteDAOImpl implements UtenteDAO {
 
                 stmtVerificaUser.setString(1, utente.getUsername());
                 stmtVerificaUser.setString(2, utente.getEmail());
-                stmtVerificaUser.setString(3, utente.getRuolo());
 
                 try(ResultSet rs = stmtVerificaUser.executeQuery()){
                     if(rs.next()) {
                         conn.rollback();
-                        throw new RegisterException("Esiste già un utente con username o email uguali (con lo stesso ruolo)"); // Esiste già un utente registrato con username o email uguali a quelle inserite (con lo stesso ruolo)
+                        throw new RegisterException("Esiste già un utente registrato con questo username o questa email.");
                     }
                 }
 
@@ -89,6 +89,10 @@ public class UtenteDAOImpl implements UtenteDAO {
                     conn.rollback();
                 } catch (SQLException ex) {
                     throw new RuntimeException(ex);
+                }
+                // Il codice "23505" parte quando due persone tentano di fare concorrentemente la registrazione con gli stessi dati
+                if ("23505".equals(e.getSQLState())) {
+                    throw new RegisterException("Esiste già un utente registrato con questo username o questa email.");
                 }
                 System.err.println("Errore/Conflitto durante la registrazione: " + e.getMessage());
                 return false;
@@ -120,11 +124,11 @@ public class UtenteDAOImpl implements UtenteDAO {
     }
 
     @Override
-    public boolean modificaUte(Utente utente) {
+    public boolean modificaUte(Utente utente) throws ModificaException {
 
         String sqlUpdateUte = "UPDATE Utente SET nome = ?, cognome=?, email=?, username=?, password=?, datanascita=?, telefono=?," +
                 " citta=?, stato=?, indirizzo=?, ncivico=?, cap=?, ruolo=? " +
-                "WHERE idutente = ?  ";
+                "WHERE idutente = ?";
 
         try(
                 Connection conn = DBConnection.getConnection();
@@ -150,6 +154,16 @@ public class UtenteDAOImpl implements UtenteDAO {
 
             return rowsAffected > 0;
         }catch(SQLException e){
+            // Il codice "23505" significa che il DB ha bloccato un duplicato su username o email già in uso da un altro utente
+            if ("23505".equals(e.getSQLState())) {
+                String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
+                if (msg.contains("email")) {
+                    throw new ModificaException("Questa email è già utilizzata da un altro utente.");
+                } else if (msg.contains("username")) {
+                    throw new ModificaException("Questo username è già utilizzato da un altro utente.");
+                }
+                throw new ModificaException("Username o email già utilizzati da un altro utente.");
+            }
             throw new RuntimeException(e);
         }
     }

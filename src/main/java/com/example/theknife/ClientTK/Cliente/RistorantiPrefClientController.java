@@ -57,8 +57,8 @@ public class RistorantiPrefClientController extends DashBoardClientController {
 
             listaRistLabel.setItems(FXCollections.observableArrayList(risultati));
 
-            if (!listaRistLabel.getStyleClass().contains("list-rist3")) {
-                listaRistLabel.getStyleClass().add("list-rist3");
+            if (!listaRistLabel.getStyleClass().contains("list-rist2")) {
+                listaRistLabel.getStyleClass().add("list-rist2");
             }
 
             Image iconaDettaglio = new Image(getClass().getResource("/com/example/theknife/icone/dettaglio.png").toExternalForm());
@@ -77,15 +77,17 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                         grid.setHgap(10);
                         grid.setVgap(5);
                         grid.setPadding(new Insets(5));
+                        grid.prefWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
+                        grid.maxWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
 
                         Label nomeLabel = new Label(ristorante.getNome());
-                        nomeLabel.getStyleClass().add("textNormal");
+                        nomeLabel.getStyleClass().add("textNormal3");
 
                         Label cucinaLabel = new Label(ristorante.getTipoCucina());
-                        cucinaLabel.getStyleClass().add("textNormal");
+                        cucinaLabel.getStyleClass().add("textNormal3");
 
                         Label ratingLabel = new Label(String.valueOf(ristorante.getMediaRecensioni()));
-                        ratingLabel.getStyleClass().add("textNormal");
+                        ratingLabel.getStyleClass().add("textNormal3");
 
                         // Bottone Dettaglio
                         Button dettaglioButton = new Button();
@@ -124,7 +126,7 @@ public class RistorantiPrefClientController extends DashBoardClientController {
 
                         // Bottone rimozione dai Preferiti
                         Button prefButton = new Button();
-                        prefButton.getStyleClass().add("cuore-button");
+                        prefButton.getStyleClass().add("accent-button");
                         ImageView iconView2 = new ImageView(cuorePieno);
                         iconView2.setFitWidth(24);
                         iconView2.setFitHeight(24);
@@ -150,12 +152,12 @@ public class RistorantiPrefClientController extends DashBoardClientController {
                         grid.add(recensioneButton, 4, 0);
                         grid.add(prefButton, 5, 0);
 
-                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(35);
-                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(35);
-                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(20);
-                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(25);
-                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(25);
-                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(25);
+                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(32);
+                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(24);
+                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(14);
+                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(10);
+                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(10);
+                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(10);
                         grid.getColumnConstraints().addAll(col1, col2, col3, col4, col5, col6);
                         grid.getStyleClass().add("grid-list");
                         setGraphic(grid);

@@ -132,6 +132,12 @@ public class RistorantiRistController extends DashBoardRistController {
                         iconView3.setFitHeight(24);
                         eliminaButton.setGraphic(iconView3);
                         eliminaButton.setOnAction(e -> {
+                            if (!InputValidator.confermaAzione(
+                                    "Conferma eliminazione",
+                                    "Sei sicuro di voler eliminare il ristorante \"" + ristorante.getNome() + "\"?",
+                                    "Verranno eliminate anche tutte le recensioni e prenotazioni associate. L'operazione non può essere annullata.")) {
+                                return;
+                            }
                             try {
                                 SessionManager.getInstance().setRistoranteSelezionato(ristorante);
                                 RMIClient.getRistoratoreService().removeRistorante(ristorante);
@@ -150,13 +156,13 @@ public class RistorantiRistController extends DashBoardRistController {
                         grid.add(recensioneButton, 5, 0);
                         grid.add(eliminaButton, 6, 0);
 
-                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(30);
-                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(22);
-                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(17);
-                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(17);
-                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(17);
-                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(17);
-                        ColumnConstraints col7 = new ColumnConstraints(); col7.setPercentWidth(17);
+                        ColumnConstraints col1 = new ColumnConstraints(); col1.setPercentWidth(26);
+                        ColumnConstraints col2 = new ColumnConstraints(); col2.setPercentWidth(18);
+                        ColumnConstraints col3 = new ColumnConstraints(); col3.setPercentWidth(18);
+                        ColumnConstraints col4 = new ColumnConstraints(); col4.setPercentWidth(8);
+                        ColumnConstraints col5 = new ColumnConstraints(); col5.setPercentWidth(10);
+                        ColumnConstraints col6 = new ColumnConstraints(); col6.setPercentWidth(10);
+                        ColumnConstraints col7 = new ColumnConstraints(); col7.setPercentWidth(10);
                         grid.getColumnConstraints().addAll(col1, col2, col3, col4, col5, col6, col7);
                         grid.getStyleClass().add("grid-list");
                         setGraphic(grid);

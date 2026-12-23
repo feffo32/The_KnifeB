@@ -1,5 +1,7 @@
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
+import com.example.theknife.Exceptions.InsertException;
+import com.example.theknife.Exceptions.ModificaException;
 import com.example.theknife.common.model.Ristorante;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
@@ -126,7 +128,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     }
 
     @Override
-    public boolean aggiungiRistorante(Ristorante ristorante) {
+    public boolean aggiungiRistorante(Ristorante ristorante) throws InsertException {
         // Se il client passa 0.0, 0.0 calcoliamo le coordinate lato server
         if (ristorante.getLatitudine() == 0.0 && ristorante.getLongitudine() == 0.0) {
             double[] coord = calcolaCoordinateRistorante(ristorante);
@@ -159,11 +161,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             stmt.setString(12, ristorante.getWebsiteUrl());
             stmt.setString(13, ristorante.getDescrizione());
             stmt.setString(14, ristorante.getServizi());
-            if (ristorante.getNumeroStelle() != null) {
-                stmt.setInt(15, ristorante.getNumeroStelle());
-            } else {
-                stmt.setNull(15, Types.INTEGER);
-            }
+            stmt.setInt(15, ristorante.getNumeroStelle());
             stmt.setString(16, ristorante.getFasciaPrezzi());
             stmt.setString(17, ristorante.getTipoCucina());
             stmt.setBoolean(18, ristorante.isDelivery());
@@ -176,6 +174,10 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             return (rowsAffected > 0);
 
         } catch (SQLException e) {
+            // Il codice "23505" significa che il DB ha bloccato un duplicato sull'email già usata da un altro ristorante
+            if ("23505".equals(e.getSQLState())) {
+                throw new InsertException("Esiste già un ristorante registrato con questa email.");
+            }
             System.err.println("Errore durante l'inserimento del ristorante: " + e.getMessage());
             throw new RuntimeException(e);
         }
@@ -194,7 +196,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             int rowsAffected = stmt.executeUpdate();
             return (rowsAffected > 0);
         }catch (SQLException e) {
-            System.err.println("Errore durante la ricerca dei ristoranti: " + e.getMessage());
+            System.err.println("Errore durante la rimozione del ristorante: " + e.getMessage());
         }
         return false;
     }
@@ -225,7 +227,7 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     }
 
     @Override
-    public boolean modificaRistorante(Ristorante ristorante) {
+    public boolean modificaRistorante(Ristorante ristorante) throws ModificaException {
         // Se latitudine/longitudine sono 0.0 (es. dopo modifica indirizzo/città/stato), ricalcola le coordinate
         if (ristorante.getLatitudine() == 0.0 && ristorante.getLongitudine() == 0.0) {
             double[] coord = calcolaCoordinateRistorante(ristorante);
@@ -272,6 +274,10 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             return rowsAffected > 0;
 
         } catch (SQLException e) {
+            // Il codice "23505" significa che il DB ha bloccato un duplicato sull'email già usata da un altro ristorante
+            if ("23505".equals(e.getSQLState())) {
+                throw new ModificaException("Esiste già un ristorante registrato con questa email.");
+            }
             throw new RuntimeException(e);
         }
     }

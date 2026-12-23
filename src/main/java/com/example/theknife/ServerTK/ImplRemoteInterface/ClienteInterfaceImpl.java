@@ -29,6 +29,8 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
             if(!recensioneDAO.aggiungiRecensione(newRecensione)){
                 throw new InsertException("Impossibile aggiungere la recensione");
             }
+        }catch(MaxNumRecensioniException e){
+            throw new InsertException(e.getMessage());
         }catch(RuntimeException e){
             e.printStackTrace();
             throw new RemoteException("Errore interno del server durante l'aggiunta recensione");

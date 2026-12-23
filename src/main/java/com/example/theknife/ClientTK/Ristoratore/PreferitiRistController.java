@@ -1,6 +1,5 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.Cliente.DashBoardClientController;
 import com.example.theknife.ClientTK.RMIClient;
 import com.example.theknife.ClientTK.SessionManager;
 import com.example.theknife.Exceptions.DeleteException;
@@ -31,7 +30,7 @@ import java.util.List;
  * e consente operazioni di dettaglio, recensioni e rimozione dai preferiti.
  * </p>
  */
-public class PreferitiRistController extends DashBoardClientController {
+public class PreferitiRistController extends DashBoardRistController {
 
     /** Etichetta di benvenuto con il titolo della pagina. */
     @FXML
@@ -80,8 +79,8 @@ public class PreferitiRistController extends DashBoardClientController {
 
             listaRistLabel.setItems(FXCollections.observableArrayList(risultati));
 
-            if (!listaRistLabel.getStyleClass().contains("list-rist3")) {
-                listaRistLabel.getStyleClass().add("list-rist3");
+            if (!listaRistLabel.getStyleClass().contains("list-rist2")) {
+                listaRistLabel.getStyleClass().add("list-rist2");
             }
 
             // Carico le icone una sola volta fuori dalla cell factory
@@ -101,15 +100,17 @@ public class PreferitiRistController extends DashBoardClientController {
                         grid.setHgap(10);
                         grid.setVgap(5);
                         grid.setPadding(new Insets(5));
+                        grid.prefWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
+                        grid.maxWidthProperty().bind(listaRistLabel.widthProperty().subtract(60));
 
                         Label nomeLabel = new Label(ristorante.getNome());
-                        nomeLabel.getStyleClass().add("textNormal");
+                        nomeLabel.getStyleClass().add("textNormal3");
 
                         Label cucinaLabel = new Label(ristorante.getTipoCucina());
-                        cucinaLabel.getStyleClass().add("textNormal");
+                        cucinaLabel.getStyleClass().add("textNormal3");
 
                         Label ratingLabel = new Label(String.valueOf(ristorante.getMediaRecensioni()));
-                        ratingLabel.getStyleClass().add("textNormal");
+                        ratingLabel.getStyleClass().add("textNormal3");
 
                         // BOTTONE DETTAGLIO
                         Button dettaglioButton = new Button();
@@ -148,7 +149,7 @@ public class PreferitiRistController extends DashBoardClientController {
 
                         // BOTTONE RIMOZIONE DAI PREFERITI
                         Button prefButton = new Button();
-                        prefButton.getStyleClass().add("cuore-button");
+                        prefButton.getStyleClass().add("accent-button");
                         ImageView iconView2 = new ImageView(cuorePieno);
                         iconView2.setFitWidth(24);
                         iconView2.setFitHeight(24);
@@ -172,17 +173,17 @@ public class PreferitiRistController extends DashBoardClientController {
                         grid.add(prefButton, 5, 0);
 
                         ColumnConstraints col1 = new ColumnConstraints();
-                        col1.setPercentWidth(35);
+                        col1.setPercentWidth(32);
                         ColumnConstraints col2 = new ColumnConstraints();
-                        col2.setPercentWidth(35);
+                        col2.setPercentWidth(24);
                         ColumnConstraints col3 = new ColumnConstraints();
-                        col3.setPercentWidth(20);
+                        col3.setPercentWidth(14);
                         ColumnConstraints col4 = new ColumnConstraints();
-                        col4.setPercentWidth(25);
+                        col4.setPercentWidth(10);
                         ColumnConstraints col5 = new ColumnConstraints();
-                        col5.setPercentWidth(25);
+                        col5.setPercentWidth(10);
                         ColumnConstraints col6 = new ColumnConstraints();
-                        col6.setPercentWidth(25);
+                        col6.setPercentWidth(10);
                         grid.getColumnConstraints().addAll(col1, col2, col3, col4, col5, col6);
                         grid.getStyleClass().add("grid-list");
                         setGraphic(grid);
@@ -201,7 +202,7 @@ public class PreferitiRistController extends DashBoardClientController {
     @FXML
     @Override
     protected void onRistorantiClick(ActionEvent event) throws IOException {
-        super.goTo(event, "ristorantiRist.fxml");
+        super.onRistorantiClick(event);
     }
 
     @FXML
@@ -218,12 +219,13 @@ public class PreferitiRistController extends DashBoardClientController {
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
-        super.goTo(event, "dashBoardRist.fxml");
+        SessionManager.counter2 = 0;
+        super.goBack(event);
     }
 
     @FXML
     @Override
     protected void onProfileClick(ActionEvent event) throws IOException {
-        super.goTo(event, "profilePageRist.fxml");
+        super.onProfileClick(event);
     }
 }

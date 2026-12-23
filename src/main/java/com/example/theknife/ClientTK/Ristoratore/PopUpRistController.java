@@ -130,6 +130,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare il nome sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -206,6 +208,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare l'indirizzo sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -242,6 +246,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore modifica", ex.getMessage());
                     } catch (RemoteException ex) {
                         ristSelezionato.setCitta(vecchioValore);
+                        ristSelezionato.setLatitudine(vecchiaLat);
+                        ristSelezionato.setLongitudine(vecchiaLon);
                         ex.printStackTrace();
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare la città sul server.");
                     } catch (IOException ex) {
@@ -285,6 +291,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare il tipo di cucina sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -316,6 +324,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare il telefono sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -347,6 +357,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare l'email (potrebbe essere già in uso).");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -378,6 +390,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare l'URL sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -414,6 +428,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare la descrizione sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -445,6 +461,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare il prezzo sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -476,6 +494,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare le stelle sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;
@@ -507,6 +527,8 @@ public class PopUpRistController extends DettaglioRistController {
                         InputValidator.handleInput("Errore di connessione", "Impossibile aggiornare i servizi sul server.");
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
+                    } catch (RuntimeException ignored) {
+                        // Alert già mostrato da InputValidator
                     }
                 });
                 break;

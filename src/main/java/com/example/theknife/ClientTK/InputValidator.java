@@ -2,6 +2,9 @@ package com.example.theknife.ClientTK;
 
 import com.example.theknife.Exceptions.*;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+
+import java.util.Optional;
 
 /**
  * Classe utility per la validazione degli input utente e dei dati dei ristoranti o recensioni.
@@ -36,11 +39,29 @@ public class InputValidator {
     public static void handleInput(String message1, String message2) {
         //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Registrazione");
+        alert.setTitle(message1 != null && !message1.isBlank() ? message1 : "Errore");
         alert.setHeaderText(message1);
         alert.setContentText(message2);
         alert.showAndWait();
         //else mando un errore specifico su un tipo di input inserito dall'utente
+    }
+
+    /**
+     * Mostra una finestra di conferma uniforme prima di eseguire operazioni sensibili
+     * (es. eliminazioni o logout).
+     *
+     * @param titolo       titolo della finestra di dialogo
+     * @param intestazione domanda principale mostrata all'utente
+     * @param contenuto    testo esplicativo aggiuntivo
+     * @return {@code true} se l'utente conferma cliccando OK, {@code false} altrimenti
+     */
+    public static boolean confermaAzione(String titolo, String intestazione, String contenuto) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle(titolo);
+        confirm.setHeaderText(intestazione);
+        confirm.setContentText(contenuto);
+        Optional<ButtonType> result = confirm.showAndWait();
+        return result.isPresent() && result.get() == ButtonType.OK;
     }
     /**
      * Valida il campo nome del ristorante.
@@ -159,8 +180,8 @@ public class InputValidator {
             handleInput("Errore", "Il campo telefono è obbligatorio.");
             throw new InputMancanteException("Il campo telefono è obbligatorio.");
         }
-        if (!tel.matches("^\\+\\d{1,4}(\\s?\\d){6,20}$")) {
-            handleInput("Errore", "Numero di telefono non valido. Deve iniziare con + seguito da prefisso e numero, e deve avere minimo 6 e massimo 12 cifre.");
+        if (tel.length() > 20 || !tel.matches("^\\+\\d{1,4}(\\s?\\d){6,15}$")) {
+            handleInput("Errore", "Numero di telefono non valido. Deve iniziare con + seguito da prefisso e numero (max 20 caratteri).");
             throw new TelefonoNonValidoException("Numero di telefono non valido. Deve iniziare con + seguito da prefisso e numero.");
         }
     }
@@ -168,14 +189,18 @@ public class InputValidator {
      * Valida l'URL se necessario (attualmente solo presenza).
      *
      * @param url URL da controllare
-     * @throws InputMancanteException
+     * @throws InputMancanteException se il campo URL è vuoto
+     * @throws NumMaxCaratteriException se il campo URL supera i 255 caratteri
      */
     public static void validaUrl(String url) {
         if (url == null || url.isEmpty()) {
             handleInput("Errore", "Il campo URL è obbligatorio.");
             throw new InputMancanteException("Il campo URL è obbligatorio.");
         }
-        // Aggiungi controllo URL valido se necessario
+        if (url.length() > 255) {
+            handleInput("Errore", "L'URL può contenere al massimo 255 caratteri.");
+            throw new NumMaxCaratteriException("L'URL può contenere al massimo 255 caratteri.");
+        }
     }
     /**
      * Valida la descrizione dei servizi offerti da un ristorante.
@@ -207,6 +232,7 @@ public class InputValidator {
             throw new InputMancanteException("Il campo descrizione è obbligatorio.");
         }
         if (descri.length() > 500) {
+            handleInput("Errore", "La descrizione può contenere al massimo 500 caratteri.");
             throw new NumMaxCaratteriException("La descrizione può contenere al massimo 500 caratteri.");
         }
     }
@@ -281,9 +307,9 @@ public class InputValidator {
             handleInput("Errore", "Il campo password è obbligatorio.");
             throw new InputMancanteException("Il campo password è obbligatorio.");
         }
-        if(!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$")){
-            handleInput("Errore", "Password non valida deve avere almeno 8 caratteri, una lettera \nmaiuscola una minuscola, un numero e un carattere speciale ");
-            throw new PasswordNonValidaException("Password non valida deve avere almeno 8 caratteri, una lettera maiuscola una minuscola, un numero e un carattere speciale");
+        if(!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])[^\\s]{8,}$")){
+            handleInput("Errore", "Password non valida: deve avere almeno 8 caratteri (senza spazi), una lettera \nmaiuscola, una minuscola, un numero e un carattere speciale.");
+            throw new PasswordNonValidaException("Password non valida: deve avere almeno 8 caratteri (senza spazi), una lettera maiuscola, una minuscola, un numero e un carattere speciale.");
         }else if(password.length()>64){
             handleInput("Errore", "Limite massimo di caratteri raggiunto,\n num max di caratteri per la password è 64.");
             throw new NumMaxCaratteriException("Limite massimo di caratteri raggiunto, num max di caratteri per la password è 64.");
@@ -345,9 +371,9 @@ public class InputValidator {
             handleInput("Errore", "Il rating stelle è obbligatorio.");
             throw new InputMancanteException("Il rating stelle è obbligatorio.");
         }
-        if (!valutazione.matches("^[0-5]$")) {
-            handleInput("Errore", "Inserire valutazione da 0 a 5.");
-            throw new StelleException("Inserire valutazione da 0 a 5.");
+        if (!valutazione.matches("^[1-5]$")) {
+            handleInput("Errore", "Inserire valutazione da 1 a 5.");
+            throw new StelleException("Inserire valutazione da 1 a 5.");
         }
     }
     /**
@@ -355,7 +381,7 @@ public class InputValidator {
      *
      * @param commento testo del commento
      * @throws InputMancanteException Il campo commento è obbligatorio.
-     * @throws  NumMaxCaratteriException La descrizione può contenere al massimo 500 caratteri.
+     * @throws  NumMaxCaratteriException Il commento può contenere al massimo 500 caratteri.
      */
     public static void validaCommento(String commento) {
         if (commento == null || commento.isEmpty()) {
@@ -363,7 +389,8 @@ public class InputValidator {
             throw new InputMancanteException("Il campo commento è obbligatorio.");
         }
         if (commento.length() > 500) {
-            throw new NumMaxCaratteriException("La descrizione può contenere al massimo 500 caratteri.");
+            handleInput("Errore", "Il commento può contenere al massimo 500 caratteri.");
+            throw new NumMaxCaratteriException("Il commento può contenere al massimo 500 caratteri.");
         }
     }
 

@@ -1,6 +1,7 @@
 package com.example.theknife.ClientTK;
 
 import com.example.theknife.ClientTK.Ristoratore.RecensioniRistController;
+import com.example.theknife.Exceptions.InsertException;
 import com.example.theknife.common.model.Recensione;
 import com.example.theknife.common.model.Ristorante;
 import javafx.collections.FXCollections;
@@ -31,7 +32,7 @@ import java.util.List;
  * <p>
  * Solo gli utenti loggati con ruolo {@code Cliente} possono aggiungere, modificare o eliminare
  * le proprie recensioni tramite {@code ClienteInterface}; Guest e Ristoratori visualizzano le recensioni
- * in sola lettura. Un cliente può inserire anche più recensioni per lo stesso ristorante.
+ * in sola lettura. Un cliente può inserire al massimo una recensione per ogni ristorante.
  * </p>
  */
 public class RecensioneRistoranteSearchController extends RecensioniRistController {
@@ -102,6 +103,8 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                     RatingField.clear();
                     CommentoFiled.clear();
                     printListRec();
+                } catch (InsertException ex) {
+                    handleInput("Recensione già presente", ex.getMessage());
                 } catch (RuntimeException ignored) {
                     // Alert già mostrato da InputValidator
                 } catch (Exception ex) {
@@ -239,6 +242,12 @@ public class RecensioneRistoranteSearchController extends RecensioniRistControll
                             iconView2.setFitHeight(24);
                             elimina.setGraphic(iconView2);
                             elimina.setOnAction(e -> {
+                                if (!InputValidator.confermaAzione(
+                                        "Conferma eliminazione",
+                                        "Sei sicuro di voler eliminare questa recensione?",
+                                        "L'operazione non può essere annullata.")) {
+                                    return;
+                                }
                                 try {
                                     RMIClient.getClienteService().removeRecensione(recensione);
                                     printListRec();

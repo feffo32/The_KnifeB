@@ -1,5 +1,6 @@
 package com.example.theknife.ClientTK.Cliente;
 
+import com.example.theknife.ClientTK.InputValidator;
 import com.example.theknife.ClientTK.SessionManager;
 import com.example.theknife.ClientTK.LoginController;
 import javafx.collections.FXCollections;
@@ -49,6 +50,12 @@ public class DashBoardClientController extends LoginController {
      * @param event l'evento generato dal pulsante di logout
      */
     public void handleLogOut(ActionEvent event) {
+        if (!InputValidator.confermaAzione(
+                "Conferma uscita",
+                "Sei sicuro di voler uscire dal tuo account?",
+                "Verrai reindirizzato alla schermata di accesso.")) {
+            return;
+        }
         SessionManager.getInstance().logout();
         SessionManager.counter2 = 0;
         SessionManager.counter = 0;

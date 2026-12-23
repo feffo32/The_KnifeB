@@ -193,7 +193,17 @@ public class newRestaurantController extends DashBoardRistController {
             int stelle = Integer.parseInt(stars);
 
             String numPosti = postiRist.getText().trim();
-            Integer posti = Integer.parseInt(numPosti);
+            if (numPosti.isEmpty()) {
+                InputValidator.handleInput("Errore", "Il campo numero posti è obbligatorio.");
+                return;
+            }
+            int posti;
+            try {
+                posti = Integer.parseInt(numPosti);
+            } catch (NumberFormatException ex) {
+                InputValidator.handleInput("Errore", "Inserisci un numero intero valido per il numero di posti.");
+                return;
+            }
             InputValidator.validaNumPostiRist(posti);
 
             String mail = mailRist.getText().trim();
@@ -229,6 +239,10 @@ public class newRestaurantController extends DashBoardRistController {
             }
             String via = m.group(1).trim();
             String nCivico = m.group(2).trim();
+            if (nCivico.length() > 10) {
+                InputValidator.handleInput("Formato indirizzo non valido", "Il numero civico può contenere al massimo 10 caratteri.");
+                return;
+            }
 
             Ristorante nuovo = new Ristorante();
             nuovo.setIdRistoratore(idRistoratore);

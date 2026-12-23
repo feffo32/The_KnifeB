@@ -174,12 +174,10 @@ public class PrenotazioniClientController extends DashBoardClientController {
     }
 
     private void handleAnnullaPrenotazione(Prenotazione p) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Annulla prenotazione");
-        confirm.setHeaderText("Vuoi davvero annullare questa prenotazione?");
-        confirm.setContentText("L'operazione libererà i posti prenotati");
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
+        if (InputValidator.confermaAzione(
+                "Conferma annullamento",
+                "Sei sicuro di voler annullare questa prenotazione?",
+                "L'operazione libererà i posti prenotati e non può essere annullata.")) {
             try {
                 RMIClient.getClienteService().annullaPrenotazione(p);
                 printListPrenotazioni();

@@ -16,6 +16,8 @@
                 <padding>
                     <Insets top="20" right="15" bottom="20" left="15"/>
                 </padding>
+                <Button onAction="#onRecensioniClick" text="MIE RECENSIONI" styleClass="menu-button"/>
+                <Button onAction="#onPrenotazioniClick" text="PRENOTAZIONI" styleClass="menu-button"/>
                 <Button onAction="#onRistorantiClick" text="RISTORANTI PREFERITI" styleClass="menu-button"/>
                 <Button text="INDIETRO" onAction="#goBack" styleClass="menu-button"/>
                 <Button text="ESCI" onAction="#handleLogOut" styleClass="menu-button"/>

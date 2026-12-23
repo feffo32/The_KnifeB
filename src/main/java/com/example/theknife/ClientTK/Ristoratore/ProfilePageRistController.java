@@ -1,5 +1,6 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
+import com.example.theknife.ClientTK.InputValidator;
 import com.example.theknife.ClientTK.RMIClient;
 import com.example.theknife.ClientTK.SessionManager;
 import com.example.theknife.Exceptions.RiepilogoUtenteException;
@@ -196,12 +197,10 @@ public class ProfilePageRistController extends DashBoardRistController {
     }
 
     private void handleEliminaAccount(ActionEvent event, Utente utente) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Conferma eliminazione");
-        confirm.setHeaderText("Sei sicuro di voler eliminare definitivamente il tuo account?");
-        confirm.setContentText("L'operazione non può essere annullata.");
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
+        if (InputValidator.confermaAzione(
+                "Conferma eliminazione",
+                "Sei sicuro di voler eliminare definitivamente il tuo account?",
+                "L'operazione non può essere annullata.")) {
             try {
                 RMIClient.getAuthService().deleteUtente(utente);
                 SessionManager.getInstance().logout();

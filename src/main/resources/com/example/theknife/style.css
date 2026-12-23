@@ -40,7 +40,7 @@
 }
 
 .textSearch{
-    fx-font-size: 16px;
+    -fx-font-size: 16px;
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
@@ -87,7 +87,6 @@
 .grid-list2 {
     -fx-background-color: #1e1e1e;
     -fx-padding: 30px;
-    -fx-fit-to-width: true;
 }
 /* Sfondo per tutte le celle, anche vuote */
 .list-cell {
@@ -130,7 +129,7 @@
     -fx-padding: 10 15;
     -fx-border-radius: 10;
 }
-search-textField:focused {
+.search-textField:focused {
     -fx-border-color: #03dac6;
 }
 .search-button {

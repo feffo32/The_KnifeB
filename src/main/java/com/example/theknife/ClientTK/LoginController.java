@@ -252,7 +252,7 @@ public class LoginController extends StartPageController {
      */
     @FXML
     public void closeProgram(ActionEvent event) {
-        System.exit(0);
+        super.closeProgram(event);
     }
 
     /**
@@ -264,61 +264,100 @@ public class LoginController extends StartPageController {
 
         //METODI CHE CHIAMO
         handleRadio();
-        //DEFINIZIONE handleRegister
-        String newUser = userRegister.getText();
-        newUser = newUser.trim();//tolgo gli spazi esterni alla stinga inserita in input dall'utente
-        InputValidator.validaUsername(newUser);
-        String newPass = passRegister.getText();
-        newPass = newPass.trim();
-        InputValidator.validaPassword(newPass);
-        String name = nomeField.getText();
-        name = name.trim();
-        InputValidator.validaNomeUte(name);
-        String cognome = cognomeField.getText();
-        cognome = cognome.trim();
-        InputValidator.validaCogno(cognome);
-        String numerotel = numTel.getText();
-        numerotel = numerotel.trim();
-        numerotel = numerotel.replaceAll("[\\s-]", "");
-        InputValidator.validaTelefono(numerotel);
-        String indirizzoCompleto = this.indirizzo.getText().trim();
-        InputValidator.validaIndirizzo(indirizzoCompleto);
-        String[] ind;
+
+        String newUser;
+        String newPass;
+        String name;
+        String cognome;
+        String numerotel;
+        String indirizzoCompleto;
+        String indirizzoFinale;
+        String nCivico;
+        String cap;
+        String citta;
+        String stato;
+        LocalDate dataNascitaVal;
+        String role;
+        String newEmail;
+
         try {
-            ind = parseIndirizzo(indirizzoCompleto);
-        } catch (IllegalArgumentException e) {
-            handleInput("Formato indirizzo non valido", e.getMessage());
+            newUser = userRegister.getText() != null ? userRegister.getText().trim() : "";
+            InputValidator.validaUsername(newUser);
+
+            newPass = passRegister.getText() != null ? passRegister.getText().trim() : "";
+            InputValidator.validaPassword(newPass);
+
+            name = nomeField.getText() != null ? nomeField.getText().trim() : "";
+            InputValidator.validaNomeUte(name);
+
+            cognome = cognomeField.getText() != null ? cognomeField.getText().trim() : "";
+            InputValidator.validaCogno(cognome);
+
+            numerotel = numTel.getText() != null ? numTel.getText().trim().replaceAll("[\\s-]", "") : "";
+            InputValidator.validaTelefono(numerotel);
+
+            indirizzoCompleto = this.indirizzo.getText() != null ? this.indirizzo.getText().trim() : "";
+            InputValidator.validaIndirizzo(indirizzoCompleto);
+            String[] ind;
+            try {
+                ind = parseIndirizzo(indirizzoCompleto);
+            } catch (IllegalArgumentException e) {
+                handleInput("Formato indirizzo non valido", e.getMessage());
+                return;
+            }
+            indirizzoFinale = ind[0];
+            nCivico = ind[1];
+            cap = ind[2];
+
+            String localitaCompleta = this.localita.getText() != null ? this.localita.getText().trim() : "";
+            InputValidator.validaLuogo(localitaCompleta);
+            String[] loc;
+            try {
+                loc = parseLocalita(localitaCompleta);
+            } catch (IllegalArgumentException e) {
+                handleInput("Formato località non valido", e.getMessage());
+                return;
+            }
+            citta = loc[0];
+            stato = loc[1];
+
+            dataNascitaVal = dataNascita.getValue();
+            if (dataNascitaVal == null) {
+                handleInput("Errore", "Il campo data di nascita è obbligatorio.");
+                return;
+            }
+            LocalDate oggi = LocalDate.now();
+            if (dataNascitaVal.isAfter(oggi.minusYears(14))) {
+                handleInput("Errore", "Devi avere almeno 14 anni per registrarti.");
+                return;
+            }
+            if (dataNascitaVal.isBefore(oggi.minusYears(110))) {
+                handleInput("Errore", "La data di nascita non può indicare un'età superiore a 110 anni.");
+                return;
+            }
+
+            RadioButton ruoloSelezionato = (RadioButton) this.ruoloToggleGroup.getSelectedToggle();
+            if (ruoloSelezionato == null) {
+                handleInput("Errore", "Seleziona un ruolo (Cliente o Ristoratore).");
+                return;
+            }
+            role = ruoloSelezionato.getText();
+
+            newEmail = emailField.getText() != null ? emailField.getText().trim() : "";
+            InputValidator.validaEmail(newEmail);
+        } catch (RuntimeException ignored) {
+            // Alert già mostrato da InputValidator
             return;
         }
-        String indirizzoFinale = ind[0];
-        String nCivico = ind[1];
-        String cap = ind[2];
 
-        String localitaCompleta = this.localita.getText().trim();
-        InputValidator.validaLuogo(localitaCompleta);
-        String[] loc;
-        try {
-            loc = parseLocalita(localitaCompleta);
-        } catch (IllegalArgumentException e) {
-            handleInput("Formato località non valido", e.getMessage());
-            return;
-        }
-        String citta = loc[0];
-        String stato = loc[1];
-        LocalDate DataNascita = dataNascita.getValue();
-        RadioButton ruolo = (RadioButton) this.ruoloToggleGroup.getSelectedToggle();
-        String role = ruolo.getText();
-        String newEmail = emailField.getText();
-        InputValidator.validaEmail(newEmail);
-
-
-        // Codifica della password
-        newPass = generaHash(passRegister.getText());
+        // Codifica della password già validata e trimmata
+        String hashedPass = generaHash(newPass);
 
         try {
-            Utente newUtente = new Utente(role, cap, nCivico, indirizzoFinale, stato, citta, DataNascita, numerotel, newUser, newPass, newEmail, cognome, name);
+            Utente newUtente = new Utente(role, cap, nCivico, indirizzoFinale, stato, citta, dataNascitaVal, numerotel, newUser, hashedPass, newEmail, cognome, name);
             auth.register(newUtente);
             handleInput();
+            pulisciFormRegistrazione();
         } catch (RegisterException e) {
             handleInput("Errore registrazione", e.getMessage());
             return;
@@ -328,12 +367,19 @@ public class LoginController extends StartPageController {
             return;
         }
 
-        System.out.println(ruolo.getText());
-        System.out.println("Registration successful");
-        System.out.println("Riepilogo:");
-        System.out.println("Username: " + newUser + "\nPassword: " + newPass + "\nNome: " + name + "\nCognome:" + cognome + "\nNumero di telefono: " + numerotel + "\nData di nascita: " + DataNascita + "\nIndirizzo: " + indirizzo);
+        System.out.println("Registration successful - Username: " + newUser + ", Ruolo: " + role);
+    }
 
-
+    private void pulisciFormRegistrazione() {
+        userRegister.clear();
+        passRegister.clear(); // pulisce anche passRegisterVisible grazie al binding bidirezionale
+        nomeField.clear();
+        cognomeField.clear();
+        numTel.clear();
+        indirizzo.clear();
+        localita.clear();
+        emailField.clear();
+        dataNascita.setValue(null);
     }
 
     /**
@@ -393,7 +439,7 @@ public class LoginController extends StartPageController {
     protected void handleInput(String message1, String message2) {
         //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Registrazione");
+        alert.setTitle(message1 != null && !message1.isBlank() ? message1 : "Errore");
         alert.setHeaderText(message1);
         alert.setContentText(message2);
         alert.showAndWait();
@@ -431,6 +477,9 @@ public class LoginController extends StartPageController {
         }
         String indirizzo = matcher.group(1).trim();
         String nCivico = matcher.group(2).trim();
+        if (nCivico.length() > 10) {
+            throw new IllegalArgumentException("Il numero civico può contenere al massimo 10 caratteri.");
+        }
 
         if (!cap.matches("\\d{5}")) {
             throw new IllegalArgumentException("Il CAP deve essere composto da 5 cifre.");

@@ -173,12 +173,10 @@ public class RecensioniClientController extends DashBoardClientController {
     }
 
     private void handleEliminaRecensione(Recensione rec) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Elimina recensione");
-        confirm.setHeaderText("Vuoi davvero eliminare questa recensione?");
-        confirm.setContentText("L'operazione non può essere annullata.");
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
+        if (InputValidator.confermaAzione(
+                "Conferma eliminazione",
+                "Sei sicuro di voler eliminare questa recensione?",
+                "L'operazione non può essere annullata.")) {
             try {
                 RMIClient.getClienteService().removeRecensione(rec);
                 printListRecensioni();
