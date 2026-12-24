@@ -10,16 +10,34 @@ import com.example.theknife.ServerTK.database.dao.interfacesDAO.UtenteDAO;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
+/**
+ * Implementazione remota del servizio di autenticazione ({@link AuthInterface}).
+ * Gestisce accesso, registrazione ed eliminazione account delegando al DAO utenti.
+ */
 public class AuthInterfaceImpl extends UnicastRemoteObject implements AuthInterface {
 
     private static final long serialVersionUID = 1L;
+    /** DAO per l'accesso ai dati degli utenti. */
     private final UtenteDAO utente;
 
+    /**
+     * Crea ed esporta il servizio remoto di autenticazione.
+     *
+     * @throws RemoteException in caso di errore nell'esportazione dell'oggetto RMI
+     */
     public AuthInterfaceImpl () throws RemoteException {
         super();
         utente = new UtenteDAOImpl();
     }
 
+    /**
+     * Esegue il login di un utente verificando le credenziali fornite.
+     *
+     * @param username nome utente
+     * @param password password in chiaro
+     * @return utente autenticato, oppure {@code null} se le credenziali non sono valide
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     */
     @Override
     public Utente login(String username, String password) throws RemoteException {
         try{
@@ -30,6 +48,14 @@ public class AuthInterfaceImpl extends UnicastRemoteObject implements AuthInterf
         }
     }
 
+    /**
+     * Registra un nuovo utente sulla piattaforma.
+     *
+     * @param ute dati dell'utente da registrare
+     * @return {@code true} se la registrazione ha successo
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws RegisterException se la registrazione fallisce o username/email sono già in uso
+     */
     @Override
     public boolean register(Utente ute) throws RemoteException, RegisterException {
         try{
@@ -43,6 +69,14 @@ public class AuthInterfaceImpl extends UnicastRemoteObject implements AuthInterf
         }
     }
 
+    /**
+     * Elimina definitivamente un account utente.
+     *
+     * @param ute utente da eliminare
+     * @return {@code true} se l'eliminazione ha successo
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws DeleteException se non è possibile eliminare l'utente
+     */
     @Override
     public boolean deleteUtente(Utente ute) throws RemoteException, DeleteException {
         try{

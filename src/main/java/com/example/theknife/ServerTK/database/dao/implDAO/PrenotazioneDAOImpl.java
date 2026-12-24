@@ -10,7 +10,21 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementazione di {@link PrenotazioneDAO} per la gestione delle prenotazioni sul DB PostgreSQL.
+ * Permette l'inserimento, la modifica e l'eliminazione di una prenotazione a un ristorante.
+ * Garantisce il controllo concorrente dei posti disponibili e l'assenza di doppie prenotazioni
+ * dello stesso cliente nella medesima data e fascia oraria.
+ */
 public class PrenotazioneDAOImpl implements PrenotazioneDAO {
+    /**
+     * Inserisce una nuova prenotazione verificando la disponibilità dei posti e
+     * l'unicità della prenotazione del cliente nella stessa data e fascia oraria (cena/pranzo).
+     *
+     * @param p prenotazione da registrare
+     * @return {@code true} se la prenotazione è stata salvata, {@code false} altrimenti
+     * @throws PrenotaException se i posti disponibili sono insufficienti o esiste già una prenotazione nella stessa fascia
+     */
     @Override
     public boolean prenota(Prenotazione p) {
 
@@ -95,6 +109,12 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
     }
 
+    /**
+     * Elimina una prenotazione esistente liberando i relativi posti.
+     *
+     * @param prenotazione prenotazione da annullare
+     * @return {@code true} se l'annullamento ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean annullaPrenotazione(Prenotazione prenotazione) {
         String sqlAnnullaPrenotazione = " DELETE FROM Prenotazione WHERE IdPrenotazione = ?";
@@ -113,6 +133,14 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
 
     }
 
+    /**
+     * Aggiorna una prenotazione esistente verificando la disponibilità per i nuovi dati richiesti.
+     *
+     * @param prenotazione prenotazione originale da modificare
+     * @param newPrenotazione nuovi dati della prenotazione
+     * @return {@code true} se la modifica ha avuto successo, {@code false} altrimenti
+     * @throws PrenotaException se i posti non bastano o il cliente ha già un'altra prenotazione nella nuova fascia
+     */
     @Override
     public boolean modificaPrenotazione(Prenotazione prenotazione, Prenotazione newPrenotazione) {
         // Escludiamo la vecchia prenotazione dal conteggio per non auto-bloccarci i posti (con l' IdPrenotazione != ?)
@@ -197,6 +225,12 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
     }
 
+    /**
+     * Recupera tutte le prenotazioni effettuate da un cliente, ordinate dalla più recente.
+     *
+     * @param idCliente identificativo del cliente
+     * @return lista delle prenotazioni del cliente
+     */
     @Override
     public List<Prenotazione> visualizzaPrenotazioniByCliente(int idCliente) {
         String sql = "SELECT p.*, r.Nome AS NomeRistorante " +
@@ -224,6 +258,19 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
     }
 
+    /**
+     * Serve per controllare che un'utente non abbia già una prenotazione per il giorno e fascia oraria selezionata.
+     * Viene usato sia quando si fa una nuova prenotazione che quando si modifica.
+     * Quando si usa per modificare una prenotazione viene esclusa la stessa prenotazione nella SELECT.
+     *
+     * @param conn connessione JDBC attiva nella transazione corrente
+     * @param idCliente identificativo del cliente
+     * @param data giorno della prenotazione
+     * @param fasciaOraria fascia oraria (es. "Pranzo" o "Cena")
+     * @param idPrenotazioneDaEscludere identificativo della prenotazione da escludere, oppure {@code null}
+     * @return numero di prenotazioni trovate per il cliente nella fascia indicata
+     * @throws SQLException in caso di errore nell'esecuzione della query
+     */
     private int contaPrenotazioniUtenteInFascia(Connection conn, int idCliente, LocalDate data,
                                                 String fasciaOraria, Integer idPrenotazioneDaEscludere) throws SQLException {
         String sql = (idPrenotazioneDaEscludere == null)
@@ -246,6 +293,15 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         return 0;
     }
 
+    /**
+     * Recupera le prenotazioni ricevute da un ristorante in una specifica data e fascia oraria (pranzo/cena).
+     *
+     * @param idRistorante identificativo del ristorante
+     * @param idRistoratore identificativo del ristoratore proprietario
+     * @param data giorno selezionato
+     * @param fasciaOraria fascia oraria (es. "Pranzo" o "Cena")
+     * @return lista delle prenotazioni trovate, ordinate per orario
+     */
     @Override
     public List<Prenotazione> visualizzaPrenotazioniByRistorante(int idRistorante, int idRistoratore, LocalDate data, String fasciaOraria) {
         String sql = "SELECT p.*, r.Nome AS NomeRistorante " +
@@ -275,7 +331,14 @@ public class PrenotazioneDAOImpl implements PrenotazioneDAO {
         }
     }
 
-    public Prenotazione mapResultSetPrenotazione(ResultSet rs) throws SQLException {
+    /**
+     * Mappa la riga corrente di un {@link ResultSet} in un oggetto {@link Prenotazione}.
+     *
+     * @param rs risultato della query sul database
+     * @return istanza di {@link Prenotazione} popolata con i dati della riga
+     * @throws SQLException in caso di errore nella lettura delle colonne
+     */
+    private Prenotazione mapResultSetPrenotazione(ResultSet rs) throws SQLException {
         Prenotazione p = new Prenotazione();
         p.setIdPrenotazione(rs.getInt("IdPrenotazione"));
         p.setIdCliente(rs.getInt("IdCliente"));

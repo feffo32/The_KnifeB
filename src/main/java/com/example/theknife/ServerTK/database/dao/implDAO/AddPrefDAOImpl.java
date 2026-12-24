@@ -3,6 +3,8 @@ package com.example.theknife.ServerTK.database.dao.implDAO;
 import com.example.theknife.Common.model.Ristorante;
 import com.example.theknife.ServerTK.database.DBConnection;
 import com.example.theknife.ServerTK.database.dao.interfacesDAO.AddPrefDAO;
+import com.example.theknife.ServerTK.database.dao.implDAO.RistoranteDAOImpl;
+import com.example.theknife.ServerTK.database.dao.interfacesDAO.RistoranteDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,21 +13,33 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementazione di {@link AddPrefDAO} per la gestione dei ristoranti preferiti su DB PostgreSQL.
+ */
 public class AddPrefDAOImpl implements AddPrefDAO {
+    private RistoranteDAOImpl RistoranteDAO = new RistoranteDAOImpl();
+
+    /**
+     * Aggiunge un ristorante ai preferiti di un utente.
+     *
+     * @param ristorante ristorante da salvare tra i preferiti
+     * @param IdUte      identificativo dell'utente
+     * @return {@code true} se inserito correttamente, {@code false} se già presente o non inserito
+     */
     @Override
     public boolean addPrefe(Ristorante ristorante, int IdUte) {
 
         String sqlAddPrefe = "INSERT INTO AddPref (idcliente,idristorante) VALUES  (?,?) ";
 
-        try(
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlAddPrefe);
-        ){
+        ) {
             stmt.setInt(1, IdUte);
-            stmt.setInt(2,ristorante.getIdRistorante());
+            stmt.setInt(2, ristorante.getIdRistorante());
 
             int rowsAffected = stmt.executeUpdate();
-            return  (rowsAffected > 0);
+            return (rowsAffected > 0);
 
         } catch (SQLException e) {
             if ("23505".equals(e.getSQLState())) {
@@ -35,25 +49,38 @@ public class AddPrefDAOImpl implements AddPrefDAO {
         }
     }
 
+    /**
+     * Rimuove un ristorante dai preferiti di un utente.
+     *
+     * @param ristorante ristorante da rimuovere
+     * @param IdUte      identificativo dell'utente
+     * @return {@code true} se la rimozione ha avuto successo, {@code false} altrimenti
+     */
     @Override
-    public boolean removePrefe(Ristorante ristorante, int  IdUte) {
+    public boolean removePrefe(Ristorante ristorante, int IdUte) {
 
         String sqlRemovePrefe = "DELETE FROM AddPref WHERE idcliente = ? AND idristorante = ?";
-        try(
+        try (
                 Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlRemovePrefe);
-        ){
+        ) {
             stmt.setInt(1, IdUte);
-            stmt.setInt(2,ristorante.getIdRistorante());
+            stmt.setInt(2, ristorante.getIdRistorante());
 
             int rowsAffected = stmt.executeUpdate();
-            return  (rowsAffected > 0);
+            return (rowsAffected > 0);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
+    /**
+     * Recupera tutti i ristoranti preferiti di un utente.
+     *
+     * @param IdUte identificativo dell'utente
+     * @return lista dei ristoranti preferiti
+     */
     @Override
     public List<Ristorante> prefUte(int IdUte) {
         String sqlPrefeUte = "SELECT Ristorante.* FROM Ristorante " +
@@ -67,40 +94,12 @@ public class AddPrefDAOImpl implements AddPrefDAO {
             try (ResultSet rs = stmt.executeQuery()) {
                 List<Ristorante> listaRistoranti = new ArrayList<>();
                 while (rs.next()) {
-                    listaRistoranti.add(mapResultSetToRistorante(rs));
+                    listaRistoranti.add(RistoranteDAO.mapResultSetToRistorante(rs));
                 }
                 return listaRistoranti;
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-    }
-    // Metodo helper per mappare il ResultSet
-    public Ristorante mapResultSetToRistorante(ResultSet rs) throws SQLException {
-        Ristorante r = new Ristorante();
-        r.setIdRistorante(rs.getInt("IdRistorante"));
-        r.setIdRistoratore(rs.getInt("IdRistoratore"));
-        r.setNome(rs.getString("Nome"));
-        r.setCitta(rs.getString("Citta"));
-        r.setStato(rs.getString("Stato"));
-        r.setIndirizzo(rs.getString("Indirizzo"));
-        r.setnCivico(rs.getString("Ncivico"));
-        r.setCap(rs.getString("Cap"));
-        r.setLatitudine(rs.getDouble("Latitudine"));
-        r.setLongitudine(rs.getDouble("Longitudine"));
-        r.setEmail(rs.getString("Email"));
-        r.setTelefono(rs.getString("Telefono"));
-        r.setWebsiteUrl(rs.getString("WebsiteUrl"));
-        r.setDescrizione(rs.getString("Descrizione"));
-        r.setServizi(rs.getString("Servizi"));
-        r.setNumeroStelle(rs.getObject("NumeroStelle", Integer.class));
-        r.setFasciaPrezzi(rs.getString("FasciaPrezzi"));
-        r.setTipoCucina(rs.getString("TipoCucina"));
-        r.setDelivery(rs.getBoolean("Delivery"));
-        r.setPrenotazioneOnline(rs.getBoolean("PrenotazioneOnline"));
-        r.setNumPosti(rs.getInt("NumeroPosti"));
-        r.setMediaRecensioni(rs.getDouble("MediaRecensioni"));
-        r.setNumRecensioni(rs.getInt("NumRecensioni"));
-        return r;
     }
 }
