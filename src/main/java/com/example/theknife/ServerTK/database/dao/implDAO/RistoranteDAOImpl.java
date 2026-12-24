@@ -18,6 +18,10 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementazione di {@link RistoranteDAO} per la ricerca e la gestione dei ristoranti sul DB PostgreSQL,
+ * comprensiva del calcolo automatico delle coordinate geografiche e della ricerca per prossimità.
+ */
 public class RistoranteDAOImpl implements RistoranteDAO {
 
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
@@ -25,6 +29,19 @@ public class RistoranteDAOImpl implements RistoranteDAO {
             .build();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    /**
+     * Cerca i ristoranti combinando i filtri opzionali (luogo o nome, cucina, fascia di prezzo,
+     * delivery, prenotazione online e media stelle minima). Quando viene indicato un luogo,
+     * include anche i locali entro un raggio di 40 km.
+     *
+     * @param luogoOrName città, indirizzo o nome del ristorante
+     * @param tipoCucina tipologia di cucina
+     * @param fasciaPrezzo fascia di prezzo (da {@code €} a {@code €€€€})
+     * @param delivery disponibilità del servizio delivery
+     * @param bookOnline disponibilità della prenotazione online
+     * @param mediaStelleMin soglia minima della media recensioni
+     * @return lista dei ristoranti trovati, ordinati per valutazione media decrescente
+     */
     @Override
     public List<Ristorante> cercaRistorante(String luogoOrName, String tipoCucina, String fasciaPrezzo, Boolean delivery, Boolean bookOnline, Double mediaStelleMin) {
 
@@ -106,6 +123,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return risultati;
     }
 
+    /**
+     * Recupera i 10 ristoranti con la media recensioni più alta tra tutti i ristoranti nel DB,
+     * ordinati per media recensioni e numero recensioni.
+     *
+     * @return lista dei migliori 10 ristoranti
+     */
     @Override
     public List<Ristorante> cercaTop10() {
         String sqlCercaTop10 = "SELECT * FROM Ristorante ORDER BY MediaRecensioni DESC, NumRecensioni DESC LIMIT 10";
@@ -127,6 +150,13 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         }
     }
 
+    /**
+     * Inserisce un nuovo ristorante nel database calcolandone le coordinate.
+     *
+     * @param ristorante ristorante da salvare
+     * @return {@code true} se l'inserimento ha avuto successo, {@code false} altrimenti
+     * @throws InsertException se esiste già un ristorante registrato con la stessa email
+     */
     @Override
     public boolean aggiungiRistorante(Ristorante ristorante) throws InsertException {
         // Se il client passa 0.0, 0.0 calcoliamo le coordinate lato server
@@ -183,6 +213,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         }
     }
 
+    /**
+     * Elimina un ristorante dal database.
+     *
+     * @param ristorante ristorante da rimuovere
+     * @return {@code true} se la rimozione ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean removeRistorante(Ristorante ristorante) {
 
@@ -201,6 +237,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return false;
     }
 
+    /**
+     * Restituisce tutti i ristoranti appartenenti al ristoratore indicato.
+     *
+     * @param idRistoratore identificativo del ristoratore
+     * @return lista dei ristoranti gestiti dal ristoratore
+     */
     @Override
     public List<Ristorante> getRistoranteByIdRistoratore(int  idRistoratore) {
         String sqlGetRistById = "SELECT * FROM Ristorante WHERE IdRistoratore = ?";
@@ -226,6 +268,14 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return risultati;
     }
 
+    /**
+     * Aggiorna i dati di un ristorante esistente, ricalcolando le coordinate geografiche se necessario
+     * (ad esempio se viene cambiato l'indirizzo o la città).
+     *
+     * @param ristorante ristorante con i dati aggiornati
+     * @return {@code true} se la modifica ha avuto successo, {@code false} altrimenti
+     * @throws ModificaException se la nuova email è già utilizzata da un altro ristorante
+     */
     @Override
     public boolean modificaRistorante(Ristorante ristorante) throws ModificaException {
         // Se latitudine/longitudine sono 0.0 (es. dopo modifica indirizzo/città/stato), ricalcola le coordinate
@@ -282,6 +332,12 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         }
     }
 
+    /**
+     * Recupera i dettagli completi di un singolo ristorante tramite il suo identificativo.
+     *
+     * @param idRistorante identificativo del ristorante
+     * @return ristorante trovato, oppure {@code null} se non esiste
+     */
     @Override
     public Ristorante riepilogoRistorante(int idRistorante) {
         String sqlRiepilogoRist = "SELECT * FROM Ristorante WHERE IdRistorante = ?";
@@ -305,8 +361,14 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     }
 
 
-    // Metodo helper per mappare il ResultSet
-    private Ristorante mapResultSetToRistorante(ResultSet rs) throws SQLException {
+    /**
+     * Mappa la riga corrente di un {@link ResultSet} in un oggetto {@link Ristorante}.
+     *
+     * @param rs risultato della query sul database
+     * @return istanza di {@link Ristorante} popolata con i dati della riga
+     * @throws SQLException in caso di errore nella lettura delle colonne
+     */
+    public Ristorante mapResultSetToRistorante(ResultSet rs) throws SQLException {
         Ristorante r = new Ristorante();
         r.setIdRistorante(rs.getInt("IdRistorante"));
         r.setIdRistoratore(rs.getInt("IdRistoratore"));
@@ -335,8 +397,11 @@ public class RistoranteDAOImpl implements RistoranteDAO {
     }
 
     /**
-     * Compone la stringa dell'indirizzo del ristorante e ricava latitudine/longitudine tramite Nominatim.
-     * Se l'indirizzo completo non viene trovato, effettua un fallback su "Città, Stato".
+     * Compone l'indirizzo completo del ristorante e ne ricava latitudine e longitudine tramite geocoding.
+     * Se l'indirizzo completo non produce risultati, tenta un fallback su "Città, Stato".
+     *
+     * @param ristorante ristorante di cui calcolare le coordinate geografiche
+     * @return array {@code [latitudine, longitudine]}, oppure {@code null} se non è stato possibile geocodificare il luogo
      */
     private double[] calcolaCoordinateRistorante(Ristorante ristorante) {
         StringBuilder indirizzoCompleto = new StringBuilder();
@@ -377,6 +442,39 @@ public class RistoranteDAOImpl implements RistoranteDAO {
         return coordinate(soloLuogo.toString(),false);
     }
 
+    /**
+     * Ricava le coordinate geografiche (latitudine e longitudine) di una stringa di testo
+     * interrogando il servizio di geocoding OpenStreetMap Nominatim.
+     * <p>
+     * Flusso operativo del metodo:
+     * <ol>
+     *   <li>Se {@code luogo} è {@code null} o vuoto, restituisce subito {@code null}.</li>
+     *   <li>Codifica il testo in formato URL (UTF-8) e invia una richiesta HTTP GET a
+     *       {@code https://nominatim.openstreetmap.org/search?q=...&format=json&limit=1}
+     *       con timeout di 5 secondi e header {@code User-Agent: TheKnifeApp/1.0} (richiesto da Nominatim).</li>
+     *   <li>Se il server risponde con codice HTTP {@code 200} e l'array JSON contiene almeno un elemento,
+     *       estrae il primo risultato restituito.</li>
+     *   <li>Se {@code soloLuoghiGeografici} è {@code true} (usato durante la ricerca nella barra città/nome),
+     *       controlla il campo {@code class} di OpenStreetMap: accetta solo le classi geografiche
+     *       {@code place} (città/località), {@code boundary} (confini amministrativi), {@code highway} (vie/strade)
+     *       e {@code building} (edifici/civici). Se il risultato è invece un punto di interesse o un locale
+     *       (es. {@code amenity}, {@code shop}), restituisce {@code null} così da non attivare il raggio di 40 km
+     *       quando l'utente sta cercando il nome di un ristorante.</li>
+     *   <li>Se {@code soloLuoghiGeografici} è {@code false} (usato in inserimento/modifica ristorante),
+     *       accetta direttamente le coordinate del primo risultato.</li>
+     *   <li>In caso di nessun risultato, errore HTTP, timeout di rete o errore di parsing JSON,
+     *       registra l'errore su {@code System.err} e restituisce {@code null} senza interrompere la chiamata.</li>
+     * </ol>
+     *
+     * @param luogo testo del luogo o dell'indirizzo da geocodificare (es. {@code "Varese"} o {@code "Via Roma 10, 21100, Varese, Italia"})
+     * @param soloLuoghiGeografici {@code true}, messo a true solo nella ricerca di un ristorante perchè controlla che
+     *                                         luogoOrName non sia un nome di un riatorante preciso,
+     *                                         se è un nome di un ristorante preciso il metodo ritorna null così
+     *                                         da non attivare la ricerca nel raggio dei 40km (nel metodo cercaRistorante())
+     *                             {@code false} per accettare qualsiasi risultato restituito da Nominatim, messo a false
+     *                                         in modifica e inserimento ristorante
+     * @return array {@code double[2]} nel formato {@code {latitudine, longitudine}}, oppure {@code null} se non trovato o in caso di errore
+     */
     private double[] coordinate(String luogo, boolean soloLuoghiGeografici) {
         if (luogo == null || luogo.isBlank()) {
             return null;

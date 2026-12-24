@@ -69,6 +69,24 @@
 
   <build>
     <plugins>
+      <!-- Generazione JavaDoc in doc/javadoc -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.11.2</version>
+        <configuration>
+          <encoding>UTF-8</encoding>
+          <charset>UTF-8</charset>
+          <docencoding>UTF-8</docencoding>
+          <locale>it_IT</locale>
+          <show>protected</show>
+          <author>true</author>
+          <reportOutputDirectory>${project.basedir}/doc</reportOutputDirectory>
+          <destDir>javadoc</destDir>
+          <doclint>all</doclint>
+        </configuration>
+      </plugin>
+
       <!-- Compilazione -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

@@ -10,7 +10,18 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementazione di {@link RecensioneDAO} per la gestione delle recensioni e delle
+ * risposte dei ristoratori sul DB PostgreSQL, incluso l'aggiornamento delle statistiche
+ * (media recensioni e numero recensioni) del ristorante.
+ */
 public class RecensioneDAOImpl implements RecensioneDAO {
+    /**
+     * Recupera tutte le recensioni associate al ristorante indicato.
+     *
+     * @param ristorante ristorante di riferimento
+     * @return lista delle recensioni del ristorante
+     */
     @Override
     public List<Recensione> visualizzaRecensioneByRistorante(Ristorante ristorante) {
         String sqlVisualizzaRecensioneRistorante = "SELECT r.*, u.username " +
@@ -38,6 +49,12 @@ public class RecensioneDAOImpl implements RecensioneDAO {
 
 
 
+    /**
+     * Recupera tutte le recensioni pubblicate da un cliente, ordinate dalla più recente.
+     *
+     * @param idCliente identificativo del cliente
+     * @return lista delle recensioni scritte dal cliente
+     */
     @Override
     public List<Recensione> visualizzaRecensioniByCliente(int idCliente) {
         String sql = "SELECT rec.*, u.username, rist.Nome AS NomeRistorante " +
@@ -66,6 +83,12 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Salva la risposta del ristoratore associata a una recensione.
+     *
+     * @param recensione recensione contenente il testo della risposta
+     * @return {@code true} se la risposta è stata salvata, {@code false} altrimenti
+     */
     @Override
     public boolean rispondiRecensione(Recensione recensione) {
         String sqlRispostaRecensione = "UPDATE recensione SET testoRisposta = ? WHERE idRecensione = ?";
@@ -82,6 +105,12 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Elimina la risposta del ristoratore da una recensione.
+     *
+     * @param recensione recensione da cui rimuovere la risposta
+     * @return {@code true} se la rimozione ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean removeRispostaRec(Recensione recensione) {
         String sqlRemoveRispostaRec = "UPDATE recensione SET testoRisposta = NULL WHERE idRecensione = ?";
@@ -98,6 +127,12 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Aggiorna il testo della risposta di una recensione esistente.
+     *
+     * @param recensione recensione con il nuovo testo della risposta
+     * @return {@code true} se la modifica ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean modificaRispostaRec(Recensione recensione) {
 
@@ -116,6 +151,14 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Inserisce una nuova recensione (al massimo una per cliente per ristorante)
+     * e aggiorna la media e il numero di recensioni del ristorante.
+     *
+     * @param newRecensione recensione da inserire
+     * @return {@code true} se l'inserimento ha avuto successo, {@code false} altrimenti
+     * @throws MaxNumRecensioniException se il cliente ha già recensito questo ristorante
+     */
     @Override
     public boolean aggiungiRecensione(Recensione newRecensione) {
         String sqlVerificaEsistente = "SELECT 1 FROM Recensione WHERE IdCliente = ? AND IdRistorante = ?";
@@ -179,6 +222,12 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Rimuove una recensione esistente e aggiorna le statistiche del ristorante associato.
+     *
+     * @param recensione recensione da eliminare
+     * @return {@code true} se l'eliminazione ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean removeRecensione(Recensione recensione) {
         String sqlTrovaRist = "SELECT IdRistorante FROM recensione WHERE idRecensione = ?";
@@ -232,6 +281,15 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Modifica il testo e/o la valutazione di una recensione esistente e aggiorna
+     * le statistiche del ristorante associato.
+     *
+     * @param rec recensione da modificare
+     * @param nuovoTesto nuovo testo del commento (opzionale)
+     * @param nuovaValutazione nuova valutazione in stelle da 1 a 5 (opzionale)
+     * @return {@code true} se la modifica ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean modificaRecensione(Recensione rec, String nuovoTesto, Integer nuovaValutazione) {
         if ((nuovoTesto == null || nuovoTesto.isBlank()) && nuovaValutazione == null) {
@@ -313,6 +371,15 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Acquisisce un lock transazionale sulla riga del ristorante per evitare conflitti
+     * durante l'inserimento, la modifica o l'eliminazione concorrente di recensioni.
+     *
+     * @param conn connessione JDBC attiva nella transazione corrente
+     * @param idRistorante identificativo del ristorante da bloccare
+     * @return {@code true} se il ristorante esiste ed è stato bloccato, {@code false} altrimenti
+     * @throws SQLException in caso di errore sul database
+     */
     private boolean bloccaRistorante(Connection conn, int idRistorante) throws SQLException {
         String sqlLock = "SELECT IdRistorante FROM Ristorante WHERE IdRistorante = ? FOR UPDATE"; // Blocca la l'update sulla riga di quel ristorante finche non viene rilasciato il lock
         try (PreparedStatement stmt = conn.prepareStatement(sqlLock)) {
@@ -323,6 +390,13 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Ricalcola e salva sul ristorante la valutazione media e il numero totale di recensioni.
+     *
+     * @param conn connessione JDBC attiva nella transazione corrente
+     * @param idRistorante identificativo del ristorante da aggiornare
+     * @throws SQLException in caso di errore sul database
+     */
     private void aggiornaStatisticheRistorante(Connection conn, int idRistorante) throws SQLException {
         String sqlCalcola = "SELECT COALESCE(ROUND(AVG(Valutazione), 2), 0.0) AS media, COUNT(*) AS numero " +
                 "FROM Recensione WHERE IdRistorante = ?"; // Selezione la media delle recensioni arrotondandola con due cifre dopo la virgola e in caso di ris vuoto lo metto a 0.0
@@ -350,6 +424,13 @@ public class RecensioneDAOImpl implements RecensioneDAO {
         }
     }
 
+    /**
+     * Mappa la riga corrente di un {@link ResultSet} in un oggetto {@link Recensione}.
+     *
+     * @param rs risultato della query sul database
+     * @return istanza di {@link Recensione} popolata con i dati della riga
+     * @throws SQLException in caso di errore nella lettura delle colonne
+     */
     private Recensione mapResultSetToRecensione(ResultSet rs) throws SQLException {
         Recensione rec = new Recensione();
 

@@ -12,17 +12,35 @@ import com.example.theknife.ServerTK.database.dao.interfacesDAO.RecensioneDAO;
 import java.rmi.RemoteException;
 import java.util.List;
 
+/**
+ * Implementazione remota del servizio dedicato ai clienti ({@link ClienteInterface}).
+ * Estende le funzionalità base utente con la gestione di recensioni e prenotazioni, tramite i metodi delle classi DAO.
+ */
 public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements ClienteInterface {
     private static final long serialVersionUID = 1L;
+    /** DAO per la gestione delle recensioni. */
     private final RecensioneDAO recensioneDAO;
+    /** DAO per la gestione delle prenotazioni. */
     private final PrenotazioneDAO prenotazioneDAO;
 
+    /**
+     * Crea ed esporta il servizio remoto cliente inizializzando i relativi DAO.
+     *
+     * @throws RemoteException in caso di errore nell'esportazione dell'oggetto RMI
+     */
     public ClienteInterfaceImpl() throws RemoteException {
         super();
         this.recensioneDAO = new RecensioneDAOImpl();
         this.prenotazioneDAO = new PrenotazioneDAOImpl();
     }
 
+    /**
+     * Inserisce una nuova recensione per un ristorante.
+     *
+     * @param newRecensione recensione da pubblicare
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws InsertException se il cliente ha già recensito il ristorante o l'inserimento fallisce
+     */
     @Override
     public void aggiungiRecensione(Recensione newRecensione) throws RemoteException, InsertException {
         try{
@@ -38,6 +56,13 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
 
     }
 
+    /**
+     * Elimina una recensione precedentemente inserita dal cliente.
+     *
+     * @param recensione recensione da rimuovere
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws DeleteException se la recensione non può essere eliminata
+     */
     @Override
     public void removeRecensione(Recensione recensione) throws RemoteException, DeleteException {
         try{
@@ -50,6 +75,15 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Modifica il testo e/o la valutazione di una recensione del cliente.
+     *
+     * @param rec recensione da aggiornare
+     * @param testoRecensione nuovo testo del commento
+     * @param valutazione nuova valutazione in stelle da 1 a 5
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws ModificaException se la modifica non va a buon fine
+     */
     @Override
     public void modificaRecensione(Recensione rec, String testoRecensione, Integer valutazione) throws RemoteException, ModificaException {
         try{
@@ -62,6 +96,14 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Crea una nuova prenotazione per un ristorante.
+     *
+     * @param prenotazione dati della prenotazione richiesta
+     * @return {@code true} se la prenotazione è confermata
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws InsertException se i posti non sono sufficienti o esiste già una prenotazione nella stessa fascia
+     */
     @Override
     public boolean prenota(Prenotazione prenotazione) throws RemoteException, InsertException {
         try{
@@ -77,6 +119,14 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Annulla una prenotazione esistente del cliente.
+     *
+     * @param prenotazione prenotazione da annullare
+     * @return {@code true} se l'annullamento ha successo
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws DeleteException se la prenotazione non può essere annullata
+     */
     @Override
     public boolean annullaPrenotazione(Prenotazione prenotazione) throws RemoteException, DeleteException {
         try{
@@ -90,6 +140,16 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Modifica una prenotazione esistente del cliente.
+     *
+     * @param prenotazione prenotazione originale
+     * @param newPrenotazione nuovi dati della prenotazione
+     * @return {@code true} se la modifica ha successo
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     * @throws ModificaException se la prenotazione non può essere aggiornata
+     * @throws InsertException se non ci sono posti sufficienti o c'è conflitto con un'altra prenotazione
+     */
     @Override
     public boolean modificaPrenotazione(Prenotazione prenotazione, Prenotazione newPrenotazione) throws RemoteException, ModificaException, InsertException {
         try{
@@ -105,6 +165,13 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Recupera tutte le prenotazioni effettuate dal cliente indicato.
+     *
+     * @param idCliente identificativo del cliente
+     * @return lista delle prenotazioni del cliente
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     */
     @Override
     public List<Prenotazione> visualizzaPrenotazioniByCliente(int idCliente) throws RemoteException {
         try {
@@ -115,6 +182,13 @@ public class ClienteInterfaceImpl extends UtenteInterfaceImpl  implements Client
         }
     }
 
+    /**
+     * Recupera tutte le recensioni scritte dal cliente indicato.
+     *
+     * @param idCliente identificativo del cliente
+     * @return lista delle recensioni del cliente
+     * @throws RemoteException in caso di errore di comunicazione o errore interno del server
+     */
     @Override
     public List<Recensione> visualizzaRecensioniByCliente(int idCliente) throws RemoteException {
         try {

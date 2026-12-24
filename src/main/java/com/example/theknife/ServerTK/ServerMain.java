@@ -13,7 +13,17 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Scanner;
 
+/**
+ * Punto di ingresso del server della piattaforma TheKnife.
+ * Stabilisce la connessione iniziale al database PostgreSQL e pubblica
+ * sul registro RMI i servizi remoti accessibili dai client.
+ */
 public class ServerMain {
+    /**
+     * Avvia il server: verifica la connessione al database e registra i servizi RMI.
+     *
+     * @param args argomenti da riga di comando (non utilizzati)
+     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         boolean connesso = false;
@@ -27,6 +37,7 @@ public class ServerMain {
 
             System.out.print("Password DB: ");
             String dbPassword = scanner.nextLine();
+
 
             DBConnection.init(dbHost, dbUser, dbPassword);
 

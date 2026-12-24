@@ -9,9 +9,19 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.*;
 
+/**
+ * Implementazione di {@link UtenteDAO} per l'autenticazione e la gestione degli utenti sul DB PostgreSQL.
+ */
 public class UtenteDAOImpl implements UtenteDAO {
 
 
+    /**
+     * Autentica un utente controllando lo username e la password cifrata.
+     *
+     * @param username nome utente inserito
+     * @param password password in chiaro inserita
+     * @return utente autenticato, oppure {@code null} se le credenziali non sono valide
+     */
     @Override
     public Utente login(String username, String password) {
         String sql = "SELECT * FROM Utente WHERE username = ?";
@@ -36,6 +46,13 @@ public class UtenteDAOImpl implements UtenteDAO {
         return null;
     }
 
+    /**
+     * Registra un nuovo utente nel database assicurando l'unicità di username ed email.
+     *
+     * @param utente dati del nuovo utente
+     * @return {@code true} se la registrazione ha avuto successo, {@code false} altrimenti
+     * @throws RegisterException se esiste già un utente con lo stesso username o la stessa email
+     */
     @Override
     public boolean register(Utente utente) throws RegisterException {
 
@@ -105,6 +122,12 @@ public class UtenteDAOImpl implements UtenteDAO {
         }
     }
 
+    /**
+     * Elimina definitivamente l'account di un utente dal database.
+     *
+     * @param utente utente da eliminare
+     * @return {@code true} se l'eliminazione ha avuto successo, {@code false} altrimenti
+     */
     @Override
     public boolean deleteUtente(Utente utente) {
 
@@ -123,6 +146,13 @@ public class UtenteDAOImpl implements UtenteDAO {
         }
     }
 
+    /**
+     * Aggiorna i dati anagrafici e di accesso di un utente esistente.
+     *
+     * @param utente utente con i dati aggiornati
+     * @return {@code true} se la modifica ha avuto successo, {@code false} altrimenti
+     * @throws ModificaException se la nuova email o il nuovo username sono già usati da un altro utente
+     */
     @Override
     public boolean modificaUte(Utente utente) throws ModificaException {
 
@@ -168,11 +198,24 @@ public class UtenteDAOImpl implements UtenteDAO {
         }
     }
 
+    /**
+     * Verifica che la password fornita corrisponda a quella associata allo username indicato.
+     *
+     * @param username nome utente
+     * @param password password in chiaro da controllare
+     * @return {@code true} se la password è corretta, {@code false} altrimenti
+     */
     @Override
     public boolean verificaPassword(String username, String password) {
         return login(username, password) != null;
     }
 
+    /**
+     * Recupera i dati completi di un utente tramite il suo identificativo.
+     *
+     * @param idUtente identificativo dell'utente
+     * @return utente trovato, oppure {@code null} se non esiste
+     */
     @Override
     public Utente riepilogoUtente(int idUtente) {
         String sqlRiepilogoUte = "SELECT * FROM Utente WHERE idutente = ?";
@@ -195,6 +238,13 @@ public class UtenteDAOImpl implements UtenteDAO {
     }
 
 
+    /**
+     * Mappa la riga corrente di un {@link ResultSet} in un oggetto {@link Utente}.
+     *
+     * @param rs risultato della query sul database
+     * @return istanza di {@link Utente} popolata con i dati della riga
+     * @throws SQLException in caso di errore nella lettura delle colonne
+     */
     private Utente mapResultSetToUtente(ResultSet rs) throws SQLException {
         Utente utente = new Utente();
         utente.setIdUtente(rs.getInt("idutente"));

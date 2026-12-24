@@ -5,8 +5,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Classe di utilita per la gestione delle connessioni JDBC a PostgreSQL
- * per la piattaforma TheKnife.
+ * Classe di utilità per la configurazione e l'apertura delle connessioni
+ * al database PostgreSQL della piattaforma TheKnife.
  */
 public class DBConnection {
 
@@ -26,10 +26,12 @@ public class DBConnection {
         }
     }
 
-    /** Inizializza i parametri del DB con le credenziali inserite all'avvio di serverTK.
-     *  @param host Indirizzo IP o hostname del DB (es. "localhost")
-     *  @param user Username dell'utente PostgreSQL
-     *  @param password Password dell'utente PostgreSQL
+    /**
+     * Configura i parametri di accesso al database forniti all'avvio del server.
+     *
+     * @param host indirizzo IP o hostname del server PostgreSQL
+     * @param user nome utente per l'accesso al database
+     * @param password password dell'utente del database
      */
     public static synchronized void init(String host, String user, String password) {
         DBConnection.host = host;
@@ -37,11 +39,13 @@ public class DBConnection {
         DBConnection.password = password;
     }
 
-    /** Crea e restituisce una nuova connessione attiva verso il database PostgreSQL.
-     * ?connectTimeout=5 serve a dare lanciare un errore dopo 5 secondi invece dei
-     * 30secondi di default (quando si sbaglia a inserire host).
-     * @return Connection istanza di java.sql.Connection
-     * @throws SQLException in caso di errore di autenticazione o rete
+    /**
+     * Apre e restituisce una nuova connessione attiva verso il database PostgreSQL.
+     * Viene utilizzato ogni volta che serve accedere al Database, come all'avvio del ServerMain e
+     * nelle varie classi DAOImpl dove si effettuano delle query sul DB.
+     *
+     * @return connessione attiva al database
+     * @throws SQLException se le credenziali non sono valide o il database non è raggiungibile
      */
     public static synchronized Connection getConnection() throws SQLException {
         String url = "jdbc:postgresql://" + host + ":" + port + "/" + DBName + "?connectTimeout=5";
