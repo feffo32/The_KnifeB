@@ -1,5 +1,6 @@
-package com.example.theknife.ClientTK.Cliente;
+package com.example.theknife.ClientTK.CommonController;
 
+import com.example.theknife.ClientTK.Cliente.PrenotazioniClientController;
 import com.example.theknife.ClientTK.Servizi.InputValidator;
 import com.example.theknife.ClientTK.Servizi.RMIClient;
 import com.example.theknife.ClientTK.Servizi.SessionManager;
@@ -21,7 +22,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Controller per il popup di creazione e modifica di una prenotazione lato Cliente tramite RMI.
+ * Controller per il popup di creazione e modifica di una prenotazione lato Cliente.
+ * Supporta inoltre la modalità di sola lettura per la consultazione del dettaglio lato Ristoratore.
  */
 public class PopUpPrenotazioneController {
 
@@ -44,6 +46,10 @@ public class PopUpPrenotazioneController {
     private Prenotazione prenotazioneDaModificare;
     private PrenotazioniClientController mainController;
 
+    /**
+     * Inizializza il popup configurando il selettore data (solo date da oggi in poi),
+     * le fasce e gli orari disponibili e precompilando i campi in modalità creazione o modifica.
+     */
     @FXML
     public void initialize() {
         prenotazioneDaModificare = session.getPrenotazioneSelezionata();
@@ -70,7 +76,6 @@ public class PopUpPrenotazioneController {
         fasciaBox.valueProperty().addListener((obs, oldVal, newVal) -> aggiornaOrariPerFascia(newVal));
 
         if (prenotazioneDaModificare != null) {
-            // MODALITÀ MODIFICA: pre-compila tutti i campi vecchi
             titleLabel.setText("Modifica Prenotazione");
             dataPicker.setValue(prenotazioneDaModificare.getData());
             fasciaBox.setValue(prenotazioneDaModificare.getFasciaOraria());
@@ -83,7 +88,6 @@ public class PopUpPrenotazioneController {
                 infoArea.setText(prenotazioneDaModificare.getInfoAggiuntive());
             }
         } else {
-            // MODALITÀ NUOVA PRENOTAZIONE: pre-compila nominativo e telefono dal profilo
             Ristorante rist = session.getRistoranteSelezionato();
             titleLabel.setText(rist != null ? "Prenota: " + rist.getNome() : "Nuova Prenotazione");
             dataPicker.setValue(oggi);
@@ -103,6 +107,12 @@ public class PopUpPrenotazioneController {
         }
     }
 
+    /**
+     * Aggiorna gli orari selezionabili nella {@code ComboBox} in base alla fascia scelta
+     * ({@code "Pranzo"} o {@code "Cena"}).
+     *
+     * @param fascia fascia oraria selezionata
+     */
     private void aggiornaOrariPerFascia(String fascia) {
         String oraCorrente = oraBox.getValue();
         if ("Pranzo".equalsIgnoreCase(fascia)) {
@@ -118,6 +128,12 @@ public class PopUpPrenotazioneController {
         }
     }
 
+    /**
+     * Valida i campi del form e salva o aggiorna la prenotazione,
+     * aggiornando la lista del controller chiamante e chiudendo il popup in caso di successo.
+     *
+     * @param event evento generato dal clic sul pulsante di conferma
+     */
     @FXML
     private void handleConferma(ActionEvent event) {
         try {
@@ -208,7 +224,7 @@ public class PopUpPrenotazioneController {
 
     /**
      * Configura il popup in modalità sola lettura (usata dal Ristoratore).
-     * I campi restano nitidi e leggibili ma non modificabili, e il pulsante di conferma viene nascosto.
+     * I campi restano leggibili ma non modificabili, e il pulsante di conferma viene nascosto.
      */
     public void abilitaSolaLettura() {
         titleLabel.setText("Dettaglio Prenotazione");
@@ -239,17 +255,33 @@ public class PopUpPrenotazioneController {
         okButton.setManaged(false);
     }
 
+    /**
+     * Annulla l'operazione corrente pulendo la prenotazione selezionata in sessione e chiudendo il popup.
+     *
+     * @param event evento generato dal clic sul pulsante annulla
+     */
     @FXML
     private void handleAnnulla(ActionEvent event) {
         session.setPrenotazioneSelezionata(null);
         chiudi(event);
     }
 
+    /**
+     * Chiude la finestra popup associata all'evento indicato.
+     *
+     * @param event evento generato dal pulsante che richiede la chiusura
+     */
     private void chiudi(ActionEvent event) {
         Stage stage = (Stage) ((Button) event.getSource()).getScene().getWindow();
         stage.close();
     }
 
+    /**
+     * Mostra una finestra informativa di conferma all'utente.
+     *
+     * @param titolo titolo e intestazione dell'avviso
+     * @param messaggio contenuto informativo da mostrare
+     */
     private void mostraInfo(String titolo, String messaggio) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titolo);
@@ -258,6 +290,11 @@ public class PopUpPrenotazioneController {
         alert.showAndWait();
     }
 
+    /**
+     * Imposta il controller principale delle prenotazioni per aggiornare la lista al termine della modifica.
+     *
+     * @param controller controller della schermata prenotazioni cliente
+     */
     public void setMainController(PrenotazioniClientController controller) {
         this.mainController = controller;
     }

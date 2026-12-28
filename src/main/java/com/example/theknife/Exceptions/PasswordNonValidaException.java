@@ -1,23 +1,15 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata lanciata quando la password inserita
- * non rispetta i criteri di validazione definiti dall'applicazione.
- *
- * <p>Questa eccezione viene utilizzata per segnalare errori come:</p>
- * <ul>
- *   <li>Password troppo corta o troppo lunga</li>
- *   <li>Assenza di caratteri speciali, lettere maiuscole/minuscole o numeri</li>
- *   <li>Formato non conforme ai requisiti di sicurezza</li>
- * </ul>
- *
- * <p>Estende {@link RuntimeException}, quindi è un'eccezione non controllata
- * che può essere lanciata senza obbligo di dichiarazione nel metodo chiamante.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando la password inserita
+ * non rispetta i requisiti di sicurezza richiesti (almeno 8 caratteri senza spazi,
+ * una lettera maiuscola, una minuscola, un numero e un carattere speciale).
  */
 public class PasswordNonValidaException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code PasswordNonValidaException} con un messaggio specifico.
+     * Crea una nuova istanza di {@code PasswordNonValidaException} con il messaggio specificato.
      *
-     * @param message Messaggio descrittivo dell'errore di validazione della password.
+     * @param message messaggio descrittivo dell'errore
      */
     public PasswordNonValidaException(String message) {
         super(message);

@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * Controller per la pagina "Le tue recensioni" lato Cliente.
  * Mostra i ristoranti recensiti dal cliente loggato e le relative recensioni,
- * consentendone modifica ed eliminazione tramite RMI.
+ * consentendone modifica ed eliminazione.
  */
 public class RecensioniClientController extends DashBoardClientController {
 
@@ -46,6 +46,9 @@ public class RecensioniClientController extends DashBoardClientController {
 
     SessionManager session = SessionManager.getInstance();
 
+    /**
+     * Inizializza la schermata impostando il titolo e caricando l'elenco delle recensioni del cliente.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -54,6 +57,10 @@ public class RecensioniClientController extends DashBoardClientController {
         printListRecensioni();
     }
 
+    /**
+     * Visualizza nella {@code ListView} tutte le recensioni pubblicate dal cliente,
+     * fornendo i pulsanti per la modifica e l'eliminazione.
+     */
     public void printListRecensioni() {
         try {
             Label emptyLabel = new Label("Non hai ancora inserito nessuna recensione");
@@ -149,6 +156,11 @@ public class RecensioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Apre la finestra popup per modificare la recensione selezionata e aggiorna la lista al termine.
+     *
+     * @param rec recensione da modificare
+     */
     private void apriPopupModifica(Recensione rec) {
         try {
             session.setRecensioneSelezionata(rec);
@@ -171,6 +183,11 @@ public class RecensioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Elimina la recensione indicata previa finestra di conferma e aggiorna la lista.
+     *
+     * @param rec recensione da eliminare
+     */
     private void handleEliminaRecensione(Recensione rec) {
         if (InputValidator.confermaAzione(
                 "Conferma eliminazione",
@@ -188,6 +205,13 @@ public class RecensioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Crea una {@code Label} formattata con stile {@code textNormal}
+     * e a capo automatico per facilitare il riutilizzo nella griglia JavaFx.
+     *
+     * @param testo testo da visualizzare nell'etichetta
+     * @return etichetta configurata
+     */
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
@@ -196,36 +220,70 @@ public class RecensioniClientController extends DashBoardClientController {
         return label;
     }
 
+    /**
+     * Naviga alla pagina delle prenotazioni del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante prenotazioni
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onPrenotazioniClick(ActionEvent event) throws IOException {
         super.onPrenotazioniClick(event);
     }
 
+    /**
+     * Naviga alla pagina dei ristoranti preferiti del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante preferiti
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         super.onRistorantiClick(event);
     }
 
+    /**
+     * Naviga alla pagina del profilo del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante profilo
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onProfileClick(ActionEvent event) throws IOException {
         super.onProfileClick(event);
     }
 
+    /**
+     * Torna alla dashboard del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
         super.goBack(event);
     }
 
+    /**
+     * Esegue il logout del cliente previa conferma.
+     *
+     * @param event evento generato dal clic sul pulsante di logout
+     */
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude l'applicazione previa conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);

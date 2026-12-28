@@ -21,15 +21,9 @@ import java.util.regex.Pattern;
 
 
 /**
- * Controller per la gestione del login e della registrazione degli utenti.
- * <p>
- * Estende {@link StartPageController} e gestisce tutte le operazioni relative all'autenticazione:
- * <ul>
- *     <li>Login sicuro con password hashata tramite BCrypt</li>
- *     <li>Registrazione di nuovi utenti</li>
- *     <li>Validazione input</li>
- *     <li>Interfaccia con il file JSON degli utenti</li>
- * </ul>
+ * Controller per la gestione dell'autenticazione e della registrazione degli utenti.
+ * Estende {@link StartPageController} e si occupa di validazione input, cifratura delle password
+ * con BCrypt, avvio della sessione e reindirizzamento alla dashboard del ruolo corrispondente.
  */
 public class LoginPageController extends StartPageController {
 
@@ -120,10 +114,10 @@ public class LoginPageController extends StartPageController {
     private CheckBox showLoginPasswordCheckBox;
 
     /**
-     * Inizializza il controller configurando il comportamento dei checkbox per mostrare/nascondere
-     * le password, associazioni tra campi visibili e invisibili e reset dei contatori di sessione.
+     * Inizializza la schermata configurando il toggle mostra/nascondi delle password,
+     * i vincoli di età sul selettore data di nascita (14-110 anni) e il reset dei contatori di sessione.
      *
-     * @throws IOException se si verifica un errore di I/O durante la lettura di risorse
+     * @throws IOException in caso di errore nel caricamento delle risorse grafiche
      */
     public void initialize() throws IOException {
         // Password registrazione a scomparsa
@@ -227,7 +221,7 @@ public class LoginPageController extends StartPageController {
 
         Utente utente;
         try {
-            utente = auth.login(user, pass); // faccio la login con i dati inseriti
+            utente = auth.login(user, pass);
         } catch (RemoteException e) {
             e.printStackTrace();
             handleInput("Errore di connessione", "Impossibile contattare il server per il login.");
@@ -239,7 +233,6 @@ public class LoginPageController extends StartPageController {
             return;
         }
 
-        //CREO LA SESSIONE
         SessionManager.getInstance().login(utente);
         if (utente != null && utente.getRuolo().equals("Ristoratore")) {
             goTo(event, "/com/example/theknife/ClientTK/Ristoratore/dashBoardRist.fxml");//vado alla pagina del ristoratore
@@ -249,9 +242,9 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Chiude l'applicazione.
+     * Chiude l'applicazione previa finestra di conferma.
      *
-     * @param event evento generato dal clic su un bottone di uscita
+     * @param event evento generato dal clic sul pulsante di chiusura
      */
     @FXML
     public void closeProgram(ActionEvent event) {
@@ -259,8 +252,8 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Gestisce il processo di registrazione utente, valida i dati e aggiorna il file JSON degli utenti.
-     * Crea un nuovo utente e lo salva se i dati sono validi.
+     * Valida tutti i campi del form di registrazione controllando che siano validi,
+     * cifra la password con BCrypt, registra il nuovo utente e ripulisce il form in caso di successo.
      */
     @FXML
     public void handleRegister() {
@@ -373,6 +366,9 @@ public class LoginPageController extends StartPageController {
         System.out.println("Registration successful - Username: " + newUser + ", Ruolo: " + role);
     }
 
+    /**
+     * Ripulisce tutti i campi del form di registrazione al termine di una registrazione riuscita.
+     */
     private void pulisciFormRegistrazione() {
         userRegister.clear();
         passRegister.clear(); // pulisce anche passRegisterVisible grazie al binding bidirezionale
@@ -398,10 +394,10 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Torna alla schermata iniziale.
+     * Torna alla schermata iniziale della piattaforma.
      *
      * @param event evento associato all'azione dell'utente
-     * @throws IOException se il file FXML non è trovato o non leggibile
+     * @throws IOException se la schermata iniziale non può essere caricata
      */
     @FXML
     public void goToStartPage(ActionEvent event) throws IOException {
@@ -409,19 +405,18 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Converte una password normale in una password hashata tramite algoritmo BCrypt.
+     * Genera l'hash BCrypt della password in chiaro fornita.
      *
-     * @param passwordNormal la password in chiaro da cifrare
-     * @return la password cifrata in formato hash
+     * @param passwordNormal password in chiaro da cifrare
+     * @return password cifrata in formato hash BCrypt
      */
-    // Metodo per convertire password in pawword cifrata
     public static String generaHash(String passwordNormal) {
         return BCrypt.hashpw(passwordNormal, BCrypt.gensalt());
     }
 
 
     /**
-     * Mostra un messaggio informativo in seguito a una registrazione completata con successo.
+     * Mostra una finestra informativa di conferma al termine della registrazione.
      */
     protected void handleInput() {
         //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
@@ -434,10 +429,10 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Mostra un messaggio di errore personalizzato.
+     * Mostra una finestra di errore personalizzata con titolo e messaggio dettagliato.
      *
-     * @param message1 titolo dell'errore
-     * @param message2 contenuto dettagliato dell'errore
+     * @param message1 titolo e intestazione dell'errore
+     * @param message2 descrizione dettagliata dell'errore
      */
     protected void handleInput(String message1, String message2) {
         //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
@@ -450,12 +445,11 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Estrae indirizzo, numero civico e CAP da una stringa formattata
-     * come "Via Roma 15, 21100".
+     * Estrae via, numero civico e CAP da una stringa formattata come {@code "Via Roma 15, 21100"}.
      *
-     * @param indirizzoCompleto la stringa completa dell'indirizzo
-     * @return un array di 3 Stringhe: [0] indirizzo, [1] nCivico, [2] cap
-     * @throws IllegalArgumentException se il formato non rispetta le 2 parti separate da virgola
+     * @param indirizzoCompleto stringa completa dell'indirizzo
+     * @return array di 3 elementi: {@code [0]} via, {@code [1]} numero civico, {@code [2]} CAP
+     * @throws IllegalArgumentException se il formato non rispetta la struttura attesa o i limiti dei campi
      */
     public static String[] parseIndirizzo(String indirizzoCompleto) {
         if (indirizzoCompleto == null || indirizzoCompleto.isBlank()) {
@@ -492,11 +486,11 @@ public class LoginPageController extends StartPageController {
     }
 
     /**
-     * Estrae città e stato da una stringa formattata come "Città, Stato" (es. "Varese, Italia").
+     * Estrae città e stato da una stringa formattata come {@code "Città, Stato"} (es. {@code "Varese, Italia"}).
      *
-     * @param localitaCompleta la stringa della località
-     * @return un array di 2 Stringhe: [0] citta, [1] stato
-     * @throws IllegalArgumentException se il formato non rispetta le 2 parti separate da virgola
+     * @param localitaCompleta stringa della località
+     * @return array di 2 elementi: {@code [0]} città, {@code [1]} stato
+     * @throws IllegalArgumentException se il formato non rispetta le due parti separate da virgola
      */
     public static String[] parseLocalita(String localitaCompleta) {
         if (localitaCompleta == null || localitaCompleta.isBlank()) {

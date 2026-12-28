@@ -1,5 +1,6 @@
 package com.example.theknife.ClientTK.Cliente;
 
+import com.example.theknife.ClientTK.CommonController.PopUpPrenotazioneController;
 import com.example.theknife.ClientTK.Servizi.InputValidator;
 import com.example.theknife.ClientTK.Servizi.RMIClient;
 import com.example.theknife.ClientTK.Servizi.SessionManager;
@@ -31,7 +32,7 @@ import java.util.List;
 
 /**
  * Controller per la pagina "Le tue prenotazioni" lato Cliente.
- * Mostra la lista delle prenotazioni effettuate con possibilità di modifica e annullamento tramite RMI.
+ * Mostra la lista delle prenotazioni effettuate con possibilità di modifica e annullamento.
  */
 public class PrenotazioniClientController extends DashBoardClientController {
 
@@ -45,6 +46,9 @@ public class PrenotazioniClientController extends DashBoardClientController {
 
     SessionManager session = SessionManager.getInstance();
 
+    /**
+     * Inizializza la schermata impostando il titolo e caricando l'elenco delle prenotazioni del cliente.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -53,6 +57,10 @@ public class PrenotazioniClientController extends DashBoardClientController {
         printListPrenotazioni();
     }
 
+    /**
+     * Visualizza nella {@code ListView} tutte le prenotazioni del cliente loggato,
+     * fornendo i pulsanti per la modifica e l'annullamento.
+     */
     public void printListPrenotazioni() {
         try {
             Label emptyLabel = new Label("Non hai ancora effettuato nessuna prenotazione");
@@ -150,11 +158,16 @@ public class PrenotazioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Apre la finestra popup per modificare la prenotazione selezionata.
+     *
+     * @param p prenotazione da modificare
+     */
     private void apriPopupModifica(Prenotazione p) {
         try {
             session.setPrenotazioneSelezionata(p);
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/example/theknife/ClientTK/Cliente/popUpPrenotazione.fxml"));
+                    getClass().getResource("/com/example/theknife/ClientTK/Common/popUpPrenotazione.fxml"));
             Parent root = loader.load();
 
             PopUpPrenotazioneController controller = loader.getController();
@@ -172,6 +185,11 @@ public class PrenotazioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Annulla la prenotazione indicata previa finestra di conferma e aggiorna la lista.
+     *
+     * @param p prenotazione da annullare
+     */
     private void handleAnnullaPrenotazione(Prenotazione p) {
         if (InputValidator.confermaAzione(
                 "Conferma annullamento",
@@ -189,6 +207,13 @@ public class PrenotazioniClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Crea una {@code Label} formattata con stile {@code textNormal}
+     * e a capo automatico per facilitare il riutilizzo nella griglia JavaFx.
+     *
+     * @param testo testo da visualizzare nell'etichetta
+     * @return etichetta configurata
+     */
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
@@ -197,30 +222,58 @@ public class PrenotazioniClientController extends DashBoardClientController {
         return label;
     }
 
+    /**
+     * Naviga alla pagina dei ristoranti preferiti del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante preferiti
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         super.onRistorantiClick(event);
     }
 
+    /**
+     * Naviga alla pagina del profilo del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante profilo
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onProfileClick(ActionEvent event) throws IOException {
         super.onProfileClick(event);
     }
 
+    /**
+     * Torna alla dashboard del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
         super.goBack(event);
     }
 
+    /**
+     * Esegue il logout del cliente previa conferma.
+     *
+     * @param event evento generato dal clic sul pulsante di logout
+     */
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude l'applicazione previa conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);

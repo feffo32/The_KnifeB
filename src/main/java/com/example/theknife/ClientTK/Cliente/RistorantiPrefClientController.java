@@ -24,7 +24,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Controller per la visualizzazione dei ristoranti preferiti dell'utente Cliente tramite RMI.
+ * Controller per la visualizzazione dei ristoranti preferiti dell'utente Cliente.
  */
 public class RistorantiPrefClientController extends DashBoardClientController {
 
@@ -36,6 +36,10 @@ public class RistorantiPrefClientController extends DashBoardClientController {
 
     SessionManager session = SessionManager.getInstance();
 
+    /**
+     * Inizializza la schermata impostando il contesto di navigazione e caricando
+     * l'elenco dei ristoranti preferiti del cliente.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -44,6 +48,10 @@ public class RistorantiPrefClientController extends DashBoardClientController {
         printListPrefUte();
     }
 
+    /**
+     * Visualizza nella {@code ListView} i ristoranti preferiti del cliente,
+     * consentendo di consultarne dettagli, recensioni o rimuoverli dai preferiti.
+     */
     public void printListPrefUte() {
         try {
             List<Ristorante> risultati = RMIClient.getUtenteService().prefUte(session.getUserId());
@@ -174,29 +182,57 @@ public class RistorantiPrefClientController extends DashBoardClientController {
         }
     }
 
+    /**
+     * Gestisce il clic sul pulsante preferiti rimanendo nella pagina corrente.
+     *
+     * @param event evento generato dal clic
+     * @throws IOException in caso di errore durante la navigazione
+     */
     @FXML
     @Override
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         // Già nella pagina dei ristoranti preferiti del cliente
     }
 
+    /**
+     * Esegue il logout del cliente previa conferma.
+     *
+     * @param event evento generato dal clic sul pulsante di logout
+     */
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude l'applicazione previa conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Torna alla dashboard del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
         super.goBack(event);
     }
 
+    /**
+     * Naviga alla pagina del profilo del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante profilo
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onProfileClick(ActionEvent event) throws IOException {

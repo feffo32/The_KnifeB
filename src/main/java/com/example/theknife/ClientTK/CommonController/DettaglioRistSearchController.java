@@ -25,7 +25,8 @@ import static com.example.theknife.ClientTK.Servizi.SessionManager.idRist;
 
 /**
  * Controller per la visualizzazione dei dettagli di un ristorante selezionato nella ricerca o nei preferiti.
- * Recupera i dati aggiornati tramite chiamata diretta al servizio RMI.
+ * Recupera i dati aggiornati e, se l'utente è un cliente e il ristorante
+ * supporta la prenotazione online, consente l'apertura del popup di prenotazione.
  */
 public class DettaglioRistSearchController extends RistorantiRistController {
 
@@ -38,6 +39,9 @@ public class DettaglioRistSearchController extends RistorantiRistController {
     @FXML
     private Button prenotaButton;
 
+    /**
+     * Inizializza la schermata impostando il titolo e caricando i dettagli del ristorante selezionato.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -45,6 +49,10 @@ public class DettaglioRistSearchController extends RistorantiRistController {
         printDettagliRist();
     }
 
+    /**
+     * Recupera i dettagli aggiornati del ristorante selezionato, popola la griglia informativa
+     * e abilita il pulsante di prenotazione per i clienti se la prenotazione online è attiva.
+     */
     private void printDettagliRist() {
         try {
             grid.getChildren().clear();
@@ -181,6 +189,13 @@ public class DettaglioRistSearchController extends RistorantiRistController {
         }
     }
 
+    /**
+     * Crea una {@code Label} formattata con stile {@code textNormal},
+     * e a capo automatico per facilitare il riutilizzo nella griglia JavaFx.
+     *
+     * @param testo testo da visualizzare nell'etichetta
+     * @return etichetta configurata
+     */
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
@@ -189,6 +204,13 @@ public class DettaglioRistSearchController extends RistorantiRistController {
         return label;
     }
 
+    /**
+     * Torna alla schermata di provenienza (pagina iniziale, dashboard o preferiti)
+     * in base allo stato di navigazione salvato in {@link SessionManager}.
+     *
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata di destinazione non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
@@ -210,17 +232,27 @@ public class DettaglioRistSearchController extends RistorantiRistController {
         }
     }
 
+    /**
+     * Chiude l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Apre la finestra popup modale per effettuare una nuova prenotazione presso il ristorante selezionato.
+     *
+     * @param event evento generato dal clic sul pulsante prenota
+     */
     @FXML
     private void onPrenotaClick(ActionEvent event) {
         try {
             SessionManager.getInstance().setPrenotazioneSelezionata(null);
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/example/theknife/ClientTK/Cliente/popUpPrenotazione.fxml"));
+                    getClass().getResource("/com/example/theknife/ClientTK/Common/popUpPrenotazione.fxml"));
             Parent root = loader.load();
             Stage popupStage = new Stage();
             popupStage.setTitle("Prenota un tavolo");

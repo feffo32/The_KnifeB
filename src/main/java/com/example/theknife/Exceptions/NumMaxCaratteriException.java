@@ -1,18 +1,15 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata che segnala il superamento del numero massimo di caratteri consentiti
- * in un campo di input (come nome, descrizione, indirizzo, ecc.).
- *
- * <p>Questa eccezione viene sollevata quando l'utente inserisce un testo che supera
- * il limite prestabilito di caratteri in un determinato campo.</p>
- *
- * <p>Estende {@link RuntimeException}, pertanto è un'eccezione non verificata.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando il testo inserito
+ * in un campo (nome, cognome, username, email, password, indirizzo, luogo, URL,
+ * servizi, descrizione, commento o informazioni aggiuntive) supera la lunghezza massima consentita.
  */
 public class NumMaxCaratteriException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code NumMaxCaratteriException} con il messaggio specificato.
+     * Crea una nuova istanza di {@code NumMaxCaratteriException} con il messaggio specificato.
      *
-     * @param message messaggio che descrive l'errore di superamento del limite di caratteri.
+     * @param message messaggio descrittivo dell'errore
      */
     public NumMaxCaratteriException(String message) {
         super(message);

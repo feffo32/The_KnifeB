@@ -12,63 +12,55 @@ import javafx.scene.layout.GridPane;
 import java.io.IOException;
 
 /**
- * Controller della pagina profilo utente per la sezione Cliente dell'applicazione.
- * <p>
- * Estende {@link ProfilePageRistController} per riutilizzare funzionalità comuni
- * tra utenti ristoratori e clienti, adattando comportamenti specifici per il cliente.
- * </p>
- *
- * <p>
- * Gestisce la visualizzazione dei dati personali dell'utente cliente e permette la navigazione
- * verso le altre sezioni dell'applicazione come ristoranti o dashboard.
- * </p>
+ * Controller della pagina profilo per la sezione Cliente.
+ * Estende {@link ProfilePageRistController} per riutilizzare visualizzazione, modifica
+ * ed eliminazione account tramite RMI, adattando la navigazione alle schermate cliente.
  */
 public class ProfilePageClientController extends ProfilePageRistController {
 
-    /** Etichetta di benvenuto che mostra il nome utente */
+    /** Etichetta di benvenuto che mostra il nome utente. */
     @FXML
     private Label welcomeLabel;
 
-    /** Layout principale della pagina contenente i dettagli dell'utente */
+    /** Layout principale della pagina contenente i dettagli dell'utente. */
     @FXML
     private GridPane grid;
 
-    /** Riferimento al controller principale, utilizzabile per comunicazione tra schermate */
+    /** Riferimento al controller principale per eventuali aggiornamenti incrociati. */
     private ProfilePageRistController mainController;
 
-    /** Istanza della sessione utente corrente */
+    /** Istanza della sessione utente corrente. */
     SessionManager session = SessionManager.getInstance();
 
-    /** Username dell'utente attualmente autenticato */
+    /** Username dell'utente attualmente autenticato. */
     private String user = session.getUsername();
 
-    /** ID dell'utente attualmente autenticato */
+    /** ID dell'utente attualmente autenticato. */
     private int id = session.getUserId();
 
-    /** Ruolo dell'utente attualmente autenticato */
+    /** Ruolo dell'utente attualmente autenticato. */
     private String ruolo = session.getRuolo();
 
     /**
-     * Metodo chiamato al clic sul pulsante di logout.
-     * <p>Effettua il logout dell'utente e ritorna alla schermata di login.</p>
+     * Esegue il logout dell'utente previa conferma e torna alla schermata di login.
      *
-     * @param event evento generato dal clic
+     * @param event evento generato dal clic sul pulsante di logout
      */
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
     /**
-     * Chiude il programma. Override dal controller padre.
+     * Chiude l'applicazione previa conferma.
      *
-     * @param event evento generato dal clic
+     * @param event evento generato dalla richiesta di chiusura
      */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
     /**
-     * Metodo di inizializzazione della schermata.
-     * <p>Mostra il nome utente loggato e stampa i dettagli utente leggendo dal file JSON.</p>
+     * Inizializza la schermata impostando il titolo di benvenuto e caricando
+     * i dettagli aggiornati del profilo utente.
      */
     @FXML
     public void initialize() {
@@ -77,40 +69,39 @@ public class ProfilePageClientController extends ProfilePageRistController {
         printDettaglioUtente("/com/example/theknife/ClientTK/Common/popUpProf.fxml");
     }
     /**
-     * Imposta il controller principale per supportare chiamate incrociate tra schermate.
+     * Imposta il controller principale associato alla pagina del profilo.
      *
-     * @param controller il controller principale da associare
+     * @param controller controller principale da associare
      */
     public void setMainController(ProfilePageRistController controller) {
         this.mainController = controller;
     }
 
     /**
-     * Gestisce il clic sull'icona del profilo utente.
-     * <p>Rimane nella stessa pagina (profilo cliente).</p>
+     * Gestisce il clic sul pulsante profilo rimanendo nella pagina corrente.
      *
      * @param event evento generato dal clic
-     * @throws IOException in caso di errore nella navigazione
+     * @throws IOException in caso di errore durante la navigazione
      */
     @FXML
     protected void onProfileClick(ActionEvent event) throws IOException {
         super.onProfileClick(event);
     }
     /**
-     * Gestisce il ritorno alla dashboard cliente.
+     * Torna alla dashboard principale del cliente.
      *
-     * @param event evento generato dal clic
-     * @throws IOException in caso di errore nella navigazione
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException in caso di errore durante la navigazione
      */
     @FXML
     protected void goBack(ActionEvent event) throws IOException {
         super.goTo(event, "dashBoardClient.fxml");
     }
     /**
-     * Gestisce il clic sulla sezione ristoranti per il cliente.
+     * Naviga alla pagina dei ristoranti preferiti del cliente.
      *
-     * @param event evento generato dal clic
-     * @throws IOException in caso di errore nella navigazione
+     * @param event evento generato dal clic sul pulsante preferiti
+     * @throws IOException in caso di errore durante la navigazione
      */
 
     @FXML
@@ -118,6 +109,12 @@ public class ProfilePageClientController extends ProfilePageRistController {
         super.goTo(event,"ristorantiPrefClient.fxml");
     }
 
+    /**
+     * Naviga alla pagina delle prenotazioni del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante prenotazioni
+     * @throws IOException in caso di errore durante la navigazione
+     */
     @FXML
     protected void onPrenotazioniClick(ActionEvent event) throws IOException {
         SessionManager.counter = 0;
@@ -125,6 +122,12 @@ public class ProfilePageClientController extends ProfilePageRistController {
         super.goTo(event, "prenotazioniClient.fxml");
     }
 
+    /**
+     * Naviga alla pagina delle recensioni scritte dal cliente.
+     *
+     * @param event evento generato dal clic sul pulsante recensioni
+     * @throws IOException in caso di errore durante la navigazione
+     */
     @FXML
     protected void onRecensioniClick(ActionEvent event) throws IOException {
         SessionManager.counter = 0;

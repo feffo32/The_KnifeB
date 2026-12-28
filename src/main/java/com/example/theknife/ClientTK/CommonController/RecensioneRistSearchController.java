@@ -32,12 +32,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Controller della schermata di visualizzazione delle recensioni dei ristoranti dalla ricerca/preferiti.
- * <p>
- * Solo gli utenti loggati con ruolo {@code Cliente} possono aggiungere, modificare o eliminare
- * le proprie recensioni tramite {@code ClienteInterface}; Guest e Ristoratori visualizzano le recensioni
- * in sola lettura. Un cliente può inserire al massimo una recensione per ogni ristorante.
- * </p>
+ * Controller della schermata di visualizzazione delle recensioni di un ristorante
+ * accessibile da ricerca o preferiti.
+ * Solo gli utenti loggati con ruolo {@code Cliente} possono inserire, modificare o eliminare
+ * le proprie recensioni (al massimo una per ristorante); per gli utenti Guest
+ * l'autore viene mostrato in forma anonima ({@code user_anonimo}).
  */
 public class RecensioneRistSearchController extends RecensioniRistController {
 
@@ -63,6 +62,10 @@ public class RecensioneRistSearchController extends RecensioniRistController {
 
     private RecensioneRistSearchController mainController;
 
+    /**
+     * Inizializza la schermata mostrando il form di inserimento recensione solo per i clienti
+     * autenticati e caricando l'elenco delle recensioni del ristorante selezionato.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -124,6 +127,11 @@ public class RecensioneRistSearchController extends RecensioniRistController {
         printListRec();
     }
 
+    /**
+     * Visualizza nella {@code ListView} tutte le recensioni del ristorante selezionato,
+     * oscurando lo username per gli utenti non autenticati e abilitando modifica/eliminazione
+     * sulle sole recensioni del cliente loggato.
+     */
     @Override
     public void printListRec() {
         try {
@@ -280,6 +288,13 @@ public class RecensioneRistSearchController extends RecensioniRistController {
         }
     }
 
+    /**
+     * Torna alla schermata di provenienza (pagina iniziale, dashboard o preferiti)
+     * in base allo stato di navigazione salvato in {@link SessionManager}.
+     *
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata di destinazione non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
@@ -301,11 +316,21 @@ public class RecensioneRistSearchController extends RecensioniRistController {
         }
     }
 
+    /**
+     * Chiude l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Apre la finestra popup modale per modificare la recensione selezionata in sessione.
+     *
+     * @param title titolo della finestra popup
+     */
     @Override
     public void openPopup(String title) {
         try {
@@ -329,6 +354,11 @@ public class RecensioneRistSearchController extends RecensioniRistController {
         }
     }
 
+    /**
+     * Imposta il riferimento al controller principale delle recensioni.
+     *
+     * @param controller istanza del controller principale
+     */
     public void setMainController(RecensioneRistSearchController controller) {
         this.mainController = controller;
     }
