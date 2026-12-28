@@ -24,14 +24,12 @@ import java.time.LocalDate;
 import static com.example.theknife.ClientTK.Servizi.InputValidator.handleInput;
 
 /**
- * Controller per la gestione del popup di modifica delle informazioni del profilo utente (ristoratore).
- * <p>
- * Il comportamento della finestra varia dinamicamente in base al valore della variabile
- * {@code SessionManager.idScelta}, che determina quale attributo dell’utente modificare.
- * Supporta modifiche a: nome, cognome, email, username, password, indirizzo, data di nascita, telefono e stato.
- * </p>
+ * Controller per il popup di modifica dei dati del profilo utente (condiviso tra Cliente e Ristoratore).
+ * Adatta dinamicamente i campi mostrati in base a {@link SessionManager#idScelta}, supportando
+ * la modifica di nome, cognome, email, username, password, indirizzo, data di nascita, telefono e località.
  */
 public class PopUpProfController {
+    /** Servizio per l'aggiornamento e la verifica dei dati utente. */
     protected UtenteInterface utenteService = RMIClient.getUtenteService();
 
     private Utente uteLoggato = SessionManager.getInstance().getUtenteLoggato();
@@ -44,27 +42,27 @@ public class PopUpProfController {
     @FXML
     private Button okButton;
 
-    /** Campo di testo principale per l’inserimento della nuova informazione. */
+    /** Campo di testo principale per l'inserimento della nuova informazione. */
     @FXML
     private TextField txt1;
 
-    /** Secondo campo di testo (usato ad esempio per la nuova password o conferma password). */
+    /** Secondo campo di testo usato per l'inserimento della nuova password. */
     @FXML
     private TextField txt2;
 
-    /** Componente per la selezione della data, usata per la data di nascita. */
+    /** Componente per la selezione della data di nascita. */
     @FXML
     private DatePicker date1;
 
-    /** Username corrente dell’utente, recuperato dalla sessione. */
+    /** Username corrente dell'utente recuperato dalla sessione. */
     public String username = SessionManager.getInstance().getUsername();
     //SERVE PER AGGIORNARE LA PAGINA DI STAMPA DOPO MODIFICA DEL POP UP
     /** Controller principale associato alla pagina del profilo per aggiornare la UI dopo la modifica. */
     private ProfilePageRistController mainController;
 
     /**
-     * Metodo inizializzatore che adatta dinamicamente l’interfaccia del popup
-     * in base al tipo di informazione da modificare (nome, cognome, email, ecc.).
+     * Inizializza il popup adattando dinamicamente in base a cosa vuoi modificare dei parametri del profilo utente:
+     * etichette, campi e validazioni al campo del profilo selezionato da modificare, precompilando il valore corrente.
      */
     public void initialize() {
         switch (SessionManager.idScelta) {
@@ -440,10 +438,10 @@ public class PopUpProfController {
     }
 
     /**
-     * Chiude il popup e aggiorna la schermata principale del profilo.
+     * Chiude il popup dopo il salvataggio e aggiorna la schermata del profilo chiamante.
      *
-     * @param event Evento di chiusura (click su OK).
-     * @throws IOException in caso di errore durante la chiusura.
+     * @param event evento di chiusura generato dal clic su OK
+     * @throws IOException in caso di errore durante l'aggiornamento o la chiusura
      */
     public void handleClose(ActionEvent event) throws IOException {
         // Chiude la finestra corrente
@@ -460,20 +458,19 @@ public class PopUpProfController {
     }
 
     /**
-     * Imposta il controller principale per permettere l’aggiornamento del profilo
-     * dopo l’eventuale modifica da popup.
+     * Imposta il controller principale del profilo da aggiornare al termine della modifica.
      *
-     * @param controller Istanza di {@link ProfilePageRistController}.
+     * @param controller istanza di {@link ProfilePageRistController}
      */
     public void setMainController(ProfilePageRistController controller) {
         this.mainController = controller;
     }
 
     /**
-     * Chiude il popup senza apportare modifiche.
+     * Chiude il popup senza applicare modifiche.
      *
-     * @param event Evento di chiusura (click su Annulla).
-     * @throws IOException in caso di errore durante la chiusura.
+     * @param event evento di chiusura generato dal clic su Annulla
+     * @throws IOException in caso di errore durante la chiusura
      */
     public void handleCloseAnnulla(ActionEvent event) throws IOException {
         // Chiude la finestra corrente

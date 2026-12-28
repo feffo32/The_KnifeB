@@ -1,6 +1,6 @@
 package com.example.theknife.ClientTK.Ristoratore;
 
-import com.example.theknife.ClientTK.Cliente.PopUpPrenotazioneController;
+import com.example.theknife.ClientTK.CommonController.PopUpPrenotazioneController;
 import com.example.theknife.ClientTK.Servizi.InputValidator;
 import com.example.theknife.ClientTK.Servizi.RMIClient;
 import com.example.theknife.ClientTK.Servizi.SessionManager;
@@ -231,7 +231,7 @@ public class PrenotazioniRistController extends DashBoardRistController {
         try {
             session.setPrenotazioneSelezionata(p);
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/example/theknife/ClientTK/Cliente/popUpPrenotazione.fxml"));
+                    getClass().getResource("/com/example/theknife/ClientTK/Common/popUpPrenotazione.fxml"));
             Parent root = loader.load();
 
             PopUpPrenotazioneController controller = loader.getController();

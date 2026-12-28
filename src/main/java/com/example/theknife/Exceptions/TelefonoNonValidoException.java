@@ -1,22 +1,15 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata lanciata quando viene fornito un numero di telefono non valido
- * durante operazioni come registrazione, modifica del profilo o inserimento dati.
- *
- * <p>Questa eccezione estende {@link RuntimeException}, quindi non è obbligatorio
- * gestirla esplicitamente con un blocco {@code try-catch}, rendendola adatta
- * per applicazioni con gestione centralizzata degli errori.</p>
- *
- * <p>È utile quando si vuole fornire un feedback specifico all'utente
- * riguardo l'inserimento di un numero di telefono malformato o non conforme
- * a un formato atteso.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando il numero di telefono
+ * inserito (per utente, ristorante o prenotazione) non rispetta il formato internazionale
+ * richiesto ({@code +} seguito da prefisso e numero, massimo 20 caratteri).
  */
 public class TelefonoNonValidoException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code TelefonoNonValidoException}
-     * con il messaggio di errore specificato.
+     * Crea una nuova istanza di {@code TelefonoNonValidoException} con il messaggio specificato.
      *
-     * @param message Messaggio che descrive il motivo dell'errore.
+     * @param message messaggio descrittivo dell'errore
      */
     public TelefonoNonValidoException(String message) {
         super(message);

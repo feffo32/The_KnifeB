@@ -1,18 +1,14 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata che segnala un'email non valida inserita dall'utente.
- *
- * <p>Questa eccezione può essere lanciata durante la fase di registrazione o modifica
- * del profilo utente, quando il formato dell'indirizzo email fornito non rispetta
- * i criteri sintattici richiesti.</p>
- *
- * <p>Estende {@link RuntimeException}, quindi è un'eccezione non controllata.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando l'indirizzo email
+ * inserito per un utente o un ristorante non rispetta il formato sintattico richiesto.
  */
 public class MailNonValidaException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code MailNonValidaException} con il messaggio specificato.
+     * Crea una nuova istanza di {@code MailNonValidaException} con il messaggio specificato.
      *
-     * @param message Messaggio descrittivo dell'errore.
+     * @param message messaggio descrittivo dell'errore
      */
     public MailNonValidaException(String message) {
         super(message);

@@ -1,20 +1,14 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata che viene lanciata quando la vecchia password fornita
- * da un utente non corrisponde a quella attualmente registrata nel sistema.
- *
- * <p>Questa eccezione viene solitamente utilizzata durante il processo di cambio
- * password, per evitare che l'utente imposti una nuova password senza aver
- * confermato correttamente quella attuale.</p>
- *
- * <p>Estende {@link RuntimeException} per permettere la propagazione non controllata
- * nei flussi in cui non si vuole forzare la gestione con blocchi try-catch.</p>
+ * Eccezione non controllata lanciata durante la modifica della password nel profilo utente
+ * quando la vecchia password inserita non corrisponde a quella attualmente registrata.
  */
 public class VecchiaPasswordException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione con un messaggio personalizzato.
+     * Crea una nuova istanza di {@code VecchiaPasswordException} con il messaggio specificato.
      *
-     * @param message Il messaggio di errore che descrive la causa dell'eccezione.
+     * @param message messaggio descrittivo dell'errore
      */
     public VecchiaPasswordException(String message) {
         super(message);

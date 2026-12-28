@@ -14,7 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 /**
- * Controller per la finestra popup di modifica recensione lato Cliente tramite RMI.
+ * Controller per la finestra popup di modifica recensione lato Cliente.
  */
 public class PopUpModificaRecController extends RecensioneRistSearchController {
 
@@ -41,6 +41,10 @@ public class PopUpModificaRecController extends RecensioneRistSearchController {
     /** Riferimento al controller principale da aggiornare al termine della modifica. */
     private RecensioneRistSearchController mainController;
 
+    /**
+     * Inizializza il popup precompilando il commento e la valutazione correnti della recensione
+     * selezionata e configurando l'invio delle modifiche.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -81,6 +85,12 @@ public class PopUpModificaRecController extends RecensioneRistSearchController {
         });
     }
 
+    /**
+     * Chiude il popup dopo il salvataggio, pulisce la recensione selezionata in sessione
+     * e aggiorna l'elenco delle recensioni nel controller chiamante.
+     *
+     * @param event evento generato dal clic sul pulsante di conferma
+     */
     public void handleClose(ActionEvent event) {
         SessionManager.idScelta = 0;
         SessionManager.getInstance().setRecensioneSelezionata(null);
@@ -92,11 +102,21 @@ public class PopUpModificaRecController extends RecensioneRistSearchController {
         stage.close();
     }
 
+    /**
+     * Imposta il controller principale delle recensioni da aggiornare al termine della modifica.
+     *
+     * @param controller controller della schermata recensioni
+     */
     @Override
     public void setMainController(RecensioneRistSearchController controller) {
         this.mainController = controller;
     }
 
+    /**
+     * Chiude il popup senza salvare modifiche e pulisce la recensione selezionata in sessione.
+     *
+     * @param event evento generato dal clic sul pulsante annulla
+     */
     public void handleCloseAnnulla(ActionEvent event) {
         SessionManager.idScelta = 0;
         SessionManager.getInstance().setRecensioneSelezionata(null);

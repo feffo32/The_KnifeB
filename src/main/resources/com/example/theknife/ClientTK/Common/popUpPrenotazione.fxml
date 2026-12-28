@@ -9,7 +9,7 @@
 
 <VBox styleClass="root" alignment="CENTER" fillWidth="true"
       xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.example.theknife.ClientTK.Cliente.PopUpPrenotazioneController">
+      fx:controller="com.example.theknife.ClientTK.CommonController.PopUpPrenotazioneController">
     <stylesheets>
         <URL value="@/com/example/theknife/style.css"/>
     </stylesheets>

@@ -1,18 +1,14 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata che segnala l'assenza di un input obbligatorio da parte dell'utente.
- *
- * <p>Questa eccezione può essere lanciata nei casi in cui un campo richiesto (come nome, email, ecc.)
- * venga lasciato vuoto o non venga compilato correttamente durante operazioni come registrazione,
- * modifica del profilo o inserimento di un ristorante.</p>
- *
- * <p>Estende {@link RuntimeException}, quindi è un'eccezione non controllata.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando un campo obbligatorio
+ * (relativo a utente, ristorante, recensione o prenotazione) risulta nullo o vuoto.
  */
 public class InputMancanteException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code InputMancanteException} con il messaggio specificato.
+     * Crea una nuova istanza di {@code InputMancanteException} con il messaggio specificato.
      *
-     * @param message Messaggio descrittivo dell'errore.
+     * @param message messaggio descrittivo dell'errore
      */
     public InputMancanteException(String message) {
         super(message);

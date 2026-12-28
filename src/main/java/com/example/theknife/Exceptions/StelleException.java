@@ -1,20 +1,15 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata lanciata quando il numero di stelle di un ristorante
- * inserito o modificato non è valido.
- *
- * <p>Questa eccezione può essere utilizzata per segnalare condizioni in cui il valore
- * delle stelle supera i limiti consentiti (es. da 0 a 3), è negativo, non numerico
- * o non coerente con la logica dell'applicazione.</p>
- *
- * <p>Estende {@link RuntimeException}, pertanto può essere lanciata senza
- * necessità di dichiarazione o gestione obbligatoria con blocchi {@code try-catch}.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando il numero di stelle
+ * di un ristorante o la valutazione di una recensione non rientra nell'intervallo
+ * consentito (intero da 1 a 5).
  */
 public class StelleException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code StelleException} con il messaggio specificato.
+     * Crea una nuova istanza di {@code StelleException} con il messaggio specificato.
      *
-     * @param message Messaggio descrittivo dell'errore relativo al numero di stelle.
+     * @param message messaggio descrittivo dell'errore
      */
     public StelleException(String message) {
         super(message);

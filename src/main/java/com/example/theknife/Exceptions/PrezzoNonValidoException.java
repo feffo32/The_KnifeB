@@ -1,23 +1,15 @@
 package com.example.theknife.Exceptions;
+
 /**
- * Eccezione personalizzata lanciata quando il prezzo inserito per un ristorante
- * non rispetta i criteri di validazione definiti dall'applicazione.
- *
- * <p>Ad esempio, può essere utilizzata nei seguenti casi:</p>
- * <ul>
- *   <li>Prezzo vuoto o nullo</li>
- *   <li>Prezzo con simboli non consentiti</li>
- *   <li>Prezzo diverso da uno tra: €, €€, €€€, €€€€</li>
- * </ul>
- *
- * <p>Questa eccezione estende {@link RuntimeException}, pertanto può essere lanciata
- * senza essere obbligatoriamente dichiarata o gestita tramite blocchi {@code try-catch}.</p>
+ * Eccezione non controllata lanciata in fase di validazione quando la fascia di prezzo
+ * inserita per un ristorante non rientra nei formati ammessi ({@code €}, {@code €€},
+ * {@code €€€}, {@code €€€€}).
  */
 public class PrezzoNonValidoException extends RuntimeException {
     /**
-     * Costruisce una nuova eccezione {@code PrezzoNonValidoException} con un messaggio personalizzato.
+     * Crea una nuova istanza di {@code PrezzoNonValidoException} con il messaggio specificato.
      *
-     * @param message Messaggio descrittivo dell'errore di validazione del prezzo.
+     * @param message messaggio descrittivo dell'errore
      */
     public PrezzoNonValidoException(String message) {
         super(message);

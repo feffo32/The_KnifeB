@@ -28,41 +28,58 @@ import java.util.*;
 
 /**
  * Controller della schermata iniziale dell'applicazione.
- * Si occupa dell'inizializzazione dell'interfaccia, della gestione dei filtri e della ricerca dei ristoranti tramite RMI.
+ * Si occupa dell'inizializzazione dell'interfaccia, della gestione dei filtri e della ricerca dei ristoranti.
  */
 public class StartPageController {
 
+    /** Servizio RMI per la ricerca ristoranti e la gestione dei preferiti. */
     protected UtenteInterface uteService = RMIClient.getUtenteService();
 
+    /** Opzioni disponibili per il filtro della tipologia di cucina. */
     protected static List<String> TIPI_CUCINA = List.of("Tutti","Mediterranea", "Italiana", "Giapponese",
             "Francese", "Cinese", "Messicana", "Indiana",
             "Pizzeria", "Di carne", "Di pesce", "Trattoria");
 
+    /** Opzioni disponibili per il filtro della fascia di prezzo. */
     protected static List<String> TIPI_PREZZI = List.of("Tutti","€", "€€","€€€","€€€€");
 
+    /** Opzioni disponibili per il filtro del servizio di delivery. */
     protected static final List<String> TIPI_DELIVERY = List.of("Tutti", "Delivery", "No delivery");
 
+    /** Opzioni disponibili per il filtro della prenotazione online. */
     protected static final List<String> TIPI_BOOKING = List.of("Tutti", "Booking", "No booking online");
 
+    /** Opzioni disponibili per il filtro sulla valutazione media minima in stelle. */
     protected static final List<String> TIPI_STELLE = List.of("Tutte", "1+ stella", "2+ stelle", "3+ stelle", "4+ stelle", "5 stelle");
 
     @FXML
     private ListView<Ristorante> listaRistLabel;
+    /** Campo di testo per la ricerca per luogo o nome del ristorante. */
     @FXML
     protected TextField cityField;
+    /** Selettore del filtro per tipologia di cucina. */
     @FXML
     protected ComboBox<String> cuisineBox;
+    /** Selettore del filtro per fascia di prezzo. */
     @FXML
     protected ComboBox<String> priceBox;
+    /** Selettore del filtro per servizio delivery. */
     @FXML
     protected ComboBox<String> deliveryBox;
+    /** Selettore del filtro per prenotazione online. */
     @FXML
     protected ComboBox<String> bookingBox;
+    /** Selettore del filtro per valutazione media minima. */
     @FXML
     protected ComboBox<String> starsBox;
+    /** Pulsante per avviare la ricerca dei ristoranti. */
     @FXML
     protected Button searchButton;
 
+    /**
+     * Inizializza la pagina iniziale configurando l'icona di ricerca, i filtri disponibili
+     * e caricando i risultati filtrati precedenti oppure la classifica Top 10.
+     */
     @FXML
     private void initialize() {
         // Icona lente di ingrandimento
@@ -109,8 +126,10 @@ public class StartPageController {
     }
 
     /**
-     * Recupera via RMI e visualizza nella ListView i 10 ristoranti migliori.
-     * Mantiene la firma a 2 parametri per compatibilità con le dashboard figlie.
+     * Visualizza nella {@code ListView} i 10 ristoranti con la valutazione media più alta.
+     *
+     * @param pagDettagli percorso FXML della schermata dettagli ristorante
+     * @param pagRecensioni percorso FXML della schermata recensioni ristorante
      */
     public void printListRistTop10(String pagDettagli, String pagRecensioni) {
         try {
@@ -127,9 +146,11 @@ public class StartPageController {
     }
 
     /**
-     * Recupera via RMI e visualizza nella ListView i ristoranti vicini all'indirizzo e alla città
-     * salvati nel profilo dell'utente loggato, seguendo lo stesso criterio di cercaRistorante().
-     * Se l'indirizzo completo non produce risultati, effettua un fallback sulla sola città del profilo.
+     * Visualizza nella {@code ListView} i ristoranti vicini al domicilio
+     * dell'utente loggato, effettuando un fallback sulla sola città o sulla Top 10 se necessario.
+     *
+     * @param pagDettagli percorso FXML della schermata dettagli ristorante
+     * @param pagRecensioni percorso FXML della schermata recensioni ristorante
      */
     public void printListRistVicini(String pagDettagli, String pagRecensioni) {
         try {
@@ -166,6 +187,12 @@ public class StartPageController {
         }
     }
 
+    /**
+     * Compone la stringa completa del domicilio dell'utente concatenando via, civico, CAP, città e stato.
+     *
+     * @param u utente di cui comporre il domicilio
+     * @return stringa dell'indirizzo formattato, oppure stringa vuota se non valorizzato
+     */
     private String componiDomicilioUtente(Utente u) {
         StringBuilder sb = new StringBuilder();
         if (u.getIndirizzo() != null && !u.getIndirizzo().isBlank()) {
@@ -191,7 +218,10 @@ public class StartPageController {
     }
 
     /**
-     * Popola la ListView con i ristoranti filtrati ottenuti tramite RMI.
+     * Popola la {@code ListView} con i ristoranti ottenuti applicando i filtri di ricerca.
+     *
+     * @param pagDettagli percorso FXML della schermata dettagli ristorante
+     * @param pagRecensioni percorso FXML della schermata recensioni ristorante
      */
     public void printListRist(String pagDettagli, String pagRecensioni) {
         try {
@@ -207,7 +237,13 @@ public class StartPageController {
     }
 
     /**
-     * Metodo helper comune per evitare di duplicare la CellFactory tra Top 10 e ricerca filtrata.
+     * Popola la {@code ListView} con i ristoranti forniti configurando celle, icone,
+     * pulsante preferiti per gli utenti autenticati e navigazione verso dettagli e recensioni.
+     *
+     * @param ristoranti elenco dei ristoranti da visualizzare
+     * @param pagDettagli percorso FXML della schermata dettagli ristorante
+     * @param pagRecensioni percorso FXML della schermata recensioni ristorante
+     * @param salvaContatori {@code true} per preservare i filtri di ricerca al ritorno dalla schermata di destinazione
      */
     private void popolaListaRistoranti(List<Ristorante> ristoranti, String pagDettagli, String pagRecensioni, boolean salvaContatori) {
         if (ristoranti == null) {
@@ -371,11 +407,25 @@ public class StartPageController {
         });
     }
 
+    /**
+     * Naviga alla schermata di login e registrazione.
+     *
+     * @param event evento generato dal clic sul pulsante di accesso
+     * @throws IOException se la schermata di login non può essere caricata
+     */
     @FXML
     private void goToLogin(ActionEvent event) throws IOException {
         goTo(event, "/com/example/theknife/ClientTK/Common/loginPage.fxml");
     }
 
+    /**
+     * Carica e visualizza una nuova schermata FXML nella finestra corrente, con parametri generalizzati
+     * in modo da poter riutilizzare il metodo su tutta l'applicazione.
+     *
+     * @param event evento che ha attivato la navigazione
+     * @param location percorso della risorsa FXML di destinazione
+     * @throws IOException in caso di errore nel caricamento del file FXML
+     */
     @FXML
     public void goTo(ActionEvent event, String location) throws IOException {
         try {
@@ -399,6 +449,11 @@ public class StartPageController {
         }
     }
 
+    /**
+     * Chiude l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dalla richiesta di chiusura
+     */
     @FXML
     public void closeProgram(ActionEvent event) {
         if (InputValidator.confermaAzione(
@@ -409,6 +464,9 @@ public class StartPageController {
         }
     }
 
+    /**
+     * Azzera il contatore di ripristino ed esegue una nuova ricerca dei ristoranti con i filtri selezionati.
+     */
     @FXML
     private void onSearchClicked() {
         SessionManager.counter = 0;
@@ -418,6 +476,13 @@ public class StartPageController {
         );
     }
 
+    /**
+     * Raccoglie i filtri selezionati nella barra di ricerca (oppure li ripristina da sessione)
+     * ed esegue la ricerca dei ristoranti.
+     *
+     * @return lista dei ristoranti che soddisfano i criteri di ricerca
+     * @throws RemoteException in caso di errore di comunicazione con il server RMI
+     */
     @FXML
     public List<Ristorante> cercaRist() throws RemoteException {
         String city = cityField.getText() != null ? cityField.getText().trim() : "";
@@ -477,7 +542,10 @@ public class StartPageController {
     }
 
     /**
-     * Converte l'etichetta selezionata nella ComboBox delle stelle nella soglia minima numerica.
+     * Converte l'etichetta selezionata nella {@code ComboBox} delle stelle nella soglia minima numerica.
+     *
+     * @param valore etichetta selezionata (es. {@code "3+ stelle"} o {@code "Tutte"})
+     * @return soglia minima di valutazione, oppure {@code null} se non impostata
      */
     protected static Double parseMediaStelle(String valore) {
         if (valore == null || valore.isBlank() || "Tutte".equals(valore)) {
@@ -494,7 +562,10 @@ public class StartPageController {
     }
 
     /**
-     * Converte una soglia numerica di media stelle nell'etichetta corrispondente della ComboBox.
+     * Converte una soglia numerica di media stelle nell'etichetta corrispondente della {@code ComboBox}.
+     *
+     * @param mediaStelle soglia minima numerica
+     * @return etichetta testuale corrispondente, oppure {@code null} se non valida
      */
     protected static String formatMediaStelle(Double mediaStelle) {
         if (mediaStelle == null) {

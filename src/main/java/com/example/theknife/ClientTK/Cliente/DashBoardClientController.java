@@ -13,41 +13,29 @@ import java.io.IOException;
 
 /**
  * Controller per la dashboard del cliente.
- * Estende {@link LoginPageController} e gestisce l'interfaccia grafica per la ricerca
- * dei ristoranti secondo filtri specifici (città, cucina, prezzo, delivery, prenotazione),
- * nonché la navigazione tra le diverse schermate dell'applicazione.
+ * Estende {@link LoginPageController} e gestisce la ricerca dei ristoranti tramite filtri
+ * (luogo/nome, cucina, fascia di prezzo, delivery, prenotazione online e media stelle),
+ * la visualizzazione dei ristoranti vicini al domicilio e la navigazione tra le schermate cliente.
  */
 public class DashBoardClientController extends LoginPageController {
 
-    /**
-     * Istanza del gestore di sessione per accedere ai dati dell'utente loggato.
-     */
+    /** Istanza del SessionManager per accedere ai dati dell'utente loggato. */
     SessionManager session = SessionManager.getInstance();
 
-    /**
-     * Nome utente attualmente loggato.
-     */
+    /** Nome utente attualmente loggato. */
     private final String user = session.getUsername();
 
-    /**
-     * ID dell'utente attualmente loggato.
-     */
+    /** ID dell'utente attualmente loggato. */
     private final int id = session.getUserId();
 
-    /**
-     * Ruolo dell'utente attualmente loggato.
-     */
+    /** Ruolo dell'utente attualmente loggato. */
     private final String ruolo = session.getRuolo();
 
     /**
-     * Gestisce il logout dell'utente:
-     * <ul>
-     *     <li>Elimina i dati salvati nella sessione</li>
-     *     <li>Reimposta i contatori</li>
-     *     <li>Effettua il redirect alla pagina di login</li>
-     * </ul>
+     * Gestisce il logout dell'utente previa finestra di conferma:
+     * svuota la sessione, azzera i contatori di ricerca e torna alla schermata di login.
      *
-     * @param event l'evento generato dal pulsante di logout
+     * @param event evento generato dal clic sul pulsante di logout
      */
     public void handleLogOut(ActionEvent event) {
         if (!InputValidator.confermaAzione(
@@ -67,9 +55,9 @@ public class DashBoardClientController extends LoginPageController {
     }
 
     /**
-     * Chiude in modo sicuro l'applicazione.
+     * Chiude l'applicazione previa finestra di conferma.
      *
-     * @param event l'evento generato dalla richiesta di chiusura
+     * @param event evento generato dalla richiesta di chiusura
      */
     @Override
     public void closeProgram(ActionEvent event) {
@@ -77,13 +65,8 @@ public class DashBoardClientController extends LoginPageController {
     }
 
     /**
-     * Inizializza la dashboard cliente:
-     * <ul>
-     *     <li>Imposta i filtri disponibili (cucina, prezzo, delivery, prenotazione)</li>
-     *     <li>Configura l’icona del pulsante di ricerca</li>
-     *     <li>Ripristina eventuali filtri salvati se si torna indietro</li>
-     *     <li>Mostra i risultati filtrati o la top 10 iniziale</li>
-     * </ul>
+     * Inizializza la dashboard cliente configurando i filtri di ricerca e l'icona del pulsante,
+     * ripristinando eventuali filtri salvati oppure caricando i ristoranti vicini al domicilio dell'utente.
      */
     @FXML
     public void initialize() {
@@ -136,7 +119,7 @@ public class DashBoardClientController extends LoginPageController {
     }
 
     /**
-     * Esegue la ricerca dei ristoranti applicando i filtri selezionati.
+     * Esegue la ricerca al click/invio sulla barra di ricerca dei ristoranti applicando i filtri selezionati.
      */
     @FXML
     private void onSearchClicked() {
@@ -151,8 +134,8 @@ public class DashBoardClientController extends LoginPageController {
     /**
      * Naviga alla pagina del profilo del cliente.
      *
-     * @param event l'evento generato dal click sul pulsante profilo
-     * @throws IOException se la pagina non può essere caricata
+     * @param event evento generato dal clic sul pulsante profilo
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     protected void onProfileClick(ActionEvent event) throws IOException {
@@ -162,10 +145,10 @@ public class DashBoardClientController extends LoginPageController {
     }
 
     /**
-     * Naviga alla lista dei ristoranti per il cliente.
+     * Naviga alla pagina dei ristoranti preferiti del cliente.
      *
-     * @param event l'evento generato dal click sul pulsante ristoranti
-     * @throws IOException se la pagina non può essere caricata
+     * @param event evento generato dal clic sul pulsante preferiti
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     protected void onRistorantiClick(ActionEvent event) throws IOException {
@@ -175,10 +158,10 @@ public class DashBoardClientController extends LoginPageController {
     }
 
     /**
-     * Torna alla dashboard cliente.
+     * Torna alla dashboard principale del cliente azzerando i contatori di ricerca.
      *
-     * @param event l'evento generato dal click sul pulsante di ritorno
-     * @throws IOException se la pagina non può essere caricata
+     * @param event evento generato dal clic sul pulsante indietro
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     protected void goBack(ActionEvent event) throws IOException {
@@ -187,6 +170,12 @@ public class DashBoardClientController extends LoginPageController {
         super.goTo(event, "dashBoardClient.fxml");
     }
 
+    /**
+     * Naviga alla pagina delle prenotazioni del cliente.
+     *
+     * @param event evento generato dal clic sul pulsante prenotazioni
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     protected void onPrenotazioniClick(ActionEvent event) throws IOException {
         SessionManager.counter = 0;
@@ -194,6 +183,12 @@ public class DashBoardClientController extends LoginPageController {
         goTo(event, "prenotazioniClient.fxml");
     }
 
+    /**
+     * Naviga alla pagina delle recensioni scritte dal cliente.
+     *
+     * @param event evento generato dal clic sul pulsante recensioni
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     protected void onRecensioniClick(ActionEvent event) throws IOException {
         SessionManager.counter = 0;
