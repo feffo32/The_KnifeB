@@ -12,19 +12,40 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.10.2</junit.version>
+    <javafx.version>23.0.2</javafx.version>
+    <!-- Architettura macOS inclusa in ClientTK.jar: mac-aarch64 (Apple Silicon M1-M4) oppure mac (Intel x64) -->
+    <javafx.mac.classifier>mac-aarch64</javafx.mac.classifier>
   </properties>
 
   <dependencies>
-    <!-- JavaFX -->
+    <!-- JavaFX (API comuni + librerie native Windows, Linux e macOS) -->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
-      <version>17.0.6</version>
+      <version>${javafx.version}</version>
     </dependency>
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
-      <version>17.0.6</version>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-graphics</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>win</classifier>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-graphics</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>linux</classifier>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-graphics</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>${javafx.mac.classifier}</classifier>
     </dependency>
     <!-- Postgresql -->
     <dependency>
@@ -107,24 +128,95 @@
         </configuration>
       </plugin>
 
-      <!-- Fat Jar -->
+      <!-- Generazione dei due JAR eseguibili separati in bin/ (ServerTK.jar e ClientTK.jar) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.4.1</version>
+        <version>3.6.0</version>
         <executions>
+          <!-- Server eseguibile (senza JavaFX) -->
           <execution>
+            <id>build-server</id>
             <phase>package</phase>
             <goals>
               <goal>shade</goal>
             </goals>
             <configuration>
               <createDependencyReducedPom>false</createDependencyReducedPom>
-              <finalName>the_knife-fat</finalName>
+              <outputFile>${project.basedir}/bin/ServerTK.jar</outputFile>
+              <artifactSet>
+                <excludes>
+                  <exclude>org.openjfx:*</exclude>
+                </excludes>
+              </artifactSet>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>module-info.class</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+                <filter>
+                  <artifact>com.example:the_knife</artifact>
+                  <excludes>
+                    <exclude>com/example/theknife/ClientTK/**</exclude>
+                    <exclude>com/example/theknife/icone/**</exclude>
+                    <exclude>com/example/theknife/style.css</exclude>
+                  </excludes>
+                </filter>
+              </filters>
               <transformers>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>com.example.theknife.ClientTK.ClientMain</mainClass>
+                  <mainClass>com.example.theknife.ServerTK.ServerMain</mainClass>
                 </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+              </transformers>
+            </configuration>
+          </execution>
+
+          <!-- Client eseguibile multipiattaforma (Windows, Linux, macOS) -->
+          <execution>
+            <id>build-client</id>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <outputFile>${project.basedir}/bin/ClientTK.jar</outputFile>
+              <artifactSet>
+                <excludes>
+                  <exclude>org.postgresql:*</exclude>
+                  <exclude>com.fasterxml.jackson.core:*</exclude>
+                </excludes>
+              </artifactSet>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>module-info.class</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+                <filter>
+                  <artifact>com.example:the_knife</artifact>
+                  <excludes>
+                    <exclude>com/example/theknife/ServerTK/**</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>com.example.theknife.ClientTK.ClientLauncher</mainClass>
+                </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
               </transformers>
             </configuration>
           </execution>
