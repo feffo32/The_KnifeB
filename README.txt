@@ -9,7 +9,7 @@ Laboratorio Interdisciplinare B - Università degli Studi dell'Insubria
                   e risorse grafiche JavaFX (FXML, CSS, icone)
 - bin/: eseguibili JAR separati (ServerTK.jar e ClientTK.jar)
 - doc/: documentazione del progetto (Manuale Utente, Manuale Tecnico,
-                  diagrammi UML/ER, script SQL e JavaDoc in doc/javadoc/)
+                  diagrammi UML/ER, script SQL (in doc/sql) e JavaDoc in doc/javadoc/)
 - pom.xml : configurazione Maven (compilazione, packaging JAR e JavaDoc)
 - mvnw / mvnw.cmd : Maven Wrapper multipiattaforma (non richiede mvn nel PATH)
 - autori.txt : elenco autori (cognome, nome, matricola, sede) e link GitHub
@@ -21,7 +21,7 @@ Laboratorio Interdisciplinare B - Università degli Studi dell'Insubria
 - Java JDK 23 (o versione compatibile) con comando `java` disponibile nel PATH.
 - PostgreSQL attivo (porta predefinita 5432) con database denominato `TheKnife`
   inizializzato con le tabelle del progetto (Utente, Ristorante, Recensione,
-  Prenotazione, AddPref).
+  Prenotazione, AddPref) puoi trovare i due file 01_schema_ddl.sql e 02_popolamento_db.sql nella cartella doc/sql.
 - Connessione Internet attiva per il geocoding tramite OpenStreetMap
   Nominatim durante l'inserimento/modifica indirizzi e la ricerca per luogo.
 - Maven non è necessario a livello di sistema: è possibile utilizzare il Maven
