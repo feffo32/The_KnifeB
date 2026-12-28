@@ -1,0 +1,13 @@
+com.example.theknife.ClientTK
+com.example.theknife.ClientTK.Cliente
+com.example.theknife.ClientTK.CommonController
+com.example.theknife.ClientTK.Ristoratore
+com.example.theknife.ClientTK.Servizi
+com.example.theknife.Common.interfaces
+com.example.theknife.Common.model
+com.example.theknife.Exceptions
+com.example.theknife.ServerTK
+com.example.theknife.ServerTK.database
+com.example.theknife.ServerTK.database.dao.implDAO
+com.example.theknife.ServerTK.database.dao.interfacesDAO
+com.example.theknife.ServerTK.ImplRemoteInterface
