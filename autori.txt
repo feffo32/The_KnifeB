@@ -1,0 +1,8 @@
+Progetto: TheKnife - Laboratorio Interdisciplinare B
+
+Autori:
+- Lux Federico Maria | Matricola: 762549 | Sede: VA
+- Rollone Alessandro | Matricola: 762548 | Sede: VA
+
+Repository GitHub:
+https://github.com/feffo32/The_KnifeB
