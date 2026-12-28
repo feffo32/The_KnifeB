@@ -1,4 +1,9 @@
-
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -24,6 +29,9 @@ import java.util.regex.Pattern;
  * Controller per la gestione dell'autenticazione e della registrazione degli utenti.
  * Estende {@link StartPageController} e si occupa di validazione input, cifratura delle password
  * con BCrypt, avvio della sessione e reindirizzamento alla dashboard del ruolo corrispondente.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class LoginPageController extends StartPageController {
 

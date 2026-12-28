@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -28,6 +34,9 @@ import java.rmi.RemoteException;
 /**
  * Controller per la pagina profilo del ristoratore (e classe base per il profilo cliente).
  * Gestisce la visualizzazione, la modifica dei dati e l'eliminazione dell'account.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class ProfilePageRistController extends DashBoardRistController {
 

@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -25,6 +31,9 @@ import java.util.regex.Pattern;
  * Consente all'utente autenticato (ruolo Ristoratore) di inserire le informazioni
  * relative a un nuovo ristorante, validarle e salvarle sul database PostgreSQL.
  * </p>
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class newRestaurantController extends DashBoardRistController {
 

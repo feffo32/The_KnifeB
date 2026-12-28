@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Exceptions.PrenotaException;
@@ -15,6 +21,9 @@ import java.util.List;
  * Permette l'inserimento, la modifica e l'eliminazione di una prenotazione a un ristorante.
  * Garantisce il controllo concorrente dei posti disponibili e l'assenza di doppie prenotazioni
  * dello stesso cliente nella medesima data e fascia oraria.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class PrenotazioneDAOImpl implements PrenotazioneDAO {
     /**

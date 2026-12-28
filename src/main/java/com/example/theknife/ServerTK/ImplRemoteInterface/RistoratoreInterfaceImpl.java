@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK.ImplRemoteInterface;
 
 import com.example.theknife.Exceptions.DeleteException;
@@ -22,6 +28,9 @@ import java.util.List;
  * Implementazione remota del servizio dedicato ai ristoratori ({@link RistoratoreInterface}).
  * Estende le funzionalità base utente con la gestione dei propri ristoranti,
  * delle risposte alle recensioni e della consultazione delle prenotazioni ricevute, tramite i metodi delle classi DAO.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class RistoratoreInterfaceImpl extends UtenteInterfaceImpl implements RistoratoreInterface {
 

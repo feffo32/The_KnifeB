@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Cliente;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -16,6 +22,9 @@ import java.io.IOException;
  * Estende {@link LoginPageController} e gestisce la ricerca dei ristoranti tramite filtri
  * (luogo/nome, cucina, fascia di prezzo, delivery, prenotazione online e media stelle),
  * la visualizzazione dei ristoranti vicini al domicilio e la navigazione tra le schermate cliente.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class DashBoardClientController extends LoginPageController {
 

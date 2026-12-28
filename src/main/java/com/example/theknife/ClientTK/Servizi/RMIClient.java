@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Servizi;
 
 import com.example.theknife.Common.interfaces.AuthInterface;
@@ -14,6 +20,9 @@ import java.rmi.registry.Registry;
  * Gestore della connessione RMI lato client.
  * Stabilisce il collegamento con il registro RMI del server e mette a disposizione
  * i riferimenti ai servizi remoti utilizzati dai controller JavaFX.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class RMIClient {
     private static AuthInterface authService;

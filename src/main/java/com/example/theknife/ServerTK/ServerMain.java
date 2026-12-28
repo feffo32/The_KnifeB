@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK;
 
 import com.example.theknife.ServerTK.ImplRemoteInterface.AuthInterfaceImpl;
@@ -17,6 +23,9 @@ import java.util.Scanner;
  * Punto di ingresso del server della piattaforma TheKnife.
  * Stabilisce la connessione iniziale al database PostgreSQL e pubblica
  * sul registro RMI i servizi remoti accessibili dai client.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class ServerMain {
     /**

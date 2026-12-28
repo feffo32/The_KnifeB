@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -27,6 +33,9 @@ import static com.example.theknife.ClientTK.Servizi.SessionManager.idRist;
  * Controller per la visualizzazione dei dettagli di un ristorante selezionato nella ricerca o nei preferiti.
  * Recupera i dati aggiornati e, se l'utente è un cliente e il ristorante
  * supporta la prenotazione online, consente l'apertura del popup di prenotazione.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class DettaglioRistSearchController extends RistorantiRistController {
 

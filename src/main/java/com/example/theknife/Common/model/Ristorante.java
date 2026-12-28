@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.Common.model;
 
 import java.io.Serializable;
@@ -6,6 +12,9 @@ import java.io.Serializable;
  * Modello serializzabile che rappresenta un ristorante,
  * completo di informazioni anagrafiche, geografiche, servizi, posti disponibili
  * e statistiche sulle recensioni.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class Ristorante implements Serializable {
     private static final long serialVersionUID = 1L;

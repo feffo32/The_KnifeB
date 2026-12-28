@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.CommonController.PopUpPrenotazioneController;
@@ -34,6 +40,9 @@ import java.util.List;
 /**
  * Controller per la visualizzazione delle prenotazioni ricevute da un ristorante lato Ristoratore.
  * Consente il filtro per giorno e fascia oraria, mostra i posti rimasti e permette la sola lettura del dettaglio.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class PrenotazioniRistController extends DashBoardRistController {
 

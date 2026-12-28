@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK.database;
 
 import java.sql.Connection;
@@ -7,6 +13,9 @@ import java.sql.SQLException;
 /**
  * Classe di utilità per la configurazione e l'apertura delle connessioni
  * al database PostgreSQL della piattaforma TheKnife.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class DBConnection {
 

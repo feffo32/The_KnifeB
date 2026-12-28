@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Cliente;
 
 
@@ -15,6 +21,9 @@ import java.io.IOException;
  * Controller della pagina profilo per la sezione Cliente.
  * Estende {@link ProfilePageRistController} per riutilizzare visualizzazione, modifica
  * ed eliminazione account tramite RMI, adattando la navigazione alle schermate cliente.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class ProfilePageClientController extends ProfilePageRistController {
 

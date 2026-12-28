@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Servizi;
 
 import com.example.theknife.Exceptions.*;
@@ -10,6 +16,9 @@ import java.util.Optional;
  * Classe di utilità per la validazione degli input lato client (dati utente,
  * ristoranti, recensioni e prenotazioni) e per la visualizzazione di finestre
  * di dialogo JavaFX ({@link Alert}) di errore, informazione e conferma.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class InputValidator {
     /**

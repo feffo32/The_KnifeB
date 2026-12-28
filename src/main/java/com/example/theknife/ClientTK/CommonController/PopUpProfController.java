@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -27,6 +33,9 @@ import static com.example.theknife.ClientTK.Servizi.InputValidator.handleInput;
  * Controller per il popup di modifica dei dati del profilo utente (condiviso tra Cliente e Ristoratore).
  * Adatta dinamicamente i campi mostrati in base a {@link SessionManager#idScelta}, supportando
  * la modifica di nome, cognome, email, username, password, indirizzo, data di nascita, telefono e località.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class PopUpProfController {
     /** Servizio per l'aggiornamento e la verifica dei dati utente. */

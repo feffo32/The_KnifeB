@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Cliente;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -15,6 +21,9 @@ import javafx.stage.Stage;
 
 /**
  * Controller per la finestra popup di modifica recensione lato Cliente.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class PopUpModificaRecController extends RecensioneRistSearchController {
 
