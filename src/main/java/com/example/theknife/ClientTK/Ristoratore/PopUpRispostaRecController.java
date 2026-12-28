@@ -18,15 +18,12 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 
 /**
- * Controller per la gestione del popup di risposta a una recensione da parte del ristoratore.
- * <p>
- * Estende {@link RecensioniRistController} per riutilizzare metodi e accesso alla sessione.
- * Permette l’inserimento e il salvataggio della risposta del ristoratore a una recensione specifica
- * associata a un ristorante.
- * </p>
+ * Controller per il popup di inserimento o modifica della risposta del ristoratore
+ * a una recensione di uno dei propri locali.
  */
 public class PopUpRispostaRecController extends RecensioniRistController {
 
+    /** Servizio remoto per il salvataggio della risposta del ristoratore. */
     protected RistoratoreInterface ristoService = RMIClient.getRistoratoreService();
 
     /** Etichetta che mostra il prompt della risposta. */
@@ -117,7 +114,6 @@ public class PopUpRispostaRecController extends RecensioniRistController {
         //Al massimo posso aggiornare la pagina rifacendo di nuovo goTo per leggere il dato nuovo
     }
 
-    //SERVE PER AGGIORNARE LA PAGINA DI STAMPA DOPO MODIFICA DEL POP UP
     /**
      * Imposta il controller padre che ha aperto il popup, per permettere l’aggiornamento
      * della vista al momento della chiusura.

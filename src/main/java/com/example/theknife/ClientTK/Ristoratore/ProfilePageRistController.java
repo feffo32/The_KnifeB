@@ -27,7 +27,7 @@ import java.rmi.RemoteException;
 
 /**
  * Controller per la pagina profilo del ristoratore (e classe base per il profilo cliente).
- * Gestisce la visualizzazione, la modifica dei dati e l'eliminazione dell'account tramite RMI.
+ * Gestisce la visualizzazione, la modifica dei dati e l'eliminazione dell'account.
  */
 public class ProfilePageRistController extends DashBoardRistController {
 
@@ -41,16 +41,29 @@ public class ProfilePageRistController extends DashBoardRistController {
 
     SessionManager session = SessionManager.getInstance();
 
+    /**
+     * Esegue il logout dell'utente corrente previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Esci
+     */
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude in modo sicuro l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Chiudi
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Inizializza la pagina profilo del ristoratore caricando i dati aggiornati dell'utente.
+     */
     @FXML
     public void initialize() {
         String currentUser = session.getUsername() != null ? session.getUsername() : "";
@@ -59,7 +72,7 @@ public class ProfilePageRistController extends DashBoardRistController {
     }
 
     /**
-     * Visualizza i dettagli dell'utente nella griglia recuperandoli dal server RMI
+     * Visualizza i dettagli dell'utente nella griglia
      * e imposta i pulsanti per la modifica e l'eliminazione dell'account.
      *
      * @param filePopUpFXML percorso al file FXML del popup di modifica
@@ -194,6 +207,13 @@ public class ProfilePageRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Chiede conferma all'utente ed elimina definitivamente il suo account,
+     * effettuando il logout e tornando alla schermata iniziale.
+     *
+     * @param event evento generato dal click sul pulsante di eliminazione
+     * @param utente utente da eliminare
+     */
     private void handleEliminaAccount(ActionEvent event, Utente utente) {
         if (InputValidator.confermaAzione(
                 "Conferma eliminazione",
@@ -210,12 +230,25 @@ public class ProfilePageRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Crea una {@link Label} con lo stile standard della schermata profilo.
+     *
+     * @param testo contenuto testuale da visualizzare
+     * @return etichetta configurata
+     */
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
         return label;
     }
 
+    /**
+     * Crea un pulsante con icona associato a un'azione specifica (modifica campo o eliminazione account).
+     *
+     * @param img icona da visualizzare nel pulsante
+     * @param handler azione da eseguire al click
+     * @return pulsante configurato
+     */
     private Button creaBottoneIcona(Image img, EventHandler<ActionEvent> handler) {
         Button btn = new Button();
         btn.getStyleClass().add("accent-button");
@@ -227,6 +260,12 @@ public class ProfilePageRistController extends DashBoardRistController {
         return btn;
     }
 
+    /**
+     * Formatta via, numero civico e CAP dell'utente in un'unica stringa.
+     *
+     * @param u utente di riferimento
+     * @return indirizzo formattato
+     */
     private String formattaIndirizzo(Utente u) {
         String via = u.getIndirizzo() != null ? u.getIndirizzo() : "";
         String civico = (u.getnCivico() != null && !u.getnCivico().isBlank()) ? " " + u.getnCivico() : "";
@@ -234,6 +273,12 @@ public class ProfilePageRistController extends DashBoardRistController {
         return (via + civico + cap).trim();
     }
 
+    /**
+     * Formatta città e stato dell'utente nel formato "Città, Stato".
+     *
+     * @param u utente di riferimento
+     * @return località formattata
+     */
     private String formattaLocalita(Utente u) {
         String citta = u.getCitta() != null ? u.getCitta().trim() : "";
         String stato = u.getStato() != null ? u.getStato().trim() : "";
@@ -243,6 +288,12 @@ public class ProfilePageRistController extends DashBoardRistController {
         return !citta.isEmpty() ? citta : stato;
     }
 
+    /**
+     * Apre la finestra popup per modificare il campo profilo selezionato.
+     *
+     * @param title titolo della finestra popup
+     * @param filePopUpFXML percorso al file FXML del popup
+     */
     public void openPopupProf(String title, String filePopUpFXML) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(filePopUpFXML));
@@ -266,12 +317,21 @@ public class ProfilePageRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Imposta il riferimento al controller principale del profilo.
+     *
+     * @param controller controller principale da associare
+     */
     public void setMainController(ProfilePageRistController controller) {
         this.mainController = controller;
     }
 
     /**
-     * Recupera l'oggetto {@link Utente} aggiornato dal server RMI e sincronizza la sessione.
+     * Recupera i dati aggiornati dell'utente dal server RMI e sincronizza la sessione locale.
+     *
+     * @return oggetto {@link Utente} aggiornato
+     * @throws RemoteException in caso di errore di comunicazione con il server
+     * @throws RiepilogoUtenteException se l'utente non risulta presente sul server
      */
     public Utente riepilogoUtente() throws RemoteException, RiepilogoUtenteException {
         Utente utente = RMIClient.getUtenteService().riepilogoUtente(session.getUserId());
@@ -281,16 +341,34 @@ public class ProfilePageRistController extends DashBoardRistController {
         return utente;
     }
 
+    /**
+     * Naviga alla schermata di inserimento di un nuovo ristorante.
+     *
+     * @param event evento generato dal click
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     public void onAddRistClick(ActionEvent event) throws IOException {
         super.onAddRistClick(event);
     }
 
+    /**
+     * Naviga alla schermata dei ristoranti gestiti dal ristoratore.
+     *
+     * @param event evento generato dal click su Miei Ristoranti
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     protected void onRistorantiClick(ActionEvent event) throws IOException {
         super.onRistorantiClick(event);
     }
 
+    /**
+     * Torna alla dashboard del ristoratore.
+     *
+     * @param event evento generato dal click su Indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     protected void goBack(ActionEvent event) throws IOException {
         super.goBack(event);

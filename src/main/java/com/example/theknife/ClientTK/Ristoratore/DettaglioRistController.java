@@ -25,7 +25,7 @@ import java.rmi.RemoteException;
 
 /**
  * Controller per la visualizzazione e modifica dei dettagli di un ristorante
- * gestito dal ristoratore attualmente loggato tramite servizi RMI.
+ * gestito dal ristoratore attualmente loggato.
  */
 public class DettaglioRistController extends RistorantiRistController {
 
@@ -37,6 +37,7 @@ public class DettaglioRistController extends RistorantiRistController {
     @FXML
     private GridPane grid;
 
+    /** Pulsante per consultare le prenotazioni ricevute dal ristorante (visibile se il booking è attivo). */
     @FXML
     private Button prenotazioniButton;
 
@@ -60,7 +61,7 @@ public class DettaglioRistController extends RistorantiRistController {
 
     /**
      * Metodo inizializzatore della vista. Carica i dettagli del ristorante selezionato
-     * via RMI e li mostra nella griglia.
+     * e li mostra nella griglia.
      */
     @FXML
     @Override
@@ -77,7 +78,7 @@ public class DettaglioRistController extends RistorantiRistController {
     }
 
     /**
-     * Recupera i dati aggiornati del ristorante selezionato via RMI e popola la griglia
+     * Recupera i dati aggiornati del ristorante selezionato e popola la griglia
      * con etichette, valori e controlli di modifica.
      */
     public void printDettagliRist() {
@@ -225,7 +226,7 @@ public class DettaglioRistController extends RistorantiRistController {
     }
 
     /**
-     * Aggiorna il campo booleano (delivery o prenotazioneOnline) sul database tramite RMI.
+     * Aggiorna il campo booleano (delivery o prenotazioneOnline) sul database.
      *
      * @param campo       "delivery" oppure "booking".
      * @param nuovoValore Il nuovo valore booleano da salvare.
@@ -270,6 +271,15 @@ public class DettaglioRistController extends RistorantiRistController {
         }
     }
 
+    /**
+     * Aggiunge una riga etichetta-valore alla griglia dei dettagli, con pulsante di modifica opzionale.
+     *
+     * @param row indice della riga corrente nella griglia
+     * @param etichetta nome del campo da mostrare
+     * @param valore valore del campo
+     * @param modifyButton pulsante di modifica, oppure {@code null} per campi in sola lettura
+     * @return indice della riga successiva
+     */
     private int addRow(int row, String etichetta, String valore, Button modifyButton) {
         Label keyLabel = new Label(etichetta);
         keyLabel.getStyleClass().add("textNormal");
@@ -289,6 +299,14 @@ public class DettaglioRistController extends RistorantiRistController {
         return row + 1;
     }
 
+    /**
+     * Crea un pulsante con icona che apre il popup di modifica per un campo specifico del ristorante.
+     *
+     * @param icona immagine da mostrare nel pulsante
+     * @param idScelta codice identificativo del campo da modificare
+     * @param popupTitle titolo della finestra popup
+     * @return pulsante configurato
+     */
     private Button createModifyButton(Image icona, int idScelta, String popupTitle) {
         Button button = new Button();
         button.getStyleClass().add("accent-button");
@@ -303,6 +321,12 @@ public class DettaglioRistController extends RistorantiRistController {
         return button;
     }
 
+    /**
+     * Compone in un'unica stringa via, numero civico e CAP del ristorante.
+     *
+     * @param rist ristorante da formattare
+     * @return indirizzo completo formattato
+     */
     private String formatIndirizzo(Ristorante rist) {
         StringBuilder sb = new StringBuilder();
         if (rist.getIndirizzo() != null && !rist.getIndirizzo().isBlank()) {
@@ -319,12 +343,21 @@ public class DettaglioRistController extends RistorantiRistController {
         return sb.toString();
     }
 
+    /**
+     * Restituisce una stringa vuota al posto di {@code null} per la visualizzazione sicura nella UI.
+     *
+     * @param value stringa da verificare
+     * @return {@code value} se non nullo, altrimenti stringa vuota
+     */
     private String safe(String value) {
         return value != null ? value : "";
     }
 
     /**
      * Torna alla schermata dei ristoranti del ristoratore.
+     *
+     * @param event evento generato dal click su Indietro
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     @Override
@@ -334,13 +367,21 @@ public class DettaglioRistController extends RistorantiRistController {
     }
 
     /**
-     * Chiude in modo sicuro il programma.
+     * Chiude in modo sicuro l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Chiudi
      */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Apre la schermata delle prenotazioni ricevute per il ristorante corrente.
+     *
+     * @param event evento generato dal click su Prenotazioni
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     private void onPrenotazioniClick(ActionEvent event) throws IOException {
         if (ristoranteCorrente != null) {

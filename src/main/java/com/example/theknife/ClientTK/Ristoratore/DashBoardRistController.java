@@ -36,7 +36,7 @@ public class DashBoardRistController extends LoginPageController {
     private String ruolo = session.getRuolo();
 
     /**
-     * Esegue il logout dell'utente e reindirizza alla schermata di login.
+     * Esegue il logout dell'utente e reindirizza alla schermata di login previa finestra di conferma.
      *
      * @param event Evento del click sul pulsante logout.
      */
@@ -58,7 +58,7 @@ public class DashBoardRistController extends LoginPageController {
         }
     }
     /**
-     * Chiude l'applicazione in maniera sicura.
+     * Chiude l'applicazione in maniera sicura previa finestra di conferma.
      *
      * @param event Evento associato alla chiusura.
      */
@@ -67,10 +67,10 @@ public class DashBoardRistController extends LoginPageController {
         super.closeProgram(event);
     }
     /**
-     * Inizializza i componenti della dashboard.
-     * Imposta le comboBox, carica icone e mostra la lista ristoranti (filtrata o top 10).
+     * Inizializza la dashboard del ristoratore configurando i filtri di ricerca e
+     * caricando i ristoranti vicini al domicilio (oppure l'ultima ricerca effettuata).
      *
-     * @throws IOException se si verifica un errore nel caricamento dei dati iniziali.
+     * @throws IOException se si verifica un errore nel caricamento iniziale
      */
     @FXML
     public void initialize() throws IOException {
@@ -120,7 +120,7 @@ public class DashBoardRistController extends LoginPageController {
         }
     }
     /**
-     * Avvia la ricerca filtrata dei ristoranti in base ai parametri selezionati.
+     * Avvia la ricerca filtrata dei ristoranti in base ai parametri selezionati al click del bottone.
      */
     @FXML
     private void onSearchClicked() {
