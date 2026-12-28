@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -29,6 +35,9 @@ import java.util.*;
 /**
  * Controller della schermata iniziale dell'applicazione.
  * Si occupa dell'inizializzazione dell'interfaccia, della gestione dei filtri e della ricerca dei ristoranti.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class StartPageController {
 

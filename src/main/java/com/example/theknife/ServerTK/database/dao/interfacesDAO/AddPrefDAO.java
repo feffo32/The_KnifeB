@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK.database.dao.interfacesDAO;
 
 import com.example.theknife.Common.model.Ristorante;
@@ -5,6 +11,9 @@ import java.util.List;
 
 /**
  * Interfaccia DAO per la gestione dei ristoranti preferiti degli utenti sul database.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public interface AddPrefDAO {
     /**

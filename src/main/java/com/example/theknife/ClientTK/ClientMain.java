@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK;
 
 import com.example.theknife.ClientTK.Servizi.RMIClient;
@@ -14,6 +20,9 @@ import java.io.IOException;
  * Punto di ingresso del client JavaFX della piattaforma TheKnife.
  * Stabilisce la connessione al server RMI tramite {@link RMIClient} e avvia
  * l'interfaccia grafica caricando la schermata iniziale {@code startPage.fxml}.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class ClientMain extends Application {
 

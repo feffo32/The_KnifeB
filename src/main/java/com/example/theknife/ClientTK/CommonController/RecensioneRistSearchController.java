@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Cliente.PopUpModificaRecController;
@@ -37,6 +43,9 @@ import java.util.List;
  * Solo gli utenti loggati con ruolo {@code Cliente} possono inserire, modificare o eliminare
  * le proprie recensioni (al massimo una per ristorante); per gli utenti Guest
  * l'autore viene mostrato in forma anonima ({@code user_anonimo}).
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class RecensioneRistSearchController extends RecensioniRistController {
 

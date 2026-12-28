@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Servizi;
 
 import com.example.theknife.Common.model.Prenotazione;
@@ -10,6 +16,9 @@ import com.example.theknife.Common.model.Utente;
  * dello stato della sessione lato client.
  * Mantiene l'utente autenticato, gli elementi correntemente selezionati (ristorante,
  * recensione, prenotazione) e lo stato di navigazione e dei filtri di ricerca tra le schermate.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class SessionManager {
 

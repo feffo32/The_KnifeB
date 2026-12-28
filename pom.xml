@@ -81,8 +81,7 @@
           <locale>it_IT</locale>
           <show>protected</show>
           <author>true</author>
-          <reportOutputDirectory>${project.basedir}/doc</reportOutputDirectory>
-          <destDir>javadoc</destDir>
+          <outputDirectory>${project.basedir}/doc</outputDirectory>
           <doclint>all</doclint>
         </configuration>
       </plugin>

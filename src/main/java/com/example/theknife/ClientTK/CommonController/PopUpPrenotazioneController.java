@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.CommonController;
 
 import com.example.theknife.ClientTK.Cliente.PrenotazioniClientController;
@@ -24,6 +30,9 @@ import java.util.List;
 /**
  * Controller per il popup di creazione e modifica di una prenotazione lato Cliente.
  * Supporta inoltre la modalità di sola lettura per la consultazione del dettaglio lato Ristoratore.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class PopUpPrenotazioneController {
 

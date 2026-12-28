@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ClientTK.Ristoratore;
 
 import com.example.theknife.ClientTK.Servizi.InputValidator;
@@ -26,6 +32,9 @@ import java.rmi.RemoteException;
 /**
  * Controller per la visualizzazione e modifica dei dettagli di un ristorante
  * gestito dal ristoratore attualmente loggato.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class DettaglioRistController extends RistorantiRistController {
 

@@ -1,3 +1,9 @@
+/*
+ * Progetto: TheKnife
+ * Autori:
+ *   - Federico Maria Lux, Matricola: 762549, Sede: VA
+ *   - Alessandro Rollone, Matricola: 762548, Sede: VA
+ */
 package com.example.theknife.ServerTK.database.dao.implDAO;
 
 import com.example.theknife.Common.model.Ristorante;
@@ -15,6 +21,9 @@ import java.util.List;
 
 /**
  * Implementazione di {@link AddPrefDAO} per la gestione dei ristoranti preferiti su DB PostgreSQL.
+ *
+ * @author Federico Maria Lux (Matricola: 762549, Sede: VA)
+ * @author Alessandro Rollone (Matricola: 762548, Sede: VA)
  */
 public class AddPrefDAOImpl implements AddPrefDAO {
     private RistoranteDAOImpl RistoranteDAO = new RistoranteDAOImpl();
