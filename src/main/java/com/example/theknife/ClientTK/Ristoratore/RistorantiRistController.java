@@ -29,18 +29,26 @@ import java.util.List;
 
 /**
  * Controller per la visualizzazione e gestione dei ristoranti associati
- * a un ristoratore loggato tramite servizi RMI.
+ * a un ristoratore loggato.
  */
 public class RistorantiRistController extends DashBoardRistController {
 
+    /** Etichetta di benvenuto con il titolo della pagina. */
     @FXML
     private Label welcomeLabel;
 
+    /** Lista visiva dei ristoranti mostrati all’utente. */
     @FXML
     private ListView<Ristorante> listaRistLabel;
 
+    /** Istanza della sessione dell’utente attualmente loggato. */
     SessionManager session = SessionManager.getInstance();
 
+    /**
+     * Inizializza la schermata impostando il titolo e caricando i ristoranti del ristoratore loggato.
+     *
+     * @throws IOException in caso di errore nel caricamento iniziale
+     */
     @Override
     public void initialize() throws IOException {
         String currentUser = session.getUsername() != null ? session.getUsername() : "";
@@ -48,6 +56,10 @@ public class RistorantiRistController extends DashBoardRistController {
         printListRist();
     }
 
+    /**
+     * Recupera i ristoranti di proprietà del ristoratore e popola la lista
+     * con la valutazione media e i pulsanti di dettaglio, recensioni ed eliminazione.
+     */
     public void printListRist() {
         try {
             List<Ristorante> mieiRistoranti = RMIClient.getRistoratoreService()
@@ -178,35 +190,69 @@ public class RistorantiRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Naviga alla schermata di inserimento di un nuovo ristorante.
+     *
+     * @param event evento generato dal click su Aggiungi Ristorante
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     public void onAddRistClick(ActionEvent event) throws IOException {
         super.onAddRistClick(event);
     }
 
+    /**
+     * Esegue il logout dell'utente corrente previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Esci
+     */
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude in modo sicuro l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Chiudi
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);
     }
 
+    /**
+     * Torna alla dashboard del ristoratore.
+     *
+     * @param event evento generato dal click su Indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
         super.goBack(event);
     }
 
+    /**
+     * Naviga alla pagina profilo del ristoratore.
+     *
+     * @param event evento generato dal click su Profilo
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onProfileClick(ActionEvent event) throws IOException {
         super.onProfileClick(event);
     }
 
+    /**
+     * Naviga alla lista dei ristoranti preferiti del ristoratore.
+     *
+     * @param event evento generato dal click su Miei Preferiti
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void onPreferitiClick(ActionEvent event) throws IOException {
@@ -214,6 +260,11 @@ public class RistorantiRistController extends DashBoardRistController {
         super.goTo(event, "ristorantiPrefRist.fxml");
     }
 
+    /**
+     * Apre la finestra popup per modificare il campo del ristorante selezionato.
+     *
+     * @param title titolo della finestra popup
+     */
     public void openPopup(String title) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("popUpModificaRist.fxml"));

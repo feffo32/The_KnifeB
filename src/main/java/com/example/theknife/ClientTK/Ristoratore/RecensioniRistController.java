@@ -33,7 +33,7 @@ import java.util.List;
 
 /**
  * La classe {@code RecensioniRistController} gestisce la visualizzazione delle recensioni
- * associate al ristorante del ristoratore loggato tramite RMI.
+ * associate al ristorante del ristoratore loggato.
  */
 public class RecensioniRistController extends RistorantiRistController {
 
@@ -73,7 +73,7 @@ public class RecensioniRistController extends RistorantiRistController {
     }
 
     /**
-     * Recupera via RMI e stampa le recensioni del ristorante corrente.
+     * Recupera e stampa le recensioni del ristorante corrente.
      * Ogni recensione è visualizzata come una cella personalizzata nella ListView.
      */
     public void printListRec() {
@@ -259,7 +259,7 @@ public class RecensioniRistController extends RistorantiRistController {
     }
 
     /**
-     * Gestisce il logout dell'utente, resettando la sessione e tornando alla schermata iniziale.
+     * Esegue il logout dell'utente corrente previa finestra di conferma.
      *
      * @param event evento generato dal click
      */
@@ -269,7 +269,7 @@ public class RecensioniRistController extends RistorantiRistController {
     }
 
     /**
-     * Metodo override per chiudere l'applicazione in sicurezza.
+     * Metodo override per chiudere l'applicazione in sicurezza previa finestra di conferma.
      *
      * @param event evento generato dal sistema
      */
@@ -306,7 +306,7 @@ public class RecensioniRistController extends RistorantiRistController {
     }
 
     /**
-     * Imposta il riferimento al controller principale per permettere aggiornamenti incrociati.
+     * Imposta il riferimento al controller principale.
      *
      * @param controller il controller principale da associare
      */

@@ -51,6 +51,10 @@ public class PrenotazioniRistController extends DashBoardRistController {
     private final SessionManager session = SessionManager.getInstance();
     private Ristorante ristoranteCorrente;
 
+    /**
+     * Inizializza la schermata delle prenotazioni del ristorante impostando i filtri
+     * su data odierna e fascia "Cena" e caricando l'elenco iniziale.
+     */
     @FXML
     @Override
     public void initialize() {
@@ -88,6 +92,9 @@ public class PrenotazioniRistController extends DashBoardRistController {
         printListPrenotazioni();
     }
 
+    /**
+     * Recupera dalla sessione il ristorante selezionato e ne aggiorna i dati.
+     */
     private void caricaRistoranteCorrente() {
         ristoranteCorrente = session.getRistoranteSelezionato();
         Integer idRist = SessionManager.idRist != null
@@ -107,11 +114,19 @@ public class PrenotazioniRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Avvia la ricerca delle prenotazioni secondo il giorno e la fascia oraria selezionati,
+     * al click del bottone.
+     */
     @FXML
     private void onSearchClicked() {
         printListPrenotazioni();
     }
 
+    /**
+     * Recupera le prenotazioni del ristorante per i filtri attivi,
+     * aggiorna il conteggio dei posti rimasti e popola la lista.
+     */
     public void printListPrenotazioni() {
         if (ristoranteCorrente == null) {
             InputValidator.handleInput("Errore", "Nessun ristorante selezionato.");
@@ -227,6 +242,11 @@ public class PrenotazioniRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Apre il popup di dettaglio della prenotazione in modalità sola lettura.
+     *
+     * @param p prenotazione da visualizzare
+     */
     private void apriPopupDettaglio(Prenotazione p) {
         try {
             session.setPrenotazioneSelezionata(p);
@@ -249,6 +269,12 @@ public class PrenotazioniRistController extends DashBoardRistController {
         }
     }
 
+    /**
+     * Crea una {@link Label} stilizzata con testo a capo automatico per le celle della lista.
+     *
+     * @param testo contenuto testuale da visualizzare
+     * @return etichetta configurata
+     */
     private Label creaLabel(String testo) {
         Label label = new Label(testo != null ? testo : "");
         label.getStyleClass().add("textNormal");
@@ -257,6 +283,12 @@ public class PrenotazioniRistController extends DashBoardRistController {
         return label;
     }
 
+    /**
+     * Torna alla schermata di dettaglio del ristorante corrente.
+     *
+     * @param event evento generato dal click su Indietro
+     * @throws IOException se la schermata non può essere caricata
+     */
     @FXML
     @Override
     protected void goBack(ActionEvent event) throws IOException {
@@ -264,12 +296,22 @@ public class PrenotazioniRistController extends DashBoardRistController {
         super.goTo(event, "dettaglioRist.fxml");
     }
 
+    /**
+     * Esegue il logout dell'utente corrente previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Esci
+     */
     @FXML
     @Override
     public void handleLogOut(ActionEvent event) {
         super.handleLogOut(event);
     }
 
+    /**
+     * Chiude in modo sicuro l'applicazione previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Chiudi
+     */
     @Override
     public void closeProgram(ActionEvent event) {
         super.closeProgram(event);

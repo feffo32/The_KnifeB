@@ -26,13 +26,15 @@ import java.rmi.RemoteException;
  *
  * <p>Questa classe estende {@link DettaglioRistController} per mantenere
  * continuità con la gestione dettagliata del ristorante. Le modifiche vengono
- * salvate sul database tramite RMI e la schermata principale viene aggiornata
+ * salvate sul database e la schermata principale viene aggiornata
  * alla chiusura del pop-up.</p>
  */
 public class PopUpModificaRistController extends DettaglioRistController {
 
+    /** Servizio remoto per l'aggiornamento dei dati del ristorante. */
     protected RistoratoreInterface ristoService = RMIClient.getRistoratoreService();
 
+    /** Ristorante attualmente selezionato da modificare. */
     private Ristorante ristSelezionato = SessionManager.getInstance().getRistoranteSelezionato();
 
     /** Etichetta di testo che guida l'utente sul tipo di modifica corrente */
@@ -65,7 +67,6 @@ public class PopUpModificaRistController extends DettaglioRistController {
      * @throws IOException se si verifica un errore nella chiusura o aggiornamento
      */
     public void handleClose(ActionEvent event) throws IOException {
-        // Chiude la finestra corrente
         SessionManager.idScelta = 0;
 
         if (mainController != null) {
@@ -73,9 +74,7 @@ public class PopUpModificaRistController extends DettaglioRistController {
         }
 
         Stage stage = (Stage) ((Button) event.getSource()).getScene().getWindow();
-        //super.goTo(event, "dettaglioRist.fxml");
         stage.close();
-        //Al massimo posso aggiornare la pagina rifacendo di nuovo goTo per leggere il dato nuovo
     }
 
     /**
@@ -85,12 +84,9 @@ public class PopUpModificaRistController extends DettaglioRistController {
      * @throws IOException se si verifica un errore nella chiusura
      */
     public void handleCloseAnnulla(ActionEvent event) throws IOException {
-        // Chiude la finestra corrente
         SessionManager.idScelta = 0;
         Stage stage = (Stage) ((Button) event.getSource()).getScene().getWindow();
-        //super.goTo(event, "dettaglioRist.fxml");
         stage.close();
-        //Al massimo posso aggiornare la pagina rifacendo di nuovo goTo per leggere il dato nuovo
     }
 
     /**

@@ -7,28 +7,20 @@ import javafx.scene.control.ButtonType;
 import java.util.Optional;
 
 /**
- * Classe utility per la validazione degli input utente e dei dati dei ristoranti o recensioni.
- * <p>
- * Fornisce metodi statici per:
- * <ul>
- *     <li>Validare campi obbligatori (nome, email, indirizzo, ecc.)</li>
- *     <li>Verificare formati e lunghezze accettabili</li>
- *     <li>Gestire modifiche ai dati utente nel file JSON</li>
- *     <li>Supportare messaggi di errore interattivi tramite JavaFX {@link Alert}</li>
- * </ul>
+ * Classe di utilità per la validazione degli input lato client (dati utente,
+ * ristoranti, recensioni e prenotazioni) e per la visualizzazione di finestre
+ * di dialogo JavaFX ({@link Alert}) di errore, informazione e conferma.
  */
 public class InputValidator {
     /**
      * Mostra un messaggio informativo di successo dopo una registrazione.
      */
     protected static void handleInput() {
-        //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Registrazione");
         alert.setHeaderText("Ti sei registrato correttamente");
         alert.setContentText("I tuoi dati sono stati salvati...");
         alert.showAndWait();
-        //else mando un errore specifico su un tipo di input inserito dall'utente
     }
     /**
      * Mostra un messaggio di errore personalizzato in un {@link Alert}.
@@ -37,13 +29,11 @@ public class InputValidator {
      * @param message2 descrizione del problema
      */
     public static void handleInput(String message1, String message2) {
-        //if(controllo che tutti gli input siano andati bene allora mando questo messaggio)
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(message1 != null && !message1.isBlank() ? message1 : "Errore");
         alert.setHeaderText(message1);
         alert.setContentText(message2);
         alert.showAndWait();
-        //else mando un errore specifico su un tipo di input inserito dall'utente
     }
 
     /**
@@ -107,6 +97,13 @@ public class InputValidator {
         }
     }
 
+    /**
+     * Valida il numero di posti disponibili di un ristorante.
+     *
+     * @param numPosti numero di posti da validare
+     * @throws InputMancanteException se il valore è {@code null}
+     * @throws IllegalArgumentException se il numero di posti è inferiore a 1
+     */
     public static void validaNumPostiRist(Integer numPosti) {
         if (numPosti == null) {
             handleInput("Errore", "Il campo numero posti è obbligatorio.");
@@ -119,12 +116,12 @@ public class InputValidator {
     }
 
     /**
-     * Valida il formato del luogo nel formato "Città, Paese".
+     * Valida la località nel formato "Città, Stato".
      *
-     * @param luogo stringa contenente luogo/città
-     * @throws InputMancanteException Il campo luogo è obbligatorio.
-     * @throws PaeseNonValidoException Formato del paese inserito non valido o non inserito.
-     * @throws  NumMaxCaratteriException Limite massimo di caratteri raggiunto, num max di caratteri per il luogo è 50.
+     * @param luogo stringa contenente città e stato separati da virgola
+     * @throws InputMancanteException se il campo luogo è vuoto
+     * @throws PaeseNonValidoException se il formato non rispetta "Città, Stato"
+     * @throws NumMaxCaratteriException se supera i 50 caratteri
      */
     public static void validaLuogo(String luogo) {
         if (luogo == null || luogo.trim().isEmpty()) {
@@ -140,12 +137,13 @@ public class InputValidator {
             throw new NumMaxCaratteriException("Il luogo può contenere al massimo 50 caratteri.");
         }
     }
+
     /**
-     * Valida il campo prezzo: deve contenere 1-4 simboli di valuta.
+     * Valida la fascia di prezzo del ristorante (da 1 a 4 simboli {@code €}).
      *
-     * @param prezzo stringa con simboli come €, $, £
-     * @throws InputMancanteException Il campo prezzo è obbligatorio.
-     * @throws  PrezzoNonValidoException Formato prezzo non valido. Formati ammessi: $/£/€.
+     * @param prezzo fascia di prezzo da validare ({@code €}, {@code €€}, {@code €€€}, {@code €€€€})
+     * @throws InputMancanteException se il campo prezzo è vuoto
+     * @throws PrezzoNonValidoException se il formato non è compreso tra {@code €} e {@code €€€€}
      */
     public static void validaPrezzo(String prezzo) {
         if (prezzo == null || prezzo.isEmpty()) {
@@ -157,10 +155,12 @@ public class InputValidator {
             throw new PrezzoNonValidoException("Formato prezzo non valido. Formati ammessi: €, €€, €€€, €€€€.");
         }
     }
+
     /**
+     * Valida il tipo di cucina del ristorante.
      *
-     * @param cucina tipo di cucina (es. Italiana, Cinese)
-     * @throws InputMancanteException Il campo cucina è obbligatorio.
+     * @param cucina tipo di cucina selezionato (es. Italiana, Cinese)
+     * @throws InputMancanteException se il tipo di cucina non è specificato
      */
     public static void validaCucina(String cucina) {
         if (cucina == null || cucina.isEmpty()) {
@@ -168,12 +168,13 @@ public class InputValidator {
             throw new InputMancanteException("Il campo tipo di cucina è obbligatorio.");
         }
     }
+
     /**
-     * Valida il numero di telefono internazionale (prefisso + numero).
+     * Valida un numero di telefono internazionale (prefisso con {@code +} seguito dal numero, max 20 caratteri).
      *
-     * @param tel numero di telefono
-     * @throws InputMancanteException Il campo telefono è obbligatorio.
-     * @throws  TelefonoNonValidoException Numero di telefono non valido. Deve iniziare con + seguito da prefisso e numero, e deve avere minimo 6 e massimo 12 cifre.
+     * @param tel numero di telefono da validare
+     * @throws InputMancanteException se il campo telefono è vuoto
+     * @throws TelefonoNonValidoException se il formato o la lunghezza non sono validi
      */
     public static void validaTelefono(String tel) {
         if (tel == null || tel.isEmpty()) {
@@ -185,12 +186,13 @@ public class InputValidator {
             throw new TelefonoNonValidoException("Numero di telefono non valido. Deve iniziare con + seguito da prefisso e numero.");
         }
     }
+
     /**
-     * Valida l'URL se necessario (attualmente solo presenza).
+     * Valida l'URL del sito web del ristorante.
      *
      * @param url URL da controllare
      * @throws InputMancanteException se il campo URL è vuoto
-     * @throws NumMaxCaratteriException se il campo URL supera i 255 caratteri
+     * @throws NumMaxCaratteriException se supera i 255 caratteri
      */
     public static void validaUrl(String url) {
         if (url == null || url.isEmpty()) {
@@ -202,12 +204,13 @@ public class InputValidator {
             throw new NumMaxCaratteriException("L'URL può contenere al massimo 255 caratteri.");
         }
     }
+
     /**
-     * Valida la descrizione dei servizi offerti da un ristorante.
+     * Valida la descrizione dei servizi offerti dal ristorante.
      *
      * @param servizio stringa contenente i servizi
-     * @throws InputMancanteException Il campo servizio è obbligatorio
-     * @throws NumMaxCaratteriException I servizi possono contenere al massimo 400 caratteri
+     * @throws InputMancanteException se il campo servizio è vuoto
+     * @throws NumMaxCaratteriException se supera i 400 caratteri
      */
     public static void validaServizio(String servizio) {
         if (servizio == null || servizio.isEmpty()) {
@@ -219,12 +222,13 @@ public class InputValidator {
             throw new NumMaxCaratteriException("I servizi possono contenere al massimo 400 caratteri.");
         }
     }
+
     /**
-     * Valida una descrizione generica o commento lungo.
+     * Valida la descrizione di un ristorante.
      *
      * @param descri testo descrittivo
-     * @throws InputMancanteException Il campo descrizione è obbligatorio.
-     * @throws  NumMaxCaratteriException Il campo descrizione è obbligatorio.
+     * @throws InputMancanteException se la descrizione è vuota
+     * @throws NumMaxCaratteriException se la descrizione supera i 500 caratteri
      */
     public static void validaDescrizione(String descri) {
         if (descri == null || descri.isEmpty()) {
@@ -236,12 +240,13 @@ public class InputValidator {
             throw new NumMaxCaratteriException("La descrizione può contenere al massimo 500 caratteri.");
         }
     }
+
     /**
-     * Valida il numero di stelle (rating da 0 a 5).
+     * Valida il numero di stelle del ristorante (valore intero da 1 a 5).
      *
      * @param stelle valore da validare
-     * @throws InputMancanteException Il campo stelle è obbligatorio
-     * @throws StelleException Le stelle devono essere un numero da 0 a 5
+     * @throws InputMancanteException se il campo stelle è vuoto
+     * @throws StelleException se il valore non è un numero compreso tra 1 e 5
      */
     public static void validaStelle(String stelle) {
         if (stelle == null || stelle.isEmpty()) {
@@ -316,11 +321,12 @@ public class InputValidator {
         }
     }
     /**
-     * Valida il nome dell'utente.
+     * Valida il nome dell'utente (solo lettere, spazi o apostrofi, max 50 caratteri).
      *
      * @param nomeUte nome dell'utente
-     * @throws InputMancanteException Il campo nome è obbligatorio
-     * @throws NumMaxCaratteriException Limite massimo di caratteri raggiunto, num max di caratteri per il nome è 50.
+     * @throws InputMancanteException se il campo nome è vuoto
+     * @throws NumMaxCaratteriException se il nome supera i 50 caratteri
+     * @throws IllegalArgumentException se il nome contiene caratteri non ammessi
      */
     public static void validaNomeUte(String nomeUte) {
         if (nomeUte == null || nomeUte.isEmpty()) {
@@ -336,12 +342,14 @@ public class InputValidator {
             throw new IllegalArgumentException("Il nome può contenere solo lettere, spazi o apostrofi.");
         }
     }
+
     /**
-     * Valida il cognome dell'utente.
+     * Valida il cognome dell'utente (solo lettere, spazi o apostrofi, max 50 caratteri).
      *
      * @param cognome cognome dell'utente
-     * @throws InputMancanteException Il campo cognome è obbligatorio
-     * @throws NumMaxCaratteriException Limite massimo di caratteri raggiunto, num max di caratteri per il cognome è 50
+     * @throws InputMancanteException se il campo cognome è vuoto
+     * @throws NumMaxCaratteriException se il cognome supera i 50 caratteri
+     * @throws IllegalArgumentException se il cognome contiene caratteri non ammessi
      */
     public static void validaCogno(String cognome) {
         if (cognome == null || cognome.isEmpty()) {
@@ -358,13 +366,12 @@ public class InputValidator {
         }
     }
 
-
     /**
-     * Valida la valutazione (rating) in una recensione.
+     * Valida la valutazione in stelle di una recensione (valore intero da 1 a 5).
      *
-     * @param valutazione valore tra 0 e 5
-     * @throws InputMancanteException Il rating stelle è obbligatorio
-     * @throws StelleException Inserire valutazione da 0 a 5
+     * @param valutazione voto da validare (da 1 a 5)
+     * @throws InputMancanteException se la valutazione è vuota
+     * @throws StelleException se la valutazione non è un numero compreso tra 1 e 5
      */
     public static void validaRating(String valutazione) {
         if (valutazione == null || valutazione.isEmpty()) {

@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * Controller della schermata per l'aggiunta di un nuovo ristorante da parte di un ristoratore.
  * <p>
  * Consente all'utente autenticato (ruolo Ristoratore) di inserire le informazioni
- * relative a un nuovo ristorante, validarle e salvarle sul database PostgreSQL tramite RMI.
+ * relative a un nuovo ristorante, validarle e salvarle sul database PostgreSQL.
  * </p>
  */
 public class newRestaurantController extends DashBoardRistController {
@@ -99,7 +99,9 @@ public class newRestaurantController extends DashBoardRistController {
     private final String ruolo = session.getRuolo();
 
     /**
-     * Esegue il logout dell’utente corrente.
+     * Esegue il logout dell'utente corrente previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Esci
      */
     @Override
     public void handleLogOut(ActionEvent event) {
@@ -107,7 +109,9 @@ public class newRestaurantController extends DashBoardRistController {
     }
 
     /**
-     * Chiude il programma in modo sicuro.
+     * Chiude il programma in modo sicuro previa finestra di conferma.
+     *
+     * @param event evento generato dal click su Chiudi
      */
     @Override
     public void closeProgram(ActionEvent event) {
@@ -115,7 +119,7 @@ public class newRestaurantController extends DashBoardRistController {
     }
 
     /**
-     * Metodo inizializzatore chiamato automaticamente al caricamento della GUI.
+     * Inizializza la schermata di inserimento di un nuovo ristorante.
      */
     @FXML
     @Override
@@ -125,7 +129,10 @@ public class newRestaurantController extends DashBoardRistController {
     }
 
     /**
-     * Torna alla schermata precedente dei ristoranti.
+     * Torna alla schermata precedente dei ristoranti del ristoratore.
+     *
+     * @param event evento generato dal click su Indietro
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     @Override
@@ -135,6 +142,9 @@ public class newRestaurantController extends DashBoardRistController {
 
     /**
      * Naviga alla pagina profilo del ristoratore.
+     *
+     * @param event evento generato dal click su Profilo
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     @Override
@@ -144,6 +154,9 @@ public class newRestaurantController extends DashBoardRistController {
 
     /**
      * Naviga alla lista dei ristoranti gestiti dal ristoratore.
+     *
+     * @param event evento generato dal click su Miei Ristoranti
+     * @throws IOException se la schermata non può essere caricata
      */
     @FXML
     @Override
@@ -152,9 +165,10 @@ public class newRestaurantController extends DashBoardRistController {
     }
 
     /**
-     * Metodo chiamato al click del pulsante "Aggiungi Ristorante".
-     * Recupera i dati dal form, li valida, costruisce l'oggetto {@link Ristorante}
-     * e lo invia al server tramite RMI per il salvataggio su PostgreSQL.
+     * Raccoglie e valida tutti i campi del form, crea il nuovo {@link Ristorante}
+     * e lo salva sul server.
+     *
+     * @param event evento generato dal click sul pulsante di conferma inserimento
      */
     @FXML
     protected void handleAddRist(ActionEvent event) {
